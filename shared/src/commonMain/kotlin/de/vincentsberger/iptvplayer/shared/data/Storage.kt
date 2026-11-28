@@ -199,6 +199,11 @@ class Storage(private val kv: KeyValueStore) {
         get() = kv.getString("compatibleVideo") == "1"
         set(v) = kv.putString("compatibleVideo", if (v) "1" else null)
 
+    /** Live-TV-Seite (PC) als Programm-Raster statt als Liste; ungesetzt = Liste. */
+    var liveGrid: Boolean
+        get() = kv.getString("liveGrid") == "1"
+        set(v) = kv.putString("liveGrid", if (v) "1" else null)
+
     /** Weiterschauen auch auf dem Startbildschirm des Fernsehers (Android TV „Watch Next“); Standard an. */
     var showOnSystemHome: Boolean
         get() = kv.getString("systemHome") != "0"

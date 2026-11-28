@@ -25,6 +25,8 @@ interface Settings {
     var showConnectionIndicator: Boolean
     /** PC: kompatibler Videomodus (Bild-Callback statt nativer Ausgabe) – gilt ab der nächsten Wiedergabe. */
     var compatibleVideo: Boolean
+    /** PC: Live-TV-Seite als Programm-Raster statt als Liste (gespeichert, Vorgabe Liste). */
+    var liveGrid: Boolean
     var updateCheck: Boolean
     val availableUpdate: LatestRelease?
     suspend fun checkForUpdate(
@@ -99,6 +101,9 @@ class SettingsStore(private val store: Storage, private val clock: () -> Long) :
 
     private var compatibleVideoState by mutableStateOf(store.compatibleVideo)
     override var compatibleVideo: Boolean get() = compatibleVideoState; set(v) { compatibleVideoState = v; store.compatibleVideo = v }
+
+    private var liveGridState by mutableStateOf(store.liveGrid)
+    override var liveGrid: Boolean get() = liveGridState; set(v) { liveGridState = v; store.liveGrid = v }
 
     private var connIndicatorState by mutableStateOf(store.showConnectionIndicator)
     override var showConnectionIndicator: Boolean

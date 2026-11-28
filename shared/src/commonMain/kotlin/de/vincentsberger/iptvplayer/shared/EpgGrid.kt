@@ -90,18 +90,25 @@ object EpgGrid {
     }
 
     /**
-     * Neuer Fensterbeginn, damit [cell] sichtbar ist – auf [SLOT_S] gerastert und auf `[left, right − VISIBLE_S]`
+     * Neuer Fensterbeginn, damit [cell] sichtbar ist – auf [SLOT_S] gerastert und auf `[left, right − visible]`
      * begrenzt. Liegt die Zelle links vom Fenster, beginnt es an ihr; ragt sie rechts hinaus, rückt das Fenster so weit,
      * dass ihr Ende sichtbar wird, aber nie über ihren Beginn hinaus (lange Sendungen zeigen ihren Anfang).
+     * [visible] = sichtbare Breite in Sekunden: TV fest [VISIBLE_S], PC je nach Fensterbreite.
      */
-    fun scrollTo(windowStart: Long, cell: GridCell, left: Long, right: Long): Long {
+    fun scrollTo(windowStart: Long, cell: GridCell, left: Long, right: Long, visible: Long = VISIBLE_S): Long {
         val wanted = when {
             cell.start < windowStart -> floorSlot(cell.start)
-            cell.end > windowStart + VISIBLE_S -> minOf(ceilSlot(cell.end - VISIBLE_S), floorSlot(cell.start))
+            cell.end > windowStart + visible -> minOf(ceilSlot(cell.end - visible), floorSlot(cell.start))
             else -> return windowStart
         }
-        return wanted.coerceIn(left, maxOf(left, right - VISIBLE_S))
+        return clampWindow(wanted, left, right, visible)
     }
+
+    /**
+     * Fensterbeginn [start] auf `[left, right − visible]` begrenzt – für freies Scrollen (Maus, Touchpad) und wenn sich die
+     * sichtbare Breite ändert. Ist das Fenster breiter als die Daten, bleibt es an [left].
+     */
+    fun clampWindow(start: Long, left: Long, right: Long, visible: Long): Long = start.coerceIn(left, maxOf(left, right - visible))
 
     /** Läuft [entry] zur Ortszeit [now], ist sie vorbei oder kommt sie noch? Unlesbare Zeiten gelten als künftig. */
     fun airing(entry: EpgEntry, now: Long): Airing {

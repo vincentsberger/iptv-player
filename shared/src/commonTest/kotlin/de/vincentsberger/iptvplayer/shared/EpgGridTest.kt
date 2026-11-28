@@ -100,4 +100,16 @@ class EpgGridTest {
 
     @Test fun verticalAnchorOfEmptyCellKeepsCurrent() =
         assertEquals(s("20:40"), EpgGrid.verticalAnchor(GridCell(null, s("17:00"), s("23:00")), s("20:00"), s("20:25"), s("20:40")))
+
+    @Test fun scrollToUsesGivenVisibleWidth() = // 4 h sichtbar: Zelle bis 23:00 passt ab 20:00 schon
+        assertEquals(s("20:00"), EpgGrid.scrollTo(s("20:00"), GridCell(null, s("22:15"), s("23:00")), s("20:00"), s("23:30"), visible = 4 * 3600))
+
+    @Test fun scrollToFollowsCellPastRightEdgeOfGivenWidth() = // 1 h sichtbar
+        assertEquals(s("21:30"), EpgGrid.scrollTo(s("20:00"), GridCell(null, s("21:45"), s("22:15")), s("20:00"), s("23:30"), visible = 3600))
+
+    @Test fun clampWindowKeepsInsideLimits() {
+        assertEquals(s("20:00"), EpgGrid.clampWindow(s("19:00"), s("20:00"), s("23:00"), 3600))
+        assertEquals(s("22:00"), EpgGrid.clampWindow(s("22:40"), s("20:00"), s("23:00"), 3600))
+        assertEquals(s("20:00"), EpgGrid.clampWindow(s("21:00"), s("20:00"), s("21:00"), 4 * 3600)) // breiter als die Daten
+    }
 }
