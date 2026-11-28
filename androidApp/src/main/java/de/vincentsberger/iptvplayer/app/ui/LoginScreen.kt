@@ -104,7 +104,7 @@ fun LoginScreen(onLogin: suspend (Account) -> Unit, onCancel: (() -> Unit)? = nu
         submit()
     }
     DisposableEffect(Unit) {
-        val srv = PhoneLoginServer { fromPhone(it) }
+        val srv = PhoneLoginServer(onAccount = { fromPhone(it) })
         phoneUrl = srv.start()
         onDispose { srv.stop() }
     }

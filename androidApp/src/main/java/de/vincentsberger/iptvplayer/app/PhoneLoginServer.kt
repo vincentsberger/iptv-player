@@ -22,8 +22,13 @@ import java.security.SecureRandom
  * Kleiner Webserver im Heimnetz für die Anmeldung vom Handy.
  * Läuft nur, solange der Anmeldebildschirm offen ist. Die Adresse enthält einen Zufallsschlüssel,
  * damit nicht jedes Gerät im WLAN Zugangsdaten unterschieben kann.
+ * [onPair]: Kopplung mit einem IPTV Manager starten (bzw. die laufende nehmen) und die Bestätigungsadresse liefern –
+ * null, wenn der Manager nicht erreichbar ist. Das Handy wird dann per 302 direkt dorthin weitergeleitet.
  */
-class PhoneLoginServer(private val onAccount: (Account) -> Unit) {
+class PhoneLoginServer(
+    private val onAccount: (Account) -> Unit,
+    private val onPair: suspend (baseUrl: String) -> String? = { null },
+) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var socket: ServerSocket? = null
     private val token = randomToken()
@@ -74,6 +79,14 @@ class PhoneLoginServer(private val onAccount: (Account) -> Unit) {
                         200 to PhoneLogin.sentPage()
                     }
                     is PhoneLogin.Result.Invalid -> 200 to PhoneLogin.formPage(r.message)
+                    is PhoneLogin.Result.PairWithManager -> {
+                        val target = onPair(r.baseUrl)
+                        if (target != null) {
+                            client.getOutputStream().apply { write(PhoneLogin.redirectHead(target).encodeToByteArray()); flush() }
+                            return
+                        }
+                        200 to PhoneLogin.unreachablePage(r.baseUrl)
+                    }
                 }
             }
             else -> 400 to "<h1>Ungültige Anfrage</h1>"

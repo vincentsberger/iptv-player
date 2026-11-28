@@ -2,6 +2,7 @@ package de.vincentsberger.iptvplayer.shared
 
 import de.vincentsberger.iptvplayer.shared.data.Account
 import kotlin.test.Test
+import kotlin.test.assertFailsWith
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -44,5 +45,43 @@ class PhoneLoginTest {
         val html = PhoneLogin.formPage("<b>x</b>")
         assertTrue("&lt;b&gt;x&lt;/b&gt;" in html)
         assertTrue("<b>x</b>" !in html)
+    }
+
+    @Test
+    fun managerOptionGivesPairWithManager() {
+        assertEquals(PhoneLogin.Result.PairWithManager("https://tv.example.de"), PhoneLogin.accountFrom(mapOf("type" to "manager", "address" to " tv.example.de/ ")))
+    }
+
+    @Test
+    fun managerOptionWithoutAddressAsksForIt() {
+        val r = PhoneLogin.accountFrom(mapOf("type" to "manager", "address" to ""))
+        assertEquals(PhoneLogin.Result.Invalid("Bitte die Adresse des IPTV Managers eingeben, z. B. tv.example.de"), r)
+    }
+
+    @Test
+    fun formPageOffersTheManagerOption() {
+        val page = PhoneLogin.formPage()
+        assertTrue("value=\"manager\"" in page)
+        assertTrue("name=\"address\"" in page)
+        assertTrue("show('g')" in page)
+    }
+
+    @Test
+    fun unreachablePageEscapesTheAddress() {
+        val page = PhoneLogin.unreachablePage("https://<b>x")
+        assertTrue("IPTV Manager unter https://&lt;b&gt;x nicht erreichbar" in page)
+        assertTrue("<b>x" !in page)
+    }
+
+    @Test
+    fun redirectResponseCarriesTheLocation() {
+        val head = PhoneLogin.redirectHead("https://tv.example.de/link?code=K7M3XQ")
+        assertTrue(head.startsWith("HTTP/1.1 302 Found\r\n"))
+        assertTrue("Location: https://tv.example.de/link?code=K7M3XQ\r\n" in head)
+    }
+
+    @Test
+    fun redirectRejectsHeaderInjection() {
+        assertFailsWith<IllegalArgumentException> { PhoneLogin.redirectHead("https://x\r\nSet-Cookie: a=b") }
     }
 }
