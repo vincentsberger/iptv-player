@@ -48,12 +48,12 @@ actual suspend fun httpPostJson(url: String, json: String): HttpReply = withCont
     } catch (e: IllegalArgumentException) {
         throw TvException(HttpErrors.INVALID_ADDRESS)
     }
-    val response = try {
-        httpClient.newCall(request).execute()
+    // Auch das Lesen des Bodys kann abreißen – innerhalb des try, sonst stürzt die App statt einer Meldung ab.
+    try {
+        httpClient.newCall(request).execute().use { r -> HttpReply(r.code, r.body?.string().orEmpty()) }
     } catch (e: java.io.IOException) {
         throw TvException(HttpErrors.UNREACHABLE)
     }
-    response.use { r -> HttpReply(r.code, r.body?.string().orEmpty()) }
 }
 
 actual fun currentTimeMillis(): Long = System.currentTimeMillis()

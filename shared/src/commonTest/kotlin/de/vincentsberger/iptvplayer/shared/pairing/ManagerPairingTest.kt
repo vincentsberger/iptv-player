@@ -1,7 +1,9 @@
 package de.vincentsberger.iptvplayer.shared.pairing
 
 import de.vincentsberger.iptvplayer.shared.data.Account
+import de.vincentsberger.iptvplayer.shared.data.HttpErrors
 import de.vincentsberger.iptvplayer.shared.data.HttpReply
+import de.vincentsberger.iptvplayer.shared.data.TvException
 import de.vincentsberger.iptvplayer.shared.testing.FakeHttp
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -88,5 +90,15 @@ class ManagerPairingTest {
         val result = ManagerPairing.awaitApproval(h, "https://tv.example.de", start, wait = { clock += 400_000 }, now = { clock })
         assertEquals(PollResult.Expired, result)
         assertEquals(1, h.posts.size)
+    }
+
+    @Test
+    fun aNetworkBlipWhilePollingDoesNotAbortThePairing() = runTest {
+        var polls = 0
+        val h = FakeHttp(responder = { "" }) { _, _ ->
+            if (++polls == 1) throw TvException(HttpErrors.UNREACHABLE) else approved
+        }
+        val result = ManagerPairing.awaitApproval(h, "https://tv.example.de", start, wait = {}, now = { 0L })
+        assertTrue(result is PollResult.Approved, "$result")
     }
 }

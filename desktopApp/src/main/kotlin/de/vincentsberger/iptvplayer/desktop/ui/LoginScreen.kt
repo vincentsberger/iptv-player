@@ -281,6 +281,7 @@ private fun PairingPanel(session: PairingSession, onPair: () -> Unit, onCancel: 
                 if (onCancel != null) SecondaryButton("Abbrechen") { onCancel() }
             }
             PairingUiState.Starting -> Text("Verbinde mit dem IPTV Manager …", color = Muted, fontSize = 14.sp)
+            PairingUiState.LoggingIn -> Text("Am Handy bestätigt – melde an …", color = Muted, fontSize = 14.sp)
             is PairingUiState.Waiting -> {
                 Text("Bestätige am Handy …", color = TextColor, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                 Text(s.userCode, color = Signal, fontSize = 40.sp, fontWeight = FontWeight.Bold, letterSpacing = 4.sp)

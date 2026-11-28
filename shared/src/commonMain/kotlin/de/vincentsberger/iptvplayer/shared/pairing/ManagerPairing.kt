@@ -91,7 +91,7 @@ object ManagerPairing {
 
     /**
      * Fragt im Takt von [PairStart.intervalSec] nach, bis bestätigt, abgelehnt oder abgelaufen. Erst warten, dann fragen;
-     * jedes `slow_down` verlängert den Takt um 5 s. Endet mit [PollResult.Approved], [PollResult.Denied] oder [PollResult.Expired].
+     * jedes `slow_down` verlängert den Takt um 5 s; Netzfehler zählen wie „noch nicht bestätigt“. Endet mit [PollResult.Approved], [PollResult.Denied] oder [PollResult.Expired].
      */
     suspend fun awaitApproval(
         http: HttpSource,
@@ -105,7 +105,10 @@ object ManagerPairing {
         while (true) {
             wait(interval)
             if (now() >= deadline) return PollResult.Expired
-            when (val r = poll(http, baseUrl, start.deviceCode)) {
+            // Netzaussetzer beim Nachfragen sind kein Abbruch: weiter im Takt bis zur Frist (der Code bleibt gültig).
+            @Suppress("SwallowedException") // gewollt: ein Aussetzer zählt wie „noch nicht bestätigt“
+            val r = try { poll(http, baseUrl, start.deviceCode) } catch (e: PairingException) { PollResult.Pending }
+            when (r) {
                 PollResult.Pending -> Unit
                 PollResult.SlowDown -> interval += SLOW_DOWN_STEP_MS
                 else -> return r

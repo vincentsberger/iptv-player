@@ -2,6 +2,7 @@ package de.vincentsberger.iptvplayer.shared.pairing
 
 import de.vincentsberger.iptvplayer.shared.data.Account
 import de.vincentsberger.iptvplayer.shared.data.HttpReply
+import de.vincentsberger.iptvplayer.shared.data.TvException
 import de.vincentsberger.iptvplayer.shared.testing.FakeHttp
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
@@ -87,5 +88,31 @@ class PairingSessionTest {
         assertNull(s.begin(base))
         val state = s.state.value
         assertTrue(state is PairingUiState.Failed && "nicht erreichbar" in state.message, "$state")
+    }
+
+    @Test
+    fun aFailedLoginAfterApprovalRetriesTheLoginNotThePairing() = runTest {
+        val h = http { approved }
+        var attempts = 0
+        val s = PairingSession(h, backgroundScope, "Fire TV", now = { testScheduler.currentTime }) { _, _ ->
+            if (++attempts == 1) throw TvException("Server nicht erreichbar")
+        }
+        s.begin(base)
+        advanceTimeBy(5_001)
+        runCurrent()
+        assertEquals(PairingUiState.Failed("Server nicht erreichbar"), s.state.value)
+        s.retry()
+        runCurrent()
+        assertEquals(PairingUiState.Done, s.state.value)
+        assertEquals(2, attempts)
+        assertEquals(1, h.posts.count { it.first.endsWith("/api/pair/start") })
+    }
+
+    @Test
+    fun unexpectedErrorsFailTheSessionInsteadOfCrashing() = runTest {
+        val h = FakeHttp(responder = { "" }) { _, _ -> throw IllegalStateException("Verbindung mitten im Lesen abgerissen") }
+        val s = PairingSession(h, backgroundScope, "TV") { _, _ -> }
+        assertNull(s.begin(base))
+        assertTrue(s.state.value is PairingUiState.Failed)
     }
 }

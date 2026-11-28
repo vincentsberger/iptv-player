@@ -266,6 +266,9 @@ private fun TvPairingPanel(session: PairingSession, onPair: () -> Unit) {
             PairingUiState.Starting -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Spinner(24.dp); Text("Verbinde mit dem IPTV Manager …", color = Muted, fontSize = 15.sp)
             }
+            PairingUiState.LoggingIn -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Spinner(24.dp); Text("Am Handy bestätigt – melde an …", color = Muted, fontSize = 15.sp)
+            }
             is PairingUiState.Waiting -> {
                 Text("Bestätige am Handy …", fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                 Text(

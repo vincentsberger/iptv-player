@@ -136,6 +136,7 @@ fun LoginScreen(app: AppState) {
             when (val s = state) {
                 PairingUiState.Idle, PairingUiState.Done -> AppButton("Koppeln", { pair() }, Modifier.fillMaxWidth(), style = ButtonStyle.Primary)
                 PairingUiState.Starting -> Text("Verbinde mit dem IPTV Manager …", color = Muted, fontSize = 15.sp)
+                PairingUiState.LoggingIn -> Text("Bestätigt – melde an …", color = Muted, fontSize = 15.sp)
                 is PairingUiState.Waiting -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Bestätige im IPTV Manager …", fontSize = 17.sp)
                     Text(s.userCode, fontSize = 36.sp, letterSpacing = 4.sp)
