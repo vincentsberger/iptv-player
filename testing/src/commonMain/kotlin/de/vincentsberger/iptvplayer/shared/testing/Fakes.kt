@@ -1,5 +1,6 @@
 package de.vincentsberger.iptvplayer.shared.testing
 
+import de.vincentsberger.iptvplayer.shared.data.HttpReply
 import de.vincentsberger.iptvplayer.shared.data.HttpSource
 import de.vincentsberger.iptvplayer.shared.data.KeyValueStore
 
@@ -16,6 +17,22 @@ class InMemoryKeyValueStore : KeyValueStore {
 /** HTTP-Attrappe: beantwortet jede URL über [responder] und merkt sich alle Anfragen. */
 class FakeHttp(private val responder: (String) -> String) : HttpSource {
     val requests = mutableListOf<String>()
+
+    /** Antworten auf POSTs; ohne Angabe 404. */
+    private var poster: (String, String) -> HttpReply = { _, _ -> HttpReply(404, "") }
+
+    /** Alle POSTs als (URL, JSON-Body). */
+    val posts = mutableListOf<Pair<String, String>>()
+
+    /** Attrappe, die zusätzlich POSTs über [poster] beantwortet. */
+    constructor(responder: (String) -> String, poster: (url: String, json: String) -> HttpReply) : this(responder) {
+        this.poster = poster
+    }
+
+    override suspend fun postJson(url: String, json: String): HttpReply {
+        posts += url to json
+        return poster(url, json)
+    }
 
     override suspend fun getText(url: String): String {
         requests += url

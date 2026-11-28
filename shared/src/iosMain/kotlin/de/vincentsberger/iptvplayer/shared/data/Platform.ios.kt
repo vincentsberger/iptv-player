@@ -14,7 +14,14 @@ import platform.Foundation.NSHTTPURLResponse
 import platform.Foundation.NSMutableURLRequest
 import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSURL
+import platform.Foundation.NSString
 import platform.Foundation.NSURLSession
+import platform.Foundation.NSUTF8StringEncoding
+import platform.Foundation.create
+import platform.Foundation.dataTaskWithRequest
+import platform.Foundation.dataUsingEncoding
+import platform.Foundation.setHTTPBody
+import platform.Foundation.setHTTPMethod
 import platform.Foundation.NSUUID
 import platform.Foundation.downloadTaskWithRequest
 import platform.Foundation.setValue
@@ -29,6 +36,33 @@ actual suspend fun httpGetText(url: String): String = httpReadLines(url) { it.jo
 
 actual suspend fun <T> httpReadLines(url: String, block: (Sequence<String>) -> T): T =
     fetchLines(url, setOf("http", "https"), block)
+
+@OptIn(ExperimentalForeignApi::class)
+actual suspend fun httpPostJson(url: String, json: String): HttpReply {
+    val nsUrl = NSURL.URLWithString(url)
+    val scheme = nsUrl?.scheme?.lowercase()
+    if (nsUrl == null || scheme !in setOf("http", "https") || nsUrl.host.isNullOrEmpty()) throw TvException(HttpErrors.INVALID_ADDRESS)
+    val request = NSMutableURLRequest(uRL = nsUrl).apply {
+        setHTTPMethod("POST")
+        setValue(USER_AGENT, forHTTPHeaderField = "User-Agent")
+        setValue("application/json; charset=utf-8", forHTTPHeaderField = "Content-Type")
+        setHTTPBody(NSString.create(string = json).dataUsingEncoding(NSUTF8StringEncoding))
+        setTimeoutInterval(30.0)
+    }
+    return suspendCancellableCoroutine { cont ->
+        val task = NSURLSession.sharedSession.dataTaskWithRequest(request) { data, response, error ->
+            val status = (response as? NSHTTPURLResponse)?.statusCode?.toInt()
+            if (error != null || status == null) {
+                cont.resumeWithException(TvException(HttpErrors.UNREACHABLE))
+            } else {
+                val body = data?.let { NSString.create(data = it, encoding = NSUTF8StringEncoding)?.toString() }.orEmpty()
+                cont.resume(HttpReply(status, body))
+            }
+        }
+        cont.invokeOnCancellation { task.cancel() }
+        task.resume()
+    }
+}
 
 /**
  * Lädt [url] erst vollständig in eine temporäre Datei (NSURLSession schreibt direkt auf die Platte) und liest sie

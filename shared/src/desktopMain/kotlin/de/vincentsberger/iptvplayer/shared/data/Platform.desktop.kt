@@ -3,7 +3,9 @@ package de.vincentsberger.iptvplayer.shared.data
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import java.io.File
@@ -38,6 +40,20 @@ actual suspend fun <T> httpReadLines(url: String, block: (Sequence<String>) -> T
         val body = r.body ?: throw TvException(HttpErrors.EMPTY)
         body.charStream().buffered().use { block(it.lineSequence()) }
     }
+}
+
+actual suspend fun httpPostJson(url: String, json: String): HttpReply = withContext(Dispatchers.IO) {
+    val request = try {
+        Request.Builder().url(url).post(json.toRequestBody("application/json; charset=utf-8".toMediaType())).build()
+    } catch (e: IllegalArgumentException) {
+        throw TvException(HttpErrors.INVALID_ADDRESS)
+    }
+    val response = try {
+        httpClient.newCall(request).execute()
+    } catch (e: java.io.IOException) {
+        throw TvException(HttpErrors.UNREACHABLE)
+    }
+    response.use { r -> HttpReply(r.code, r.body?.string().orEmpty()) }
 }
 
 actual fun currentTimeMillis(): Long = System.currentTimeMillis()
