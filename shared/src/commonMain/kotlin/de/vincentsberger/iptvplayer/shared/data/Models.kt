@@ -5,7 +5,8 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
 sealed interface Account {
-    data class Xtream(val server: String, val username: String, val password: String) : Account
+    /** [paired] = Geräte-Zugang aus der Kopplung mit einem IPTV Manager (Login-Fehler heißt dann: Zugang entzogen). */
+    data class Xtream(val server: String, val username: String, val password: String, val paired: Boolean = false) : Account
     data class M3u(val url: String) : Account
 }
 

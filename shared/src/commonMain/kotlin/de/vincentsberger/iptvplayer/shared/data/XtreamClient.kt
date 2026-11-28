@@ -16,6 +16,7 @@ class XtreamClient(account: Account.Xtream, private val http: HttpSource = Platf
         private set
     private val user = account.username.trim()
     private val pass = account.password.trim()
+    private val paired = account.paired
     private val u = urlEncode(user)
     private val p = urlEncode(pass)
     private var liveExt = "ts"
@@ -56,7 +57,7 @@ class XtreamClient(account: Account.Xtream, private val http: HttpSource = Platf
         val json = parseJson(text) as? JsonObject
             ?: throw TvException("Unerwartete Antwort. Stimmt die Server-Adresse?")
         val info = json.obj("user_info") ?: throw TvException("Unerwartete Antwort vom Server")
-        if (info.str("auth").toIntOrNull() != 1) throw TvException("Benutzername oder Passwort falsch")
+        if (info.str("auth").toIntOrNull() != 1) throw TvException(if (paired) REVOKED else "Benutzername oder Passwort falsch")
         val status = info.str("status")
         if (status.isNotEmpty() && !status.equals("Active", ignoreCase = true)) {
             throw TvException("Dein Konto ist nicht aktiv (Status: $status)")
@@ -266,3 +267,6 @@ class XtreamClient(account: Account.Xtream, private val http: HttpSource = Platf
         private fun dateTime(s: String): String = s.takeIf { dateTimePattern.matches(it) }.orEmpty()
     }
 }
+
+/** Meldung, wenn der IPTV Manager einen gekoppelten Geräte-Zugang gesperrt oder gelöscht hat. */
+const val REVOKED = "Zugang wurde entzogen – neu koppeln"

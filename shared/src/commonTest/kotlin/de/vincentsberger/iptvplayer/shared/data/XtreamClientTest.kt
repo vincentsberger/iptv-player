@@ -312,4 +312,13 @@ class XtreamClientTest {
             assertNull(c.accountInfo?.expiresAt, exp)
         }
     }
+
+    @Test
+    fun revokedPairedAccountSaysReconnect() = runTest {
+        val http = FakeHttp { """{"user_info":{"auth":0}}""" }
+        val paired = XtreamClient(Account.Xtream("https://tv.example.de", "abcdefghjkmn", "pqrstuvwxyz2", paired = true), http)
+        assertEquals("Zugang wurde entzogen – neu koppeln", assertFailsWith<TvException> { paired.fetchAccountInfo() }.message)
+        val normal = XtreamClient(Account.Xtream("https://tv.example.de", "u", "pw"), http)
+        assertEquals("Benutzername oder Passwort falsch", assertFailsWith<TvException> { normal.fetchAccountInfo() }.message)
+    }
 }

@@ -69,7 +69,7 @@ class ManagerPairingTest {
     @Test
     fun approvedPollBecomesAnXtreamAccount() = runTest {
         val result = ManagerPairing.poll(http(approved), "https://tv.example.de", "dc")
-        assertEquals(PollResult.Approved(Account.Xtream("https://tv.example.de", "abcdefghjkmn", "pqrstuvwxyz2")), result)
+        assertEquals(PollResult.Approved(Account.Xtream("https://tv.example.de", "abcdefghjkmn", "pqrstuvwxyz2", paired = true)), result)
     }
 
     @Test

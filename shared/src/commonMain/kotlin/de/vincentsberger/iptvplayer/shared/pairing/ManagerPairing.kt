@@ -76,7 +76,7 @@ object ManagerPairing {
         val reply = post(http, "$baseUrl/api/pair/poll", buildJsonObject { put("deviceCode", deviceCode) }, baseUrl)
         val o = parseJson(reply.body) as? JsonObject ?: return PollResult.Pending // kurzzeitig kaputte Antwort: weiter warten
         if (reply.status == 200) {
-            val account = Account.Xtream(o.str("serverUrl"), o.str("username"), o.str("password"))
+            val account = Account.Xtream(o.str("serverUrl"), o.str("username"), o.str("password"), paired = true)
             return if (account.server.isNotEmpty() && account.username.isNotEmpty()) PollResult.Approved(account) else PollResult.Pending
         }
         return when (o.str("error")) {
