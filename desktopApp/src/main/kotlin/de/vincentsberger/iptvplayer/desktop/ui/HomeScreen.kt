@@ -609,7 +609,7 @@ private fun gridKey(grid: GridContext, key: Key, toCategories: () -> Unit, onPla
         Key.DirectionRight -> grid.move(0, 1)
         Key.DirectionLeft -> if (!grid.move(0, -1)) toCategories()
         Key.Enter, Key.NumPadEnter -> grid.activateSelected(onPlay)
-        Key.F -> grid.channels.getOrNull(grid.state.row)?.let(grid.app::toggleFavorite)
+        Key.F -> grid.channels.getOrNull(grid.row)?.let(grid.app::toggleFavorite)
         else -> return false
     }
     return true

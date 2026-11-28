@@ -215,4 +215,73 @@ class LiveGridTest {
         cell("Das Erste", "Krimi").assertIsSelected()
         rule.onAllNodesWithTag("grid-time").onFirst().assertTextEquals("20:00")
     }
+
+    // ---------- Befunde aus dem Abschluss-Review ----------
+
+    private fun firstTime() = rule.onAllNodesWithTag("grid-time").onFirst()
+
+    @Test
+    fun downOntoChannelWithoutDataKeepsTheWindow() {
+        show()
+        repeat(3) { press(Key.DirectionDown) } // über „Show“ (links angeschnitten) bis „Vier“ (keine Daten, Archiv in der Kategorie)
+        firstTime().assertTextEquals("20:00")
+    }
+
+    @Test
+    fun filterTypedInStepsKeepsFullProgramme() {
+        show()
+        rule.onNodeWithTag("live-filter").performTextInput("z")
+        rule.onNodeWithTag("live-filter").performTextInput("d")
+        scrollTime(8f) // bis ans Datenende von „Film“ (22:30)
+        firstTime().assertTextEquals("21:30")
+    }
+
+    @Test
+    fun rowsRollingUnderTheRestingPointerKeepTheSelectionInInfo() {
+        show(liveStreams = (1..60).joinToString(",", "[", "]") { stream(it, "Sender $it") })
+        cell("Sender 3", "Keine Programmdaten").performMouseInput { moveTo(center) }
+        rule.mainClock.advanceTimeBy(400)
+        press(Key.PageDown)
+        press(Key.PageDown) // Liste rollt unter dem ruhenden Zeiger
+        rule.mainClock.advanceTimeBy(400)
+        rule.onNodeWithTag("grid-info").assertTextContains("Sender 21", substring = true, ignoreCase = true)
+    }
+
+    @Test
+    fun keysStillWorkWhenTheSelectedChannelDisappears() {
+        val app = show()
+        rule.runOnIdle {
+            app.section(de.vincentsberger.iptvplayer.shared.data.Section.LIVE).items.take(2).forEach(app::toggleFavorite)
+            app.liveCategory = AppState.LIVE_FAV
+        }
+        rule.waitForIdle()
+        press(Key.DirectionDown) // zweiter Favorit
+        press(Key.F) // verschwindet aus „Favoriten“
+        press(Key.DirectionLeft) // Auswahl rückt auf „Das Erste“; „Tagesschau“ steht an der Grenze (Favoriten ohne Archiv) → Kategorien
+        press(Key.DirectionDown)
+        assertEquals(AppState.LIVE_ALL, app.liveCategory)
+    }
+
+    @Test
+    fun arrowBringsVerticallyScrolledSelectionBack() {
+        show(liveStreams = (1..60).joinToString(",", "[", "]") { stream(it, "Sender $it") })
+        rule.onNodeWithTag("live-grid").performMouseInput { moveTo(center); scroll(40f) }
+        rule.waitForIdle()
+        cell("Sender 1", "Tagesschau").assertDoesNotExist() // Stream 1 hat das Programm von „Das Erste“
+        press(Key.DirectionRight)
+        cell("Sender 1", "Krimi").assertIsSelected()
+    }
+
+    @Test
+    fun categorySwitchStartsAtTheTopOfTheList() {
+        val app = show(
+            liveStreams = ((1..60).map { stream(it, "A $it") } + (61..120).map { stream(it, "B ${it - 60}", category = "2") })
+                .joinToString(",", "[", "]"),
+        )
+        rule.onNodeWithTag("live-grid").performMouseInput { moveTo(center); scroll(40f) }
+        rule.waitForIdle()
+        rule.runOnIdle { app.liveCategory = "2" }
+        rule.waitForIdle()
+        cell("B 1", "Keine Programmdaten").assertExists()
+    }
 }

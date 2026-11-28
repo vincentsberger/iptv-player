@@ -24,7 +24,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -49,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isShiftPressed
@@ -114,6 +115,12 @@ internal class LiveGridState(now: Long) {
 
     /** Zuletzt mit der Tastatur bewegt: Zellen, die unter die ruhende Maus rollen, zeigen keine Vorschau. */
     var keyboardLast by mutableStateOf(false)
+
+    /** Letzte Zeigerposition – nur echte Bewegung beendet [keyboardLast] (Compose meldet nach Layout-Wechseln Moves). */
+    var pointerAt: Offset = Offset.Unspecified
+
+    /** Zählt Tastatur-Schritte: Die Liste rollt dann die Auswahl ins Bild, auch wenn die Zeile gleich bleibt (◀▶). */
+    var keyMoves by mutableIntStateOf(0)
 }
 
 @Composable
@@ -127,12 +134,15 @@ internal class GridContext(val app: AppState, val channels: List<Item>, val stat
     val left: Long = EpgGrid.leftLimit(state.now, state.opening, channels.maxOfOrNull { it.archiveDays } ?: 0)
     val right: Long get() = state.right
 
+    /** Ausgewählte Zeile, begrenzt auf die Liste – sie kann kürzer werden (Favorit entfernt, Neuladen). */
+    val row: Int get() = state.row.coerceIn(0, maxOf(0, channels.lastIndex))
+
     fun cellsOf(i: Int): List<GridCell> = EpgGrid.cells(channels.getOrNull(i)?.let(app::gridProgramme).orEmpty(), left, right)
 
     /** Ausgewählte Zelle (Zeile + Zelle an der Zeitstelle), null ohne Sender. */
     fun selected(): GridCell? {
-        if (channels.getOrNull(state.row) == null) return null
-        val cells = cellsOf(state.row)
+        if (channels.getOrNull(row) == null) return null
+        val cells = cellsOf(row)
         return cells.getOrNull(EpgGrid.cellAt(cells, state.anchor))
     }
 
@@ -159,20 +169,24 @@ internal class GridContext(val app: AppState, val channels: List<Item>, val stat
     fun move(dRow: Int, dCell: Int): Boolean {
         state.keyboardLast = true
         state.preview = null
+        state.row = row
+        state.keyMoves++
         val current = selected() ?: return true
-        val window = EpgGrid.scrollTo(state.windowStart, current, left, right, state.visibleS)
+        // Ansicht zurück zur Auswahl – nur so weit, dass ihre Zeitstelle sichtbar ist (nie an den Anfang langer/leerer Zellen).
+        val window = showTime(state.windowStart, state.anchor)
         if (dRow != 0) moveRow(current, window, dRow) else return moveCell(window, dCell)
         return true
     }
 
+    /** ▲▼ bewegt das Fenster nicht (wie auf dem TV) – außer die Zeitstelle läge außerhalb. */
     private fun moveRow(current: GridCell, window: Long, dRow: Int) {
         state.anchor = EpgGrid.verticalAnchor(current, window, state.now, state.anchor)
         state.row = (state.row + dRow).coerceIn(0, channels.lastIndex)
-        state.windowStart = selected()?.let { EpgGrid.scrollTo(window, it, left, right, state.visibleS) } ?: window
+        state.windowStart = showTime(window, state.anchor)
     }
 
     private fun moveCell(window: Long, dCell: Int): Boolean {
-        val cells = cellsOf(state.row)
+        val cells = cellsOf(row)
         val next = cells.getOrNull(EpgGrid.cellAt(cells, state.anchor) + dCell)
         state.windowStart = next?.let { EpgGrid.scrollTo(window, it, left, right, state.visibleS) } ?: window
         next?.let { state.anchor = it.start }
@@ -181,7 +195,7 @@ internal class GridContext(val app: AppState, val channels: List<Item>, val stat
 
     /** Enter: Klick-Regel auf die Auswahl. */
     fun activateSelected(onPlay: (Int) -> Unit) {
-        selected()?.let { activate(state.row, it, onPlay) }
+        selected()?.let { activate(row, it, onPlay) }
     }
 
     /**
@@ -198,6 +212,10 @@ internal class GridContext(val app: AppState, val channels: List<Item>, val stat
         }
     }
 }
+
+/** Fensterbeginn, bei dem [t] sichtbar ist: [window] selbst, sonst ab der halben Stunde vor [t]. */
+private fun GridContext.showTime(window: Long, t: Long): Long =
+    if (t >= window && t < window + state.visibleS) window else EpgGrid.clampWindow(EpgGrid.openingStart(t), left, right, state.visibleS)
 
 /**
  * Programm-Raster der Live-TV-Seite (Spec `docs/superpowers/specs/2026-11-28-epg-grid-pc-design.md`): Sender untereinander,
@@ -220,15 +238,17 @@ internal fun LiveGrid(grid: GridContext, all: List<Item>, onPlay: (Int) -> Unit,
         }
     }
     LaunchedEffect(localNow) { EpgGrid.seconds(localNow)?.let { state.now = it } }
-    LaunchedEffect(state.row, channels) {
-        for (i in state.row - PREFETCH_ROWS..state.row + PREFETCH_ROWS) channels.getOrNull(i)?.let(app::requestProgramme)
+    LaunchedEffect(grid.row, channels) {
+        for (i in grid.row - PREFETCH_ROWS..grid.row + PREFETCH_ROWS) channels.getOrNull(i)?.let(app::requestProgramme)
     }
-    val listState = rememberLazyListState()
-    // Auswahl sichtbar halten (Tastatur); Maus-Scrollen verschiebt nur die Ansicht.
-    LaunchedEffect(state.row) {
+    // Je Kategorie/Filter neu: die Liste beginnt oben, bei der Auswahl.
+    val listState = remember(state) { LazyListState() }
+    // Tastatur holt die Auswahl ins Bild; Maus-Scrollen verschiebt nur die Ansicht.
+    LaunchedEffect(state.keyMoves) {
+        val row = grid.row
         val visible = listState.layoutInfo.visibleItemsInfo
-        if (visible.isNotEmpty() && visible.none { it.index == state.row && it.offset >= 0 }) {
-            listState.animateScrollToItem((state.row - 2).coerceAtLeast(0))
+        if (visible.isNotEmpty() && visible.none { it.index == row && it.offset >= 0 }) {
+            listState.animateScrollToItem((row - 2).coerceAtLeast(0))
         }
     }
     val selected = grid.selected()
@@ -238,7 +258,10 @@ internal fun LiveGrid(grid: GridContext, all: List<Item>, onPlay: (Int) -> Unit,
     Column(modifier) {
         BoxWithConstraints(
             Modifier.weight(1f).fillMaxWidth().testTag("live-grid")
-                .onPointerEvent(PointerEventType.Move) { state.keyboardLast = false }
+                .onPointerEvent(PointerEventType.Move) {
+                    val at = it.changes.first().position
+                    if (at != state.pointerAt) { state.pointerAt = at; state.keyboardLast = false }
+                }
                 .onPointerEvent(PointerEventType.Exit) { state.preview = null }
                 // Initial-Durchgang: vor der Liste entscheiden – waagerecht schiebt die Zeit, senkrecht blättert die Liste.
                 .onPointerEvent(PointerEventType.Scroll, PointerEventPass.Initial) { ev ->
@@ -255,7 +278,8 @@ internal fun LiveGrid(grid: GridContext, all: List<Item>, onPlay: (Int) -> Unit,
             val trackWidth = maxWidth - HeadWidth
             val dpPerSec = (DP_PER_MIN / SECONDS_PER_MIN).dp
             val visibleS = (trackWidth.value / dpPerSec.value).toLong().coerceAtLeast(EpgGrid.SLOT_S)
-            LaunchedEffect(visibleS) {
+            // Auch auf state gekeyt: Ein neuer Zustand (Kategorie, Filter) startet mit der Vorgabe, nicht mit der echten Breite.
+            LaunchedEffect(visibleS, state) {
                 state.visibleS = visibleS
                 state.windowStart = EpgGrid.clampWindow(state.windowStart, grid.left, grid.right, visibleS)
             }
@@ -269,7 +293,8 @@ internal fun LiveGrid(grid: GridContext, all: List<Item>, onPlay: (Int) -> Unit,
                                 onDispose { app.releaseProgramme(ch) }
                             }
                             val programme = app.gridProgramme(ch)
-                            LaunchedEffect(programme) {
+                            // Auch auf state gekeyt: Zeilen mit gleichem Schlüssel bleiben beim Filtern stehen, der neue Zustand braucht ihr Ende.
+                            LaunchedEffect(programme, state) {
                                 if (programme != null) state.right = maxOf(state.right, EpgGrid.rightLimit(listOf(programme), state.opening))
                                 // Ganzes Programm leer → „Jetzt/Danach“ als Rückfall holen.
                                 if (programme?.isEmpty() == true) app.requestEpg(ch)
@@ -277,7 +302,7 @@ internal fun LiveGrid(grid: GridContext, all: List<Item>, onPlay: (Int) -> Unit,
                             val cells = remember(programme, grid.left, grid.right) { programme?.let { EpgGrid.cells(it, grid.left, grid.right) } }
                             GridRow(
                                 grid, i, ch, number = remember(ch, all) { channelNumberOf(ch, all) }, cells = cells,
-                                selectedCell = if (i == state.row) selected else null,
+                                selectedCell = if (i == grid.row) selected else null,
                                 dpPerSec = dpPerSec, visibleS = visibleS, showCountry = mixedCountries, onPlay = onPlay,
                             )
                         }
@@ -286,7 +311,7 @@ internal fun LiveGrid(grid: GridContext, all: List<Item>, onPlay: (Int) -> Unit,
                 }
             }
         }
-        val shown = state.preview?.takeIf { it.first in channels.indices } ?: selected?.let { state.row to it }
+        val shown = state.preview?.takeIf { it.first in channels.indices } ?: selected?.let { grid.row to it }
         GridInfoBar(grid, shown, onPlay, Modifier.padding(top = 12.dp))
     }
 }
