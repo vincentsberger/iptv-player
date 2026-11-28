@@ -181,6 +181,7 @@ import de.vincentsberger.iptvplayer.shared.data.Section
 import kotlinx.coroutines.delay
 import java.util.Calendar
 import de.vincentsberger.iptvplayer.shared.epgProgress
+import de.vincentsberger.iptvplayer.shared.EpgGrid
 import de.vincentsberger.iptvplayer.shared.standLabel
 
 internal fun Tab.icon(): ImageVector = when (this) {
@@ -448,6 +449,9 @@ private fun LiveScreen(app: AppState) {
             val keyFocus = remember { FocusRequester() }
             val scope = rememberCoroutineScope()
             val listState = rememberLazyListState()
+            // Raster: neu je Kategorie und Filter (Fenster auf „jetzt“, Auswahl auf die erste Zeile).
+            val gridState = rememberLiveGridState(app.liveCategory to filter) { EpgGrid.seconds(app.localNow()) ?: 0L }
+            val gridContext = GridContext(app, channels, gridState)
             LaunchedEffect(Unit) { runCatching { keyFocus.requestFocus() } }
             // Sender und Programm wechseln in der Info-Spalte gemeinsam (eine Überblendung): erst kurz abwarten (schnelles
             // Blättern lädt nichts), dann Sender samt Programm auf einmal setzen.
@@ -527,6 +531,11 @@ private fun LiveScreen(app: AppState) {
                                 color = if (column == 1) Muted else Muted.copy(alpha = 0.6f), modifier = Modifier.padding(top = 2.dp),
                             )
                         }
+                        if (app.liveGrid) {
+                            SecondaryButton("Jetzt") { gridContext.jumpToNow() }
+                            Spacer(Modifier.width(12.dp))
+                        }
+                        LiveViewToggle(app.liveGrid) { app.liveGrid = it }
                         // Wie in Filme und Serien: sucht nur in der gewählten Kategorie.
                         OutlinedTextField(
                             filter, { filter = it }, singleLine = true,
@@ -541,6 +550,8 @@ private fun LiveScreen(app: AppState) {
                     Rule(Modifier.padding(end = 14.dp))
                     if (channels.isEmpty()) {
                         EmptyView("Keine Sender", icon = Icons.Rounded.LiveTv, text = if (app.liveCategory == AppState.LIVE_FAV) "Klicke auf den Stern bei einem Sender, um ihn hier zu speichern." else "In dieser Kategorie gibt es keine Sender.")
+                    } else if (app.liveGrid) {
+                        LiveGrid(gridContext, all, onPlay = { app.open(channels, it) }, modifier = Modifier.padding(top = 12.dp, end = 14.dp).fillMaxSize())
                     } else {
                         Box(Modifier.padding(top = 12.dp)) {
                             val keys = remember(channels) { stableKeys(channels) }
@@ -569,14 +580,33 @@ private fun LiveScreen(app: AppState) {
                         }
                     }
                 }
-                Spacer(Modifier.width(28.dp))
-                val infoItem = info.first
-                LiveInfo(app, info, infoItem?.let { it.favKey in app.favorites } == true,
-                    onPlay = { infoItem?.let { s -> app.open(channels, channels.indexOf(s).coerceAtLeast(0)) } },
-                    onToggleFavorite = { infoItem?.let(app::toggleFavorite) })
+                // Im Raster steht die Info als Leiste darunter – die volle Breite gehört der Zeit.
+                if (!app.liveGrid) {
+                    Spacer(Modifier.width(28.dp))
+                    val infoItem = info.first
+                    LiveInfo(app, info, infoItem?.let { it.favKey in app.favorites } == true,
+                        onPlay = { infoItem?.let { s -> app.open(channels, channels.indexOf(s).coerceAtLeast(0)) } },
+                        onToggleFavorite = { infoItem?.let(app::toggleFavorite) })
+                }
             }
         }
     } }
+}
+
+/** Umschalter „Liste | Raster“ der Live-TV-Seite; die Wahl wird gespeichert. */
+@Composable
+private fun LiveViewToggle(grid: Boolean, onChange: (Boolean) -> Unit) {
+    Row(Modifier.clip(Corner).border(1.dp, Line, Corner)) {
+        listOf(false to "Liste", true to "Raster").forEach { (value, label) ->
+            val active = value == grid
+            Text(
+                label, color = if (active) TextColor else Muted, fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
+                modifier = Modifier.background(if (active) Surface2 else Color.Transparent).handCursor()
+                    .clickable { onChange(value) }.semantics { selected = active }
+                    .padding(horizontal = 14.dp, vertical = 10.dp).testTag(if (value) "live-view:grid" else "live-view:list"),
+            )
+        }
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -644,7 +674,7 @@ private fun ChannelRow(
 private const val LOAD_FADE_MS = 200
 
 /** Verweildauer, bevor die Info-Spalte einem überfahrenen Sender folgt. */
-private const val LIVE_PREVIEW_DELAY_MS = 250L
+internal const val LIVE_PREVIEW_DELAY_MS = 250L
 
 /** Kurz warten, bevor die Info-Spalte wechselt – beim schnellen Blättern lädt nicht jeder Zwischensender sein Programm. */
 private const val INFO_SETTLE_MS = 120L

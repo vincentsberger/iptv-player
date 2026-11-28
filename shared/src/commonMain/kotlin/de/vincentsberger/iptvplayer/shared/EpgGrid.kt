@@ -17,6 +17,7 @@ data class GridCell(val entry: EpgEntry?, val start: Long, val end: Long)
  * (Spec `docs/superpowers/specs/2026-11-28-epg-grid-design.md`). Alle Zeiten in Sekunden über [epgSeconds] aus
  * `startAt`/`endAt` bzw. `localNow()` – nie über die oft falschen Timestamps des Anbieters.
  */
+@Suppress("TooManyFunctions") // eine Regelsammlung fürs Raster, bewusst an einer Stelle für TV, PC und iPhone
 object EpgGrid {
     /** Raster der Kopfzeile und des Fensterbeginns: halbe Stunde. */
     const val SLOT_S = 1800L
