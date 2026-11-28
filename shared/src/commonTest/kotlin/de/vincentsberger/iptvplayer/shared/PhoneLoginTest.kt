@@ -49,7 +49,8 @@ class PhoneLoginTest {
 
     @Test
     fun managerOptionGivesPairWithManager() {
-        assertEquals(PhoneLogin.Result.PairWithManager("https://tv.example.de"), PhoneLogin.accountFrom(mapOf("type" to "manager", "address" to " tv.example.de/ ")))
+        val r = PhoneLogin.accountFrom(mapOf("type" to "manager", "address" to " tv.example.de/ "))
+        assertEquals(PhoneLogin.Result.PairWithManager("https://tv.example.de"), r)
     }
 
     @Test

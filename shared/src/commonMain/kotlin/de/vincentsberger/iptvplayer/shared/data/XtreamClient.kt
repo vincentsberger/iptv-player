@@ -33,6 +33,7 @@ class XtreamClient(account: Account.Xtream, private val http: HttpSource = Platf
             val text = try {
                 http.getText(api(server = candidate))
             } catch (e: TvException) {
+                if (isRevoked(e)) throw TvException(REVOKED)
                 unreachable = e  // z. B. kein https auf diesem Server: nächste Adresse probieren
                 continue
             }
@@ -49,9 +50,17 @@ class XtreamClient(account: Account.Xtream, private val http: HttpSource = Platf
 
     /** Erneute Anmeldung nur für die Abo-Daten (Ablauf, Verbindungen) – wirft bei Netz- oder Anmeldefehlern. */
     suspend fun fetchAccountInfo(): AccountInfo {
-        checkLogin(http.getText(api()))
+        val text = try {
+            http.getText(api())
+        } catch (e: TvException) {
+            throw if (isRevoked(e)) TvException(REVOKED) else e
+        }
+        checkLogin(text)
         return accountInfo!!
     }
+
+    /** Der IPTV Manager beantwortet gesperrte oder gelöschte Geräte-Zugänge mit 401/403 statt mit `auth: 0`. */
+    private fun isRevoked(e: TvException) = paired && (e.message == HttpErrors.status(HTTP_UNAUTHORIZED) || e.message == HttpErrors.status(HTTP_FORBIDDEN))
 
     private fun checkLogin(text: String) {
         val json = parseJson(text) as? JsonObject
@@ -270,3 +279,6 @@ class XtreamClient(account: Account.Xtream, private val http: HttpSource = Platf
 
 /** Meldung, wenn der IPTV Manager einen gekoppelten Geräte-Zugang gesperrt oder gelöscht hat. */
 const val REVOKED = "Zugang wurde entzogen – neu koppeln"
+
+private const val HTTP_UNAUTHORIZED = 401
+private const val HTTP_FORBIDDEN = 403

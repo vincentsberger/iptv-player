@@ -54,11 +54,24 @@ import androidx.tv.material3.Text
 import de.vincentsberger.iptvplayer.shared.data.Account
 import de.vincentsberger.iptvplayer.shared.data.insecureServerHint
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import androidx.compose.runtime.collectAsState
+import de.vincentsberger.iptvplayer.shared.data.PlatformHttp
+import de.vincentsberger.iptvplayer.shared.pairing.ManagerPairing
+import de.vincentsberger.iptvplayer.shared.pairing.PairingSession
+import de.vincentsberger.iptvplayer.shared.pairing.PairingUiState
 
 /** Anmeldung. Mit [onCancel] (weiterer Anbieter) gibt es „Abbrechen“ und Zurück führt zur Startseite. */
 @Composable
-fun LoginScreen(onLogin: suspend (Account) -> Unit, onCancel: (() -> Unit)? = null) {
+fun LoginScreen(
+    onLogin: suspend (Account) -> Unit,
+    onCancel: (() -> Unit)? = null,
+    onPaired: suspend (Account, String) -> Unit = { a, _ -> onLogin(a) },
+) {
     var xtreamMode by rememberSaveable { mutableStateOf(true) }
+    var managerMode by rememberSaveable { mutableStateOf(false) }
+    var managerAddress by rememberSaveable { mutableStateOf("") }
     var server by rememberSaveable { mutableStateOf("") }
     var user by rememberSaveable { mutableStateOf("") }
     var pass by rememberSaveable { mutableStateOf("") }
@@ -67,6 +80,8 @@ fun LoginScreen(onLogin: suspend (Account) -> Unit, onCancel: (() -> Unit)? = nu
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val firstField = remember { FocusRequester() }
+    val pairing = remember { PairingSession(PlatformHttp, scope, tvDeviceName()) { a, n -> onPaired(a, n) } }
+    DisposableEffect(Unit) { onDispose { pairing.cancel() } }
 
     LaunchedEffect(Unit) { runCatching { firstField.requestFocus() } }
     BackHandler(enabled = onCancel != null) { onCancel?.invoke() }
@@ -104,7 +119,11 @@ fun LoginScreen(onLogin: suspend (Account) -> Unit, onCancel: (() -> Unit)? = nu
         submit()
     }
     DisposableEffect(Unit) {
-        val srv = PhoneLoginServer(onAccount = { fromPhone(it) })
+        val srv = PhoneLoginServer(
+            onAccount = { fromPhone(it) },
+            // Handy wählt „IPTV Manager“: Kopplung hier starten, das Handy geht direkt zur Bestätigungsseite.
+            onPair = { base -> withContext(Dispatchers.Main) { managerMode = true; managerAddress = base }; pairing.begin(base) },
+        )
         phoneUrl = srv.start()
         onDispose { srv.stop() }
     }
@@ -133,10 +152,26 @@ fun LoginScreen(onLogin: suspend (Account) -> Unit, onCancel: (() -> Unit)? = nu
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     // Startfokus auf der Auswahl statt im Textfeld: sonst öffnet sich sofort die Tastatur
                     // und verdeckt den QR-Code für die Anmeldung vom Handy.
-                    TvButton("Xtream Codes", Modifier.testTag("login:mode:xtream").focusRequester(firstField), selected = xtreamMode) { xtreamMode = true; error = null }
-                    TvButton("M3U-Playlist", Modifier.testTag("login:mode:m3u"), selected = !xtreamMode) { xtreamMode = false; error = null }
+                    val xtreamTag = Modifier.testTag("login:mode:xtream").focusRequester(firstField)
+                    TvButton("Xtream Codes", xtreamTag, selected = xtreamMode && !managerMode) { xtreamMode = true; managerMode = false; error = null }
+                    TvButton("M3U-Playlist", Modifier.testTag("login:mode:m3u"), selected = !xtreamMode && !managerMode) {
+                        xtreamMode = false; managerMode = false; error = null
+                    }
+                    TvButton("IPTV Manager", Modifier.testTag("login:mode:manager"), selected = managerMode) { managerMode = true; error = null }
                 }
-                if (xtreamMode) {
+                if (managerMode) {
+                    fun pair() {
+                        val base = ManagerPairing.normalizeBaseUrl(managerAddress)
+                        if (base == null) error = "Bitte die Adresse des IPTV Managers eingeben, z. B. tv.example.de" else { error = null; pairing.start(base) }
+                    }
+                    LabeledField("Adresse des IPTV Managers") {
+                        TvTextField(
+                            managerAddress, { managerAddress = it }, "z. B. tv.example.de", Modifier.testTag("login:manager").fillMaxWidth(),
+                            leading = Icons.Rounded.Link, imeAction = ImeAction.Done, onDone = ::pair,
+                        )
+                    }
+                    TvPairingPanel(pairing, onPair = ::pair)
+                } else if (xtreamMode) {
                     LabeledField("Server") { TvTextField(server, { server = it }, "z. B. anbieter.example:8080", Modifier.testTag("login:server").fillMaxWidth(), leading = Icons.Rounded.Dns) }
                     LabeledField("Benutzername") { TvTextField(user, { user = it }, "Benutzername", Modifier.testTag("login:user").fillMaxWidth(), leading = Icons.Rounded.Person, keyboardType = KeyboardType.Text) }
                     LabeledField("Passwort") { TvTextField(pass, { pass = it }, "Passwort", Modifier.testTag("login:pass").fillMaxWidth(), leading = Icons.Rounded.Lock, password = true, imeAction = ImeAction.Done, onDone = ::submit) }
@@ -145,7 +180,11 @@ fun LoginScreen(onLogin: suspend (Account) -> Unit, onCancel: (() -> Unit)? = nu
                     LabeledField("Link zur M3U-Playlist") { TvTextField(m3u, { m3u = it }, "http://anbieter.example/get.php?…", Modifier.testTag("login:m3u").fillMaxWidth(), leading = Icons.Rounded.Link, imeAction = ImeAction.Done, onDone = ::submit) }
                 }
                 error?.let { Text(it, color = Danger, fontSize = 15.sp) }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 4.dp)) {
+                if (!managerMode) Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.padding(top = 4.dp),
+                ) {
                     TvButton(if (busy) "Wird geprüft …" else "Anmelden", Modifier.widthIn(min = 150.dp), style = ButtonStyle.Primary) { submit() }
                     if (onCancel != null && !busy) TvButton("Abbrechen", Modifier.testTag("login:cancel")) { onCancel() }
                     if (busy) Spinner(28.dp) else Text("OK öffnet die Bildschirmtastatur", color = Muted, fontSize = 13.sp)
@@ -209,6 +248,37 @@ private fun PhoneLoginCard(url: String?, modifier: Modifier = Modifier) {
             // Darf umbrechen: abgeschnitten ließe sich die Adresse nicht abtippen.
             Text(url.removePrefix("http://"), fontFamily = Mono, fontSize = 13.sp, maxLines = 2)
             Text("Handy und Fernseher müssen im selben WLAN sein.", color = Muted, fontSize = 12.sp)
+        }
+    }
+}
+
+/** Gerätename für die Kopplung, z. B. „AFTKA“ oder „Chromecast“; ohne Angabe „Fernseher“. */
+private fun tvDeviceName(): String = android.os.Build.MODEL?.trim()?.takeIf { it.isNotEmpty() }?.take(40) ?: "Fernseher"
+
+/** Kopplung mit dem IPTV Manager am Fernseher: Knopf, großer Code, Adresse zum Abtippen, Fehler mit „Erneut versuchen“. */
+@Composable
+private fun TvPairingPanel(session: PairingSession, onPair: () -> Unit) {
+    val state by session.state.collectAsState()
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        when (val s = state) {
+            PairingUiState.Idle, PairingUiState.Done ->
+                TvButton("Koppeln", Modifier.testTag("login:pair").widthIn(min = 150.dp), style = ButtonStyle.Primary) { onPair() }
+            PairingUiState.Starting -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Spinner(24.dp); Text("Verbinde mit dem IPTV Manager …", color = Muted, fontSize = 15.sp)
+            }
+            is PairingUiState.Waiting -> {
+                Text("Bestätige am Handy …", fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                Text(
+                    s.userCode, color = Signal, fontSize = 44.sp, fontWeight = FontWeight.Bold, letterSpacing = 4.sp,
+                    modifier = Modifier.testTag("login:pair:code"),
+                )
+                Text("oder öffne ${s.verificationUri} und gib den Code ein", color = Muted, fontSize = 14.sp)
+                TvButton("Abbrechen", Modifier.testTag("login:pair:cancel")) { session.cancel() }
+            }
+            is PairingUiState.Failed -> {
+                Text(s.message, color = Danger, fontSize = 15.sp)
+                if (s.canRetry) TvButton("Erneut versuchen", Modifier.testTag("login:pair:retry")) { session.retry() }
+            }
         }
     }
 }

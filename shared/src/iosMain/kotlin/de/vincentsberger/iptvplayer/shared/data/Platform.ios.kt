@@ -37,6 +37,9 @@ actual suspend fun httpGetText(url: String): String = httpReadLines(url) { it.jo
 actual suspend fun <T> httpReadLines(url: String, block: (Sequence<String>) -> T): T =
     fetchLines(url, setOf("http", "https"), block)
 
+/** Kurze POSTs (Kopplung) – kein Grund, länger als 30 s zu warten. */
+private const val POST_TIMEOUT_S = 30.0
+
 @OptIn(ExperimentalForeignApi::class)
 actual suspend fun httpPostJson(url: String, json: String): HttpReply {
     val nsUrl = NSURL.URLWithString(url)
@@ -47,7 +50,7 @@ actual suspend fun httpPostJson(url: String, json: String): HttpReply {
         setValue(USER_AGENT, forHTTPHeaderField = "User-Agent")
         setValue("application/json; charset=utf-8", forHTTPHeaderField = "Content-Type")
         setHTTPBody(NSString.create(string = json).dataUsingEncoding(NSUTF8StringEncoding))
-        setTimeoutInterval(30.0)
+        setTimeoutInterval(POST_TIMEOUT_S)
     }
     return suspendCancellableCoroutine { cont ->
         val task = NSURLSession.sharedSession.dataTaskWithRequest(request) { data, response, error ->

@@ -94,7 +94,10 @@ class Storage(private val kv: KeyValueStore) {
                     put("id", id)
                     if (name != null) put("name", name)
                     when (a) {
-                        is Account.Xtream -> { put("type", "xtream"); put("server", a.server); put("user", a.username); put("pass", a.password); if (a.paired) put("paired", true) }
+                        is Account.Xtream -> {
+                            put("type", "xtream"); put("server", a.server); put("user", a.username); put("pass", a.password)
+                            if (a.paired) put("paired", true)
+                        }
                         is Account.M3u -> { put("type", "m3u"); put("url", a.url) }
                     }
                 })

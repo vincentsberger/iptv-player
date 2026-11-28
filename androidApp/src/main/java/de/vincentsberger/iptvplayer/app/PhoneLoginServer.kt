@@ -79,14 +79,7 @@ class PhoneLoginServer(
                         200 to PhoneLogin.sentPage()
                     }
                     is PhoneLogin.Result.Invalid -> 200 to PhoneLogin.formPage(r.message)
-                    is PhoneLogin.Result.PairWithManager -> {
-                        val target = onPair(r.baseUrl)
-                        if (target != null) {
-                            client.getOutputStream().apply { write(PhoneLogin.redirectHead(target).encodeToByteArray()); flush() }
-                            return
-                        }
-                        200 to PhoneLogin.unreachablePage(r.baseUrl)
-                    }
+                    is PhoneLogin.Result.PairWithManager -> pairOrRedirect(client, r.baseUrl) ?: return
                 }
             }
             else -> 400 to "<h1>Ungültige Anfrage</h1>"
@@ -96,6 +89,13 @@ class PhoneLoginServer(
             "Content-Type: text/html; charset=utf-8\r\nContent-Length: ${bytes.size}\r\n" +
             "Cache-Control: no-store\r\nConnection: close\r\n\r\n"
         client.getOutputStream().apply { write(head.encodeToByteArray()); write(bytes); flush() }
+    }
+
+    /** Startet die Kopplung; erreicht: 302 ans Handy und null (Antwort ist raus), sonst die Fehlerseite. */
+    private suspend fun pairOrRedirect(client: Socket, baseUrl: String): Pair<Int, String>? {
+        val target = onPair(baseUrl) ?: return 200 to PhoneLogin.unreachablePage(baseUrl)
+        client.getOutputStream().apply { write(PhoneLogin.redirectHead(target).encodeToByteArray()); flush() }
+        return null
     }
 
     private fun readLine(input: InputStream): String? {

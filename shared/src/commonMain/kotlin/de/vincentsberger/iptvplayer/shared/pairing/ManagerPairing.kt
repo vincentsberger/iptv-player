@@ -32,7 +32,7 @@ sealed interface PollResult {
 }
 
 /** Kopplung schlug fehl, bevor ein Code da war – die Meldung ist für Menschen gedacht. */
-class PairingException(message: String) : Exception(message)
+class PairingException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
 /**
  * Kopplung mit einem IPTV Manager nach RFC 8628 (Device Authorization Grant): Code holen, am Handy bestätigen lassen,
@@ -41,22 +41,25 @@ class PairingException(message: String) : Exception(message)
 object ManagerPairing {
     /** Zuschlag je `slow_down` (RFC 8628 §3.5). */
     private const val SLOW_DOWN_STEP_MS = 5_000L
+    private const val HTTP_OK = 200
+    private const val HTTP_TOO_MANY = 429
+    private const val DEFAULT_INTERVAL_S = 5
+    private const val DEFAULT_EXPIRES_S = 600
+    private const val MS = 1000L
 
     /** Adresse des Managers: ohne Schema → https, ohne Pfad/Query/abschließenden Schrägstrich; nur http(s). */
     fun normalizeBaseUrl(raw: String): String? {
         val trimmed = raw.trim()
-        if (trimmed.isEmpty()) return null
         val withScheme = if ("://" in trimmed) trimmed else "https://$trimmed"
         val scheme = withScheme.substringBefore("://").lowercase()
-        if (scheme != "http" && scheme != "https") return null
         val host = withScheme.substringAfter("://").substringBefore('/').substringBefore('?').substringBefore('#')
-        if (host.isEmpty() || host.any { it.isWhitespace() }) return null
-        return "$scheme://$host"
+        val valid = trimmed.isNotEmpty() && (scheme == "http" || scheme == "https") && host.isNotEmpty() && host.none { it.isWhitespace() }
+        return if (valid) "$scheme://$host" else null
     }
 
     suspend fun start(http: HttpSource, baseUrl: String, deviceName: String): PairStart {
         val reply = post(http, "$baseUrl/api/pair/start", buildJsonObject { put("deviceName", deviceName) }, baseUrl)
-        if (reply.status == 429) throw PairingException("Gerade zu viele Kopplungsversuche – bitte später erneut versuchen")
+        if (reply.status == HTTP_TOO_MANY) throw PairingException("Gerade zu viele Kopplungsversuche – bitte später erneut versuchen")
         val o = parseJson(reply.body) as? JsonObject
         val start = o?.let {
             PairStart(
@@ -64,18 +67,17 @@ object ManagerPairing {
                 userCode = it.str("userCode"),
                 verificationUri = it.str("verificationUri"),
                 verificationUriComplete = it.str("verificationUriComplete"),
-                intervalSec = it.str("interval").toIntOrNull() ?: 5,
-                expiresInSec = it.str("expiresIn").toIntOrNull() ?: 600,
+                intervalSec = it.str("interval").toIntOrNull() ?: DEFAULT_INTERVAL_S,
+                expiresInSec = it.str("expiresIn").toIntOrNull() ?: DEFAULT_EXPIRES_S,
             )
         }
-        if (reply.status != 200 || start == null || start.deviceCode.isEmpty() || start.userCode.isEmpty()) throw unreachable(baseUrl)
-        return start
+        return start?.takeIf { reply.status == HTTP_OK && it.deviceCode.isNotEmpty() && it.userCode.isNotEmpty() } ?: throw unreachable(baseUrl)
     }
 
     suspend fun poll(http: HttpSource, baseUrl: String, deviceCode: String): PollResult {
         val reply = post(http, "$baseUrl/api/pair/poll", buildJsonObject { put("deviceCode", deviceCode) }, baseUrl)
         val o = parseJson(reply.body) as? JsonObject ?: return PollResult.Pending // kurzzeitig kaputte Antwort: weiter warten
-        if (reply.status == 200) {
+        if (reply.status == HTTP_OK) {
             val account = Account.Xtream(o.str("serverUrl"), o.str("username"), o.str("password"), paired = true)
             return if (account.server.isNotEmpty() && account.username.isNotEmpty()) PollResult.Approved(account) else PollResult.Pending
         }
@@ -98,8 +100,8 @@ object ManagerPairing {
         wait: suspend (Long) -> Unit = { delay(it) },
         now: () -> Long = ::currentTimeMillis,
     ): PollResult {
-        val deadline = now() + start.expiresInSec * 1000L
-        var interval = start.intervalSec * 1000L
+        val deadline = now() + start.expiresInSec * MS
+        var interval = start.intervalSec * MS
         while (true) {
             wait(interval)
             if (now() >= deadline) return PollResult.Expired
@@ -115,8 +117,8 @@ object ManagerPairing {
         try {
             http.postJson(url, body.toString())
         } catch (e: TvException) {
-            throw unreachable(baseUrl)
+            throw unreachable(baseUrl, e)
         }
 
-    private fun unreachable(baseUrl: String) = PairingException("IPTV Manager unter $baseUrl nicht erreichbar")
+    private fun unreachable(baseUrl: String, cause: Throwable? = null) = PairingException("IPTV Manager unter $baseUrl nicht erreichbar", cause)
 }

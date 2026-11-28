@@ -321,4 +321,13 @@ class XtreamClientTest {
         val normal = XtreamClient(Account.Xtream("https://tv.example.de", "u", "pw"), http)
         assertEquals("Benutzername oder Passwort falsch", assertFailsWith<TvException> { normal.fetchAccountInfo() }.message)
     }
+
+    @Test
+    fun revokedPairedAccountAnsweredWith401SaysReconnect() = runTest {
+        // Der IPTV Manager beantwortet gesperrte Geräte mit HTTP 401 – die HTTP-Schicht wirft schon vor checkLogin.
+        val http = FakeHttp { throw TvException(HttpErrors.status(401)) }
+        val paired = XtreamClient(Account.Xtream("https://tv.example.de", "abcdefghjkmn", "pqrstuvwxyz2", paired = true), http)
+        assertEquals(REVOKED, assertFailsWith<TvException> { paired.login() }.message)
+        assertEquals(REVOKED, assertFailsWith<TvException> { paired.fetchAccountInfo() }.message)
+    }
 }

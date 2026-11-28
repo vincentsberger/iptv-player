@@ -118,7 +118,11 @@ class MainActivity : ComponentActivity() {
                     label = "screen",
                 ) { s ->
                     when (s) {
-                        Screen.Login -> LoginScreen(onLogin = { vm.login(it) }, onCancel = if (vm.canCancelLogin) vm::back else null)
+                        Screen.Login -> LoginScreen(
+                            onLogin = { vm.login(it) },
+                            onCancel = if (vm.canCancelLogin) vm::back else null,
+                            onPaired = { a, n -> vm.login(a, n) },
+                        )
                         Screen.Home -> holder.SaveableStateProvider("home") { HomeScreen(vm) }
                         is Screen.Series -> holder.SaveableStateProvider("series:${s.series.id}") {
                             BackHandler { vm.back() }

@@ -3,11 +3,14 @@ package de.vincentsberger.iptvplayer.desktop.ui
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import de.vincentsberger.iptvplayer.shared.data.Account
+import de.vincentsberger.iptvplayer.shared.data.HttpReply
+import de.vincentsberger.iptvplayer.shared.testing.FakeHttp
 import de.vincentsberger.iptvplayer.shared.data.TvException
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Rule
@@ -100,5 +103,22 @@ class LoginScreenTest {
         show()
         rule.onNodeWithTag("field:Server").performTextInput("https://tv.example")
         rule.onNodeWithText("unverschlüsselt", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun managerModeShowsCodeAndAddress() {
+        val startJson = """{"deviceCode":"dc","userCode":"K7M-3XQ","verificationUri":"https://tv.example.de/link",""" +
+            """"verificationUriComplete":"https://tv.example.de/link?code=K7M3XQ","interval":5,"expiresIn":600}"""
+        val http = FakeHttp(responder = { "" }) { url, _ ->
+            if (url.endsWith("/api/pair/start")) HttpReply(200, startJson) else HttpReply(400, """{"error":"authorization_pending"}""")
+        }
+        rule.setContent { AppTheme { LoginScreen(onLogin = { logins += it }, pairingHttp = http) } }
+        rule.onNodeWithText("IPTV Manager").performClick()
+        rule.onNodeWithTag("field:Adresse des IPTV Managers").performTextInput("tv.example.de")
+        rule.onNode(hasText("Koppeln") and hasClickAction()).performClick()
+        rule.waitUntil(5_000) { rule.onAllNodesWithText("K7M-3XQ").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("K7M-3XQ").assertExists()
+        rule.onNodeWithText("https://tv.example.de/link", substring = true).assertExists()
+        assertEquals("https://tv.example.de/api/pair/start", http.posts.first().first)
     }
 }

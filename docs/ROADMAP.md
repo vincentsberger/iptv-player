@@ -47,8 +47,8 @@ Noch nicht entschieden. Größere Vorhaben warten auf Bedarf (Rückmeldung gern 
 
 - **Bereich „Verpasst“** (TV · PC · iPhone) – Sendungen der letzten Tage gesammelt an einer Stelle statt nur im
   Programm einzelner Sender. → [Idee](ideen/2026-11-27-catch-up-bereich.md)
-- **Zusammenspiel mit dem IPTV Manager** (TV · PC · iPhone) – der eigene Server liefert dem Player Zusatzinfos; Richtung entschieden
-  (Xtream erweitern statt eigener Schnittstelle), Umsetzung offen. → [Idee](ideen/2026-11-27-manager-schnittstelle.md)
+- **Zusammenspiel mit dem IPTV Manager** (TV · PC · iPhone) – ~~Kopplung per Code~~ erledigt; offen: Qualitätsauswahl über
+  `variants` und Sync von Verlauf/Weiterschauen. → [Idee](ideen/2026-11-27-manager-schnittstelle.md)
 
 **Bewusst nicht:** eingebautes VPN, DRM, Reseller-Konten, Plex/Jellyfin/HDHomeRun als Quelle.
 

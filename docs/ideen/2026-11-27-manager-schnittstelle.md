@@ -31,6 +31,13 @@ Xtream ist rein lesend. Eine Zusatz-API (z. B. `/api/player/v1`, Anmeldung mit d
 
 Die App nutzt sie nur, wenn `features` sie meldet; ohne Manager bleibt alles lokal wie heute.
 
+## Umsetzung: Kopplung per Code (2026-11-28)
+
+Statt der Anmeldung mit echten Anbieterdaten koppelt sich der Player mit dem Manager (RFC 8628, Device Authorization Grant):
+`POST /api/pair/start` → Code am Bildschirm, Bestätigung am Handy auf `/link`, `POST /api/pair/poll` liefert einmalig einen
+eigenen Geräte-Zugang (Xtream-Format, sperrbar). Der Manager meldet `server_info.manager.features = ["pairing", "variants"]`.
+Plan: `docs/superpowers/plans/2026-11-28-manager-kopplung.md`; Manager-Seite: `../iptv-manager`, Pläne B und C1.
+
 ## Offene Fragen
 
 - Welche Zusatzfunktion zuerst – `variants` (Stufe 1) oder Sync (Stufe 2)?
