@@ -506,6 +506,9 @@ private fun LiveScreen(app: AppState) {
                         moveChannel(0)
                         return@onPreviewKeyEvent true
                     }
+                    if (app.liveGrid && column == 1 && channels.isNotEmpty()) return@onPreviewKeyEvent gridKey(gridContext, ev.key, { column = 0 }) {
+                        app.open(channels, it)
+                    }
                     when (ev.key) {
                         Key.DirectionDown -> if (column == 1) moveChannel(1) else moveCategory(1)
                         Key.DirectionUp -> if (column == 1) moveChannel(-1) else moveCategory(-1)
@@ -592,6 +595,28 @@ private fun LiveScreen(app: AppState) {
         }
     } }
 }
+
+/**
+ * Tasten im Raster: ▲▼ Sender, ◀▶ Sendungen (◀ an der linken Grenze → Kategorien), Bild ▲▼ zehn Sender, Enter wie Klick,
+ * F Favorit des Senders der Auswahl. `false` = Taste nicht fürs Raster.
+ */
+private fun gridKey(grid: GridContext, key: Key, toCategories: () -> Unit, onPlay: (Int) -> Unit): Boolean {
+    when (key) {
+        Key.DirectionDown -> grid.move(1, 0)
+        Key.DirectionUp -> grid.move(-1, 0)
+        Key.PageDown -> grid.move(GRID_PAGE, 0)
+        Key.PageUp -> grid.move(-GRID_PAGE, 0)
+        Key.DirectionRight -> grid.move(0, 1)
+        Key.DirectionLeft -> if (!grid.move(0, -1)) toCategories()
+        Key.Enter, Key.NumPadEnter -> grid.activateSelected(onPlay)
+        Key.F -> grid.channels.getOrNull(grid.state.row)?.let(grid.app::toggleFavorite)
+        else -> return false
+    }
+    return true
+}
+
+/** Bild ▲▼ im Raster: so viele Sender auf einmal – wie in der Liste. */
+private const val GRID_PAGE = 10
 
 /** Umschalter „Liste | Raster“ der Live-TV-Seite; die Wahl wird gespeichert. */
 @Composable

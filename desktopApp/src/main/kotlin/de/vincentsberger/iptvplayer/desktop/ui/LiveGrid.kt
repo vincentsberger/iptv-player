@@ -152,6 +152,39 @@ internal class GridContext(val app: AppState, val channels: List<Item>, val stat
     }
 
     /**
+     * Tastatur: ▲▼ um [dRow] Sender (Zeitstelle bleibt, `EpgGrid.verticalAnchor`), ◀▶ um [dCell] Sendungen. Ist die
+     * Auswahl aus dem Bild gerollt, holt der erste Schritt die Ansicht zu ihr zurück und geht von ihr aus. `false` nur,
+     * wenn ◀ an der linken Grenze steht – der Aufrufer wechselt dann in die Kategorien.
+     */
+    fun move(dRow: Int, dCell: Int): Boolean {
+        state.keyboardLast = true
+        state.preview = null
+        val current = selected() ?: return true
+        val window = EpgGrid.scrollTo(state.windowStart, current, left, right, state.visibleS)
+        if (dRow != 0) moveRow(current, window, dRow) else return moveCell(window, dCell)
+        return true
+    }
+
+    private fun moveRow(current: GridCell, window: Long, dRow: Int) {
+        state.anchor = EpgGrid.verticalAnchor(current, window, state.now, state.anchor)
+        state.row = (state.row + dRow).coerceIn(0, channels.lastIndex)
+        state.windowStart = selected()?.let { EpgGrid.scrollTo(window, it, left, right, state.visibleS) } ?: window
+    }
+
+    private fun moveCell(window: Long, dCell: Int): Boolean {
+        val cells = cellsOf(state.row)
+        val next = cells.getOrNull(EpgGrid.cellAt(cells, state.anchor) + dCell)
+        state.windowStart = next?.let { EpgGrid.scrollTo(window, it, left, right, state.visibleS) } ?: window
+        next?.let { state.anchor = it.start }
+        return next != null || dCell > 0
+    }
+
+    /** Enter: Klick-Regel auf die Auswahl. */
+    fun activateSelected(onPlay: (Int) -> Unit) {
+        selected()?.let { activate(state.row, it, onPlay) }
+    }
+
+    /**
      * Klick bzw. Enter auf [cell] in Zeile [i]: auswählen und – läuft gerade oder keine Sendung (Lücke, keine Daten) →
      * Sender abspielen; vergangen mit Archiv → nachträglich abspielen; sonst nur auswählen.
      */

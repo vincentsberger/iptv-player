@@ -1,5 +1,6 @@
 package de.vincentsberger.iptvplayer.desktop.ui
 
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.ScrollWheel
 import androidx.compose.ui.test.assertCountEquals
@@ -15,7 +16,10 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.onRoot
 import de.vincentsberger.iptvplayer.shared.AppState
 import de.vincentsberger.iptvplayer.shared.Screen
 import de.vincentsberger.iptvplayer.shared.Tab
@@ -26,6 +30,7 @@ import org.junit.Rule
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -36,8 +41,8 @@ class LiveGridTest {
     @get:Rule
     val rule = createComposeRule()
 
-    private fun stream(id: Int, name: String, archive: Boolean = false) =
-        """{"stream_id":$id,"name":"$name","category_id":"1","epg_channel_id":"ch$id.de",""" +
+    private fun stream(id: Int, name: String, archive: Boolean = false, category: String = "1") =
+        """{"stream_id":$id,"name":"$name","category_id":"$category","epg_channel_id":"ch$id.de",""" +
             """"tv_archive":${if (archive) 1 else 0},"tv_archive_duration":${if (archive) 3 else 0}}"""
 
     private val streams = listOf(stream(1, "Das Erste"), stream(2, "ZDF"), stream(3, "Drei", archive = true), stream(4, "Vier"))
@@ -157,5 +162,57 @@ class LiveGridTest {
         val app = show()
         rule.runOnIdle { app.liveCategory = AppState.LIVE_FAV }
         rule.onNodeWithText("Keine Sender").assertExists()
+    }
+
+    // ---------- Tastatur ----------
+
+    private fun press(key: Key) {
+        rule.onRoot().performKeyInput { pressKey(key) }
+        rule.waitForIdle()
+    }
+
+    @Test
+    fun downKeepsTimePosition() {
+        show()
+        press(Key.DirectionRight) // „Krimi“ ab 20:15
+        press(Key.DirectionDown)
+        cell("ZDF", "Show").assertIsSelected()
+    }
+
+    @Test
+    fun downFromRunningShowStaysInThePresent() {
+        show()
+        press(Key.DirectionDown) // „Show“ läuft noch
+        press(Key.DirectionDown) // um 20:10 läuft „Neu“, nicht das schon beendete „Alt“
+        cell("Drei", "Neu").assertIsSelected()
+    }
+
+    @Test
+    fun enterOnRunningShowPlays() {
+        val app = show()
+        press(Key.Enter)
+        assertTrue(app.screen is Screen.Player)
+    }
+
+    @Test
+    fun leftAtLimitGoesToCategories() {
+        val app = show(liveStreams = listOf(stream(1, "Das Erste"), stream(2, "ZDF", category = "2")).joinToString(",", "[", "]"))
+        press(Key.DirectionRight)
+        cell("Das Erste", "Krimi").assertIsSelected()
+        press(Key.DirectionLeft) // vor der Grenze: ◀ bleibt im Raster
+        cell("Das Erste", "Tagesschau").assertIsSelected()
+        assertEquals("1", app.liveCategory)
+        press(Key.DirectionLeft) // „Tagesschau“ beginnt an der linken Grenze (kein Archiv)
+        press(Key.DirectionDown) // jetzt in den Kategorien: nächste Kategorie (leere blendet die App aus, darum ZDF in „2“)
+        assertEquals("2", app.liveCategory)
+    }
+
+    @Test
+    fun keyAfterScrollingAwayStartsAtSelection() {
+        show()
+        scrollTime(8f) // Ansicht weg von der Auswahl („Tagesschau“)
+        press(Key.DirectionRight)
+        cell("Das Erste", "Krimi").assertIsSelected()
+        rule.onAllNodesWithTag("grid-time").onFirst().assertTextEquals("20:00")
     }
 }
