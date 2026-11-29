@@ -273,7 +273,7 @@ private fun OptionsDialog(menu: OptionsMenu, onDismiss: () -> Unit) {
             menu.subtitle?.let { Kicker(it) }
             Headline(menu.title, 24.sp, maxLines = 2)
             // Lange Listen (viele Staffeln) scrollen; Kopf und Hinweis bleiben stehen.
-            Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 menu.actions.forEachIndexed { i, a ->
                     TvButton(
                         a.label,

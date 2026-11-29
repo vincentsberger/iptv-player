@@ -125,6 +125,7 @@ class SeriesScreenTest {
         assertTrue(rule.hasText("Folge aus 15"))
         openSeasonMenu()
         rule.onNodeWithTag("menu:14").assertIsFocused().assertIsDisplayed()
+        rule.onNodeWithText("Schließen").assertIsDisplayed() // Fußzeile bleibt sichtbar, die Liste nimmt nur den Rest
     }
 
     @Test
