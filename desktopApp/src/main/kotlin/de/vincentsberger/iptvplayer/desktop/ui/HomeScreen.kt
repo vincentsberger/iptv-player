@@ -1,5 +1,6 @@
 package de.vincentsberger.iptvplayer.desktop.ui
 
+import de.vincentsberger.iptvplayer.shared.ColorTheme
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.async
 import androidx.compose.animation.animateContentSize
@@ -20,7 +21,6 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.material3.AlertDialog
 import de.vincentsberger.iptvplayer.shared.dashboardNeedsToggle
 import de.vincentsberger.iptvplayer.shared.dashboardOptionsShown
-import de.vincentsberger.iptvplayer.shared.Palette as Tokens
 import androidx.compose.foundation.TooltipArea
 import androidx.compose.foundation.border
 import androidx.compose.ui.draw.clip
@@ -242,7 +242,7 @@ private fun Sidebar(app: AppState) {
     val compact = LocalCompact.current
     Row(Modifier.fillMaxHeight()) {
         Column(
-            Modifier.width(if (compact) 64.dp else 220.dp).fillMaxHeight().background(SidebarBg)
+            Modifier.width(if (compact) 64.dp else 220.dp).fillMaxHeight().background(BgDeep)
                 .padding(horizontal = if (compact) 8.dp else 10.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
@@ -254,7 +254,7 @@ private fun Sidebar(app: AppState) {
             }
             AccountBlock(app, compact)
         }
-        Box(Modifier.width(1.dp).fillMaxHeight().background(SidebarLine))
+        Box(Modifier.width(1.dp).fillMaxHeight().background(Surface2))
     }
 }
 
@@ -291,8 +291,6 @@ private fun SidebarHeader(compact: Boolean) {
 private const val MINUTE_MS = 60_000L
 
 /** Fläche und Linie der Seitenleiste: eine Spur dunkler als der Inhalt (Entwurf `#131518`/`#26292D`). */
-private val SidebarBg = Color(Tokens.Anthrazit.bgDeep)
-private val SidebarLine = Color(Tokens.Anthrazit.surface2)
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -1313,7 +1311,9 @@ private fun FilterSettings(app: AppState) {
 
 @Composable
 private fun AppSettings(app: AppState) {
-    SettingsSubheading("Updates", "updates", first = true)
+    SettingsSubheading("Farben", "theme", first = true)
+    ColorThemeChoice(app)
+    SettingsSubheading("Updates", "updates")
     UpdateSettings(app)
     SettingsSubheading("Tastenkürzel", "shortcuts")
     ShortcutList()
@@ -1321,6 +1321,29 @@ private fun AppSettings(app: AppState) {
         "Wiedergabe mit VLC (libVLC, LGPL) · Diese App enthält keine Inhalte.",
         color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 12.dp),
     )
+}
+
+/** Farbthema des aktiven Profils als Chips mit Farbprobe (Grund + Akzent des Themas); wirkt sofort. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ColorThemeChoice(app: AppState) {
+    FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        ColorTheme.entries.forEach { theme ->
+            val on = theme == app.colorTheme
+            val chip by animateColorAsState(if (on) Signal else Surface2, tween(STATE_MS), label = "theme-chip")
+            Row(
+                Modifier.clip(Corner).background(chip).focusRing().handCursor().clickable { app.colorTheme = theme }
+                    .testTag("setting:theme:${theme.name}").padding(horizontal = 10.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Row(Modifier.size(width = 26.dp, height = 16.dp).clip(SmallCorner).border(1.dp, Line, SmallCorner)) {
+                    Box(Modifier.weight(2f).fillMaxHeight().background(Color(theme.palette.bg)))
+                    Box(Modifier.weight(1f).fillMaxHeight().background(Color(theme.palette.signal)))
+                }
+                Text(theme.label, fontSize = 13.sp, color = if (on) OnSignal else TextColor)
+            }
+        }
+    }
 }
 
 /** Tastenkürzel nach Ort gruppiert (überall, Listen, Player) – Daten in `shortcutHelp`. */
