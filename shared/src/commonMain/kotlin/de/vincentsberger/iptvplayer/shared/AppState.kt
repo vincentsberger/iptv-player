@@ -35,6 +35,8 @@ import de.vincentsberger.iptvplayer.shared.state.Library
 import de.vincentsberger.iptvplayer.shared.state.LibraryStore
 import de.vincentsberger.iptvplayer.shared.state.MediaDetails
 import de.vincentsberger.iptvplayer.shared.state.MediaInfoStore
+import de.vincentsberger.iptvplayer.shared.state.ProfileStore
+import de.vincentsberger.iptvplayer.shared.state.Profiles
 import de.vincentsberger.iptvplayer.shared.state.Session
 import de.vincentsberger.iptvplayer.shared.state.Settings
 import de.vincentsberger.iptvplayer.shared.state.SettingsStore
@@ -146,10 +148,11 @@ class AppState(
     private val epg: EpgStore = EpgStore(session, scope, clock, localTime),
     private val media: MediaInfoStore = MediaInfoStore(session, library, scope),
     private val favs: HistoryStore = HistoryStore(store, library, clock),
+    private val profileStore: ProfileStore = ProfileStore(store, favs),
     private val dashboard: DashboardStore = DashboardStore(session, store, library, clock, scope),
     private val catalog: CatalogStore = CatalogStore(store, library, favs, dashboard),
 ) : Settings by settings, Library by library, Epg by epg, MediaDetails by media, Favorites by favs,
-    Dashboard by dashboard, Catalog by catalog {
+    Dashboard by dashboard, Catalog by catalog, Profiles by profileStore {
     private fun repoFor(account: Account) = newRepository(account, playlistCache(accountId(account)))
 
     /** Aktiver Anbieter – liegt in [Session], damit die Stores ihn ohne AppState kennen. */
@@ -370,6 +373,7 @@ class AppState(
 
     /** Rückkehr in die App (Android TV): nach mehr als einer Stunde im Hintergrund wie ein neuer Start behandeln. */
     fun onAppResumed(backgroundMillis: Long) {
+        profileStore.onAppResumed(backgroundMillis)
         if (backgroundMillis <= RESUME_RESTART_MS || repo == null) return
         stack.clear(); stack.add(Screen.Home)
         startChannelPending = store.startWithLastChannel
