@@ -1,0 +1,58 @@
+package de.vincentsberger.iptvplayer.app.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowDropDown
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import de.vincentsberger.iptvplayer.shared.BrowseOptions
+import de.vincentsberger.iptvplayer.shared.BrowseSort
+import de.vincentsberger.iptvplayer.shared.Decade
+import de.vincentsberger.iptvplayer.shared.RATING_STEPS
+import de.vincentsberger.iptvplayer.shared.decadeButtonLabel
+import de.vincentsberger.iptvplayer.shared.formatCount
+import de.vincentsberger.iptvplayer.shared.genreButtonLabel
+import de.vincentsberger.iptvplayer.shared.ratingButtonLabel
+import de.vincentsberger.iptvplayer.shared.sortButtonLabel
+
+/**
+ * Leiste über der Titel-Liste in Filmen/Serien: Sortieren, Genre (nur wenn genug Titel eins haben), Jahrzehnt,
+ * Mindestbewertung; jeder Knopf öffnet das Optionsmenü mit dem Fokus auf der aktuellen Wahl.
+ */
+@Composable
+fun BrowseOptionsBar(options: BrowseOptions, genres: List<Pair<String, Int>>, onChange: (BrowseOptions) -> Unit, modifier: Modifier = Modifier) {
+    val menu = LocalMenu.current
+    fun open(title: String, choices: List<Pair<String, () -> Unit>>, current: Int) {
+        menu.current = OptionsMenu(title, null, choices.mapIndexed { i, (label, pick) -> MenuAction(label, if (i == current) Icons.Rounded.Check else null, onClick = pick) }, focus = current)
+    }
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        BarButton(sortButtonLabel(options.sort), "browse:sort") {
+            open("Sortieren", BrowseSort.entries.map { it.label to { onChange(options.copy(sort = it)) } }, options.sort.ordinal)
+        }
+        if (genres.isNotEmpty()) BarButton(genreButtonLabel(options.genre), "browse:genre") {
+            val list = listOf<Pair<String, () -> Unit>>("Alle" to { onChange(options.copy(genre = null)) }) +
+                genres.map { (g, n) -> "$g (${formatCount(n)})" to { onChange(options.copy(genre = g)) } }
+            open("Genre", list, genres.indexOfFirst { it.first == options.genre } + 1)
+        }
+        BarButton(decadeButtonLabel(options.decade), "browse:decade") {
+            val list = listOf<Pair<String, () -> Unit>>("Alle" to { onChange(options.copy(decade = null)) }) +
+                Decade.entries.map { d -> d.label to { onChange(options.copy(decade = d)) } }
+            open("Jahr", list, options.decade?.let { it.ordinal + 1 } ?: 0)
+        }
+        BarButton(ratingButtonLabel(options.minRating), "browse:rating") {
+            val list = listOf<Pair<String, () -> Unit>>("Alle" to { onChange(options.copy(minRating = null)) }) +
+                RATING_STEPS.map { r -> "ab $r" to { onChange(options.copy(minRating = r)) } }
+            open("Bewertung", list, options.minRating?.let { RATING_STEPS.indexOf(it) + 1 } ?: 0)
+        }
+        if (options.active) TvButton("✕ zurücksetzen", Modifier.testTag("browse:reset"), icon = Icons.Rounded.Close, style = ButtonStyle.Secondary) { onChange(BrowseOptions()) }
+    }
+}
+
+@Composable
+private fun BarButton(label: String, tag: String, onClick: () -> Unit) =
+    TvButton(label, Modifier.testTag(tag), icon = Icons.Rounded.ArrowDropDown, style = ButtonStyle.Secondary, onClick = onClick)
