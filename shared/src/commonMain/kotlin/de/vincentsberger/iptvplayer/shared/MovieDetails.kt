@@ -37,3 +37,9 @@ fun episodePosition(seasons: List<Season>, url: String?): EpisodePosition? {
     }
     return null
 }
+
+/** Beschriftung einer Staffel: „Staffel 2“ für den Knopf, mit [withCount] „Staffel 2 · 8 Folgen“ für die Auswahlliste. */
+fun seasonLabel(season: Season, withCount: Boolean): String {
+    val n = season.episodes.size
+    return if (withCount) "Staffel ${season.number} · $n ${if (n == 1) "Folge" else "Folgen"}" else "Staffel ${season.number}"
+}

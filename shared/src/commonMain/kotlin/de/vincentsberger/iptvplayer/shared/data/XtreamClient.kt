@@ -208,7 +208,8 @@ class XtreamClient(account: Account.Xtream, private val http: HttpSource = Platf
                     val info = ep.obj("info")
                     val img = info?.str("movie_image")?.ifBlank { null } ?: series.logo
                     Item(id, title, img, series.id, "$base/series/$u/$p/$id.$ext", Section.SERIES).also { item ->
-                        val plot = info?.str("plot")?.trim()?.ifBlank { null }
+                        // Manche Anbieter liefern die Handlung nicht als `plot`, sondern als `description` oder `overview`.
+                        val plot = info?.let { i -> PLOT_KEYS.firstNotNullOfOrNull { i.str(it).trim().ifBlank { null } } }
                         val secs = info?.let { it.str("duration_secs").toIntOrNull() ?: hmsToSecs(it.str("duration")) }?.takeIf { it > 0 }
                         if (plot != null || secs != null) details[item.url] = EpisodeDetail(plot, secs)
                     }
@@ -301,3 +302,6 @@ const val REVOKED = "Zugang wurde entzogen – neu koppeln"
 
 private const val HTTP_UNAUTHORIZED = 401
 private const val HTTP_FORBIDDEN = 403
+
+/** Felder, unter denen Anbieter die Handlung einer Folge liefern – in dieser Reihenfolge geprüft. */
+private val PLOT_KEYS = listOf("plot", "description", "overview")
