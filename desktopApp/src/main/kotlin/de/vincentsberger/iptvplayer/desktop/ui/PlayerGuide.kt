@@ -101,6 +101,8 @@ internal fun PlayerGuide(state: PlayerGuideState, app: AppState, playing: Item, 
             )
         }
         state.info?.let { (ch, entry) ->
+            // Klick neben die Karte schließt nur die Karte (Spec) – die Zellen darunter bekommen ihn nicht.
+            Box(Modifier.matchParentSize().clickable(remember { MutableInteractionSource() }, indication = null) { state.onKey(GuideAction.Close) })
             GuideInfoCard(state, ch, entry, app.canCatchUp(ch, entry), onEffect, Modifier.align(Alignment.Center))
         }
     }
@@ -143,7 +145,8 @@ private fun GuideRows(state: PlayerGuideState, app: AppState, playing: Item, dpP
     }
     Column {
         TimeHeader(cursor.windowStart, cursor.span, dpPerSec)
-        LazyColumn(state = list, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // Kein eigenes Scrollen: die Auswahl führt die Liste (sonst bewegte das Mausrad Liste und Auswahl doppelt).
+        LazyColumn(Modifier.testTag("guide:rows"), state = list, verticalArrangement = Arrangement.spacedBy(4.dp), userScrollEnabled = false) {
             itemsIndexed(state.channels, key = { i, ch -> "$i:${ch.url}" }) { i, ch ->
                 LaunchedEffect(ch.url) { app.requestProgramme(ch) }
                 DisposableEffect(ch.url) { onDispose { app.releaseProgramme(ch) } }

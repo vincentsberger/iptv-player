@@ -1,5 +1,8 @@
 package de.vincentsberger.iptvplayer.desktop.ui
 
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
@@ -42,6 +45,26 @@ class PlayerGuideTest {
         show()
         rule.onNodeWithTag("guide:head:0").performClick()
         assertEquals(listOf<GuideEffect>(GuideEffect.Switch(state.channels, 0)), effects)
+    }
+
+    /** Spec: Klick neben die Infokarte schließt nur die Karte – kein Umschalten. */
+    @Test
+    fun clickBesideInfoCardOnlyClosesIt() {
+        show()
+        state.onKey(GuideAction.Right)
+        state.onKey(GuideAction.Ok)
+        rule.waitForIdle()
+        rule.onNodeWithTag("guide:cell:1:0").performClick()
+        rule.waitForIdle()
+        assertTrue(effects.isEmpty())
+        assertEquals(null, state.info)
+    }
+
+    /** Die Zeilen scrollt nur die Auswahl – sonst bewegte das Mausrad Liste und Auswahl doppelt. */
+    @Test
+    fun rowsDoNotScrollByThemselves() {
+        show()
+        rule.onNodeWithTag("guide:rows").assert(SemanticsMatcher.keyNotDefined(SemanticsActions.ScrollBy))
     }
 
     @Test

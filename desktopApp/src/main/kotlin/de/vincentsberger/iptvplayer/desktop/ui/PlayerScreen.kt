@@ -168,6 +168,15 @@ fun PlayerScreen(
     // Programm-Raster (nur Live TV); Tasten steuert der Handler unten, weil das Overlay-Fenster keinen Tastaturfokus bekommt.
     var guide by remember { mutableStateOf<PlayerGuideState?>(null) }
     LaunchedEffect(isLive) { if (!isLive) guide = null }
+    // Umschalten auf anderem Weg (Ziffern, L) schließt das Raster ebenfalls – wie nach Enter im Raster.
+    LaunchedEffect(item.url) { guide = null }
+    // Esc soll bei offenem Raster/Statistik auch im Vollbild hier ankommen (das Fenster fängt Esc sonst vorher ab).
+    val keyboard = LocalKeyboard.current
+    val overlayOpen = guide != null || statsOpen
+    DisposableEffect(overlayOpen) {
+        keyboard.playerOverlayOpen = overlayOpen
+        onDispose { keyboard.playerOverlayOpen = false }
+    }
     fun toggleGuide() { guide = if (guide == null && isLive) PlayerGuideState(app, item, app.liveCategory) else null }
     fun guideEffect(effect: GuideEffect) {
         when (effect) {
