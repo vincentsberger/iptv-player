@@ -123,7 +123,10 @@ fun HomeScreen(vm: AppState) {
                     }
                 }
                 var railOpen by remember { mutableStateOf(false) }
-                NavRail(current = vm.tab, onSelect = vm::selectTab, onExpanded = { railOpen = it })
+                NavRail(
+                    current = vm.tab, onSelect = vm::selectTab, onExpanded = { railOpen = it },
+                    profile = vm.activeProfile.name.takeIf { vm.profiles.size >= 2 }, onProfile = vm::chooseProfile,
+                )
                 // Über der Leiste und ihrer Abdunkelung, bei ausgeklappter Leiste daneben.
                 KeyHintBar(Modifier.align(Alignment.BottomStart), start = if (railOpen) RailExpanded + 24.dp else 108.dp)
             }
@@ -137,7 +140,14 @@ fun HomeScreen(vm: AppState) {
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-private fun NavRail(current: Tab, onSelect: (Tab) -> Unit, onExpanded: (Boolean) -> Unit = {}) {
+private fun NavRail(
+    current: Tab,
+    onSelect: (Tab) -> Unit,
+    onExpanded: (Boolean) -> Unit = {},
+    /** Name des aktiven Profils; null = nur ein Profil, dann kein Eintrag „Profil wechseln“. */
+    profile: String? = null,
+    onProfile: () -> Unit = {},
+) {
     var expanded by remember { mutableStateOf(false) }
     LaunchedEffect(expanded) { onExpanded(expanded) }
     val width by animateDpAsState(if (expanded) RailExpanded else RailCollapsed, label = "rail")
@@ -183,6 +193,31 @@ private fun NavRail(current: Tab, onSelect: (Tab) -> Unit, onExpanded: (Boolean)
                     modifier = if (t == current) Modifier.focusRequester(selectedRequester) else Modifier,
                     onClick = { onSelect(t) },
                 )
+            }
+            if (profile != null) ProfileRailItem(profile, expanded, onProfile)
+        }
+    }
+}
+
+/** „Profil wechseln“ unten in der Leiste: Anfangsbuchstabe des aktiven Profils, ausgeklappt mit Namen. */
+@Composable
+private fun ProfileRailItem(name: String, expanded: Boolean, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.testTag("nav:profile").fillMaxWidth().height(48.dp).keyHints(KeyHint(RemoteKey.OK, "Profil wechseln")),
+        shape = ClickableSurfaceDefaults.shape(Corner),
+        colors = ClickableSurfaceDefaults.colors(
+            containerColor = Color.Transparent, contentColor = Muted,
+            focusedContainerColor = FocusBg, focusedContentColor = FocusFg,
+        ),
+        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
+    ) {
+        Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(26.dp).background(Surface2, SmallCorner), Alignment.Center) {
+                Text(name.take(1).uppercase(), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TextColor)
+            }
+            if (expanded) {
+                Text("Profil: $name", fontSize = 17.sp, fontWeight = FontWeight.Medium, maxLines = 1, modifier = Modifier.padding(start = 16.dp))
             }
         }
     }

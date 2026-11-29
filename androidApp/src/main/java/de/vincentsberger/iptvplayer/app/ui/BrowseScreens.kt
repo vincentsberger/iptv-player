@@ -340,6 +340,7 @@ fun SettingsScreen(vm: AppState) {
             }
             TvButton("Anbieter hinzufügen", Modifier.testTag("account:add"), icon = Icons.Rounded.Add) { vm.addAccount() }
         }
+        ProfileSettings(vm)
         ComfortSettings(vm)
         UpdateSettings(vm)
         val context = LocalContext.current
@@ -532,7 +533,7 @@ private fun UpdateSettings(vm: AppState) {
 
 /** Ein Bereich der Einstellungen mit Überschrift. */
 @Composable
-private fun SettingsPanel(title: String, content: @Composable ColumnScope.() -> Unit) {
+internal fun SettingsPanel(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier.padding(start = 48.dp, top = 20.dp).width(720.dp).panel().padding(28.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),

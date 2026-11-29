@@ -410,7 +410,7 @@ class HomeScreenTest {
         rule.onNodeWithText("Wirklich entfernen?").select()
         rule.waitForIdle()
         assertEquals(Screen.Login, vm.screen)
-        assertTrue(kv.values.isEmpty())
+        assertEquals(setOf("profiles", "activeProfile"), kv.values.keys) // Profile gelten für das Gerät, nicht je Anbieter
     }
 
     @Test

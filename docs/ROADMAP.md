@@ -19,6 +19,9 @@ Reihenfolge und Begründung: [Feature-Review](ideen/2026-11-28-feature-review.md
   schon; PC und iPhone bekommen es mit eigener Spec, die Logik in `shared` (`EpgGrid`) steht.
 - **Erinnerungen an Sendungen** (TV · PC · iPhone) – aus dem Programm „Erinnern“ wählen, kurz vor Beginn ein Hinweis,
   auf Wunsch schaltet die App um.
+- **Gepufferter Bereich in der Zeitleiste** (TV · PC · iPhone) – bei Filmen und Serien zeigt ein heller Balken, wie weit
+  schon geladen ist (wie bei YouTube). TV: `bufferedPosition` von ExoPlayer; PC: VLC meldet nur den Cache-Füllstand –
+  vorher prüfen, ob sich daraus eine Position ableiten lässt.
 
 ## Später
 

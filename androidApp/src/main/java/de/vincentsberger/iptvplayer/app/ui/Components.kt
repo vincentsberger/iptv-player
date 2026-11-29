@@ -482,13 +482,13 @@ fun EmptyView(title: String, text: String, icon: ImageVector? = null) {
 private fun Modifier.onFocused(action: () -> Unit) = onFocusChanged { if (it.isFocused) action() }
 
 @Composable
-private fun cardColors() = ClickableSurfaceDefaults.colors(
+internal fun cardColors() = ClickableSurfaceDefaults.colors(
     containerColor = Surface1, contentColor = TextColor,
     focusedContainerColor = Surface2, focusedContentColor = TextColor,
 )
 
 @Composable
-private fun cardBorder() = ClickableSurfaceDefaults.border(
+internal fun cardBorder() = ClickableSurfaceDefaults.border(
     border = Border(BorderStroke(1.dp, Line)),
     focusedBorder = Border(BorderStroke(3.dp, FocusBg)),
 )
