@@ -81,7 +81,8 @@ bewusst weggelassen, wird es ➖ mit Grund.
 | Suche über alle Bereiche, zuletzt gesucht | ✅ | ✅ | ✅ | |
 | Kontextmenü | ✅ | ✅ | ✅ | TV: OK halten · PC: Rechtsklick · iPhone: lange drücken |
 | Kategorien ausblenden | ✅ | ✅ | ✅ | |
-| Sortierung A–Z / neueste zuerst | ✅ | ✅ | ✅ | |
+| Sortierung A–Z / neueste zuerst | ✅ | ✅ | ✅ | TV/PC: „neueste zuerst“ ist in der Leiste über der Liste aufgegangen |
+| Leiste über der Liste: Sortieren (A–Z, Jahr, Bewertung, zuletzt hinzugefügt), Filter Genre/Jahrzehnt/Bewertung | ✅ | ✅ | ❌ | iPhone: Logik in `shared` bereit, Oberfläche folgt |
 | Trailer, „Ähnliche Titel“ | ❌ | ❌ | ✅ | |
 
 ## Player

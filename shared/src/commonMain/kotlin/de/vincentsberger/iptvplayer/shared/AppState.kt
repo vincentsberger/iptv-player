@@ -25,6 +25,8 @@ import de.vincentsberger.iptvplayer.shared.data.Item
 import de.vincentsberger.iptvplayer.shared.data.Repository
 import de.vincentsberger.iptvplayer.shared.state.Catalog
 import de.vincentsberger.iptvplayer.shared.state.CatalogStore
+import de.vincentsberger.iptvplayer.shared.state.BrowseFiltersStore
+import de.vincentsberger.iptvplayer.shared.state.BrowseFilters
 import de.vincentsberger.iptvplayer.shared.state.Dashboard
 import de.vincentsberger.iptvplayer.shared.state.DashboardStore
 import de.vincentsberger.iptvplayer.shared.state.Epg
@@ -157,8 +159,9 @@ class AppState(
     private val profileStore: ProfileStore = ProfileStore(store, favs, settings),
     private val dashboard: DashboardStore = DashboardStore(session, store, library, clock, scope),
     private val catalog: CatalogStore = CatalogStore(store, library, favs, dashboard),
+    private val browseFilters: BrowseFiltersStore = BrowseFiltersStore(store, settings, catalog),
 ) : Settings by settings, Library by library, Epg by epg, MediaDetails by media, Favorites by favs,
-    Dashboard by dashboard, Catalog by catalog, Profiles by profileStore {
+    Dashboard by dashboard, Catalog by catalog, BrowseFilters by browseFilters, Profiles by profileStore {
     override fun switchProfile(id: String) {
         profileStore.switchProfile(id)
         startLastChannelIfWanted()

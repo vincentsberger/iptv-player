@@ -60,6 +60,9 @@ class CatalogStore(
         }
     }
 
+    /** Genres eines Titels aus dem Zwischenspeicher (für Sortieren/Filtern); null = keine. */
+    internal fun cachedGenres(item: Item): List<String>? = itemGenres.getValue(item.section).value[item.favKey]
+
     /**
      * Genres als zusätzliche Kategorien („Genre · Drama“), häufigste zuerst – nur solche mit mindestens
      * [MIN_GENRE_TITLES] Titeln, höchstens [MAX_GENRES]. Liefert der Anbieter keine Genres: leer.

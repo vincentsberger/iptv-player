@@ -92,6 +92,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
 import de.vincentsberger.iptvplayer.shared.AppState
+import de.vincentsberger.iptvplayer.shared.genreChoices
+import de.vincentsberger.iptvplayer.shared.applyBrowseOptions
+import de.vincentsberger.iptvplayer.shared.effectiveBrowseOptions
 import de.vincentsberger.iptvplayer.shared.data.HistoryEntry
 import de.vincentsberger.iptvplayer.shared.data.Item
 import de.vincentsberger.iptvplayer.shared.data.Section
@@ -158,7 +161,7 @@ fun BrowseScreen(vm: AppState, section: Section) {
             val fallback = if (continueList.isNotEmpty()) KEY_CONTINUE else categories.firstOrNull { it.first.startsWith("cat:") }?.first ?: KEY_ALL
             val selected = chosen?.takeIf { k -> categories.any { it.first == k } } ?: fallback
             LaunchedEffect(selected) { vm.rememberBrowseCategory(section, selected) }
-            val items = when (selected) {
+            val base = when (selected) {
                 KEY_CONTINUE -> continueList.map { it.item }
                 KEY_FAV -> vm.favoriteItems(section)
                 AppState.BROWSE_NEW -> vm.newItemsOf(section)
@@ -166,6 +169,11 @@ fun BrowseScreen(vm: AppState, section: Section) {
                 else -> if (selected.startsWith(AppState.BROWSE_GENRE)) vm.browseItems(section, selected)
                 else state.byCategory[selected.removePrefix("cat:")].orEmpty()
             }
+            val stored = vm.browseOptions(section)
+            val genres = remember(base) { genreChoices(base, vm::genresOf) }
+            val keepOrder = selected == KEY_CONTINUE // Weiterschauen: Verlaufsreihenfolge
+            val options = effectiveBrowseOptions(stored, genres, keepOrder)
+            val items = remember(base, options) { applyBrowseOptions(base, options, vm::genresOf) }
             Row(Modifier.fillMaxSize().padding(start = 24.dp, top = 27.dp, end = 48.dp)) {
                 Column(Modifier.width(CategoryColumn).fillMaxHeight()) {
                     TitleWithIcon(section.title, sectionIcon(section), 30.sp)
@@ -184,7 +192,11 @@ fun BrowseScreen(vm: AppState, section: Section) {
                     Headline(splitCategoryName(categories.firstOrNull { it.first == selected }?.second.orEmpty()).name, 22.sp)
                     Text(
                         "${items.size} Titel",
-                        color = Muted, fontSize = 16.sp, modifier = Modifier.padding(bottom = 12.dp),
+                        color = Muted, fontSize = 16.sp, modifier = Modifier.padding(bottom = 8.dp),
+                    )
+                    BrowseOptionsBar(
+                        options, genres, { vm.setBrowseOptions(section, if (keepOrder) it.copy(sort = stored.sort) else it) },
+                        Modifier.padding(bottom = 8.dp), showSort = !keepOrder,
                     )
                     if (items.isEmpty()) {
                         EmptyView(
@@ -500,7 +512,6 @@ private fun ComfortSettings(vm: AppState) {
     }
     SettingsPanel("Listen") {
         SettingToggle("Listen alphabetisch sortieren", "Sonst gilt die Reihenfolge deines Anbieters.", vm.sortAz, "setting:sort") { vm.sortAz = it }
-        SettingToggle("Filme und Serien: neueste zuerst", "Nach dem Jahr im Titel; ohne Jahr ans Ende.", vm.sortByYear, "setting:sortYear") { vm.sortByYear = it }
         Rule(Modifier.padding(vertical = 6.dp))
         Text("Ausgeblendete Kategorien", fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
         val hidden = Section.entries.flatMap { s -> vm.hiddenCategories(s).map { s to it } }
