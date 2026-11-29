@@ -12,8 +12,10 @@ data class PlaybackStats(
     val streamKind: String,
     /** „2/3“ = zweite von drei Quellen. */
     val source: String,
-    /** Nur `host:port`. */
+    /** Nur `host:port` – der Server, der den Stream nach Weiterleitungen wirklich liefert. */
     val server: String,
+    /** Host der Anbieter-Adresse, wenn der Anbieter auf einen anderen [server] weitergeleitet hat; sonst null. */
+    val redirectedFrom: String? = null,
 )
 
 /** „HLS (m3u8) · Quelle 1/1“ – Art des Streams und welche Quelle spielt. */
@@ -75,6 +77,8 @@ class StatsSampler {
         lastTimeMs = pulse.timeMs
         meter.sample(raw, progressed, ctx.shouldPlay, ctx.reconnects)
         val history = meter.history
+        val providerHost = hostAndPort(ctx.url)
+        val server = raw.deliveredUrl?.let(::hostAndPort)?.takeIf { it != STATS_DASH } ?: providerHost
         return PlaybackStats(
             quality = connectionQuality(history, ctx.reconnecting, ctx.connectionLost, ctx.isLive, ctx.nearEnd),
             history = history,
@@ -84,7 +88,8 @@ class StatsSampler {
             engine = raw,
             streamKind = streamKind(ctx.url),
             source = ctx.sourceLabel,
-            server = hostAndPort(ctx.url),
+            server = server,
+            redirectedFrom = providerHost.takeIf { it != server && it != STATS_DASH && server != STATS_DASH },
         )
     }
 }
