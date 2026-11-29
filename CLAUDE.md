@@ -14,7 +14,7 @@ GPLv3, Repo `vincentsberger/iptv-player`. Enthält keine Inhalte; zum Ausprobier
 | `iosUi` / `iosApp` | iPhone-Oberfläche (Compose MP) / Xcode-Hülle |
 | `testing` | Attrappen (`InMemoryKeyValueStore`, `FakeHttp`), `SampleData`, `testAppState()` |
 
-- **Farben:** nur in `shared/…/Palette.kt` („Anthrazit & Bernstein“); `PaletteTest` prüft WCAG-Kontraste. Icons: `python3 tools/brand/make_icons.py [--ios …/icon-1024.png]` liest die Palette. Gestaltungsregeln: `.tastemaker/style-lock.md`.
+- **Farben:** nur in `shared/…/Palette.kt` – vier Farbthemen (`ColorTheme`, je Profil wählbar; Standard „Anthrazit & Bernstein“); `PaletteTest` prüft WCAG-Kontraste aller Themes. Icons: `python3 tools/brand/make_icons.py [--ios …/icon-1024.png]` liest die Anthrazit-Palette. Gestaltungsregeln: `.tastemaker/style-lock.md`.
 - **Pläne/Specs:** `docs/superpowers/plans|specs/`.
 
 ## Konventionen
