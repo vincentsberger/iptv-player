@@ -497,6 +497,7 @@ fun PlayerScreen(
                     PlayerAction.SleepTimer -> app.cycleSleepTimer()
                     PlayerAction.Tracks -> tracksOpen = !tracksOpen
                     PlayerAction.Stats -> statsOpen = !statsOpen
+                    PlayerAction.Guide -> Unit
                     PlayerAction.Ignore -> Unit
                 }
                 true
@@ -620,7 +621,26 @@ private fun contentScaleOf(fit: String): ContentScale = when (fit) {
 
 internal enum class PlayerAction {
     TogglePause, SeekBack, SeekForward, Previous, Next, VolumeUp, VolumeDown,
-    ToggleFullscreen, ToggleMute, Back, LastChannel, SleepTimer, Tracks, Stats, Ignore,
+    ToggleFullscreen, ToggleMute, Back, LastChannel, SleepTimer, Tracks, Stats, Guide, Ignore,
+}
+
+/** Tasten bei offenem Programm-Raster (Live TV). */
+internal enum class GuideAction { Up, Down, Left, Right, PageUp, PageDown, Ok, Close }
+
+/**
+ * Tastenbelegung bei offenem Raster, vor [playerActionFor] gefragt. `null` = an den Player weiterreichen
+ * (Ziffern, L, S, T, I, F, M wirken auch bei offenem Raster).
+ */
+internal fun guideActionFor(key: Key): GuideAction? = when (key) {
+    Key.DirectionUp -> GuideAction.Up
+    Key.DirectionDown -> GuideAction.Down
+    Key.DirectionLeft -> GuideAction.Left
+    Key.DirectionRight -> GuideAction.Right
+    Key.PageUp -> GuideAction.PageUp
+    Key.PageDown -> GuideAction.PageDown
+    Key.Enter, Key.NumPadEnter -> GuideAction.Ok
+    Key.Escape, Key.Backspace, Key.G -> GuideAction.Close
+    else -> null
 }
 
 /**
@@ -629,7 +649,10 @@ internal enum class PlayerAction {
  * (z. B. Spulen bei Live TV).
  */
 internal fun playerActionFor(key: Key, isLive: Boolean, canSwitch: Boolean, fullscreen: Boolean): PlayerAction? = when (key) {
-    Key.Spacebar, Key.Enter, Key.MediaPlayPause -> if (isLive) PlayerAction.Ignore else PlayerAction.TogglePause
+    Key.Spacebar, Key.MediaPlayPause -> if (isLive) PlayerAction.Ignore else PlayerAction.TogglePause
+    // Live: Enter öffnet das Programm-Raster (wie OK am TV).
+    Key.Enter, Key.NumPadEnter -> if (isLive) PlayerAction.Guide else PlayerAction.TogglePause
+    Key.G -> if (isLive) PlayerAction.Guide else null
     Key.DirectionLeft -> if (isLive) PlayerAction.Ignore else PlayerAction.SeekBack
     Key.DirectionRight -> if (isLive) PlayerAction.Ignore else PlayerAction.SeekForward
     // Ohne Liste (einzelner Film) gibt es nichts umzuschalten → ↑↓ regelt die Lautstärke wie in VLC und YouTube.

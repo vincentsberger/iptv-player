@@ -125,6 +125,47 @@ class PlayerLogicTest {
     }
 
     @Test
+    fun enterOpensGuideOnlyLive() {
+        assertEquals(PlayerAction.Guide, action(Key.Enter, live = true, canSwitch = true))
+        assertEquals(PlayerAction.Guide, action(Key.NumPadEnter, live = true, canSwitch = true))
+        assertEquals(PlayerAction.TogglePause, action(Key.Enter))
+    }
+
+    @Test
+    fun gOpensGuideOnlyLive() {
+        assertEquals(PlayerAction.Guide, action(Key.G, live = true, canSwitch = true))
+        assertNull(action(Key.G))
+    }
+
+    @Test
+    fun guideKeysMapToGuideActions() {
+        assertEquals(GuideAction.Close, guideActionFor(Key.Escape))
+        assertEquals(GuideAction.Close, guideActionFor(Key.Backspace))
+        assertEquals(GuideAction.Close, guideActionFor(Key.G))
+        assertEquals(GuideAction.Ok, guideActionFor(Key.Enter))
+        assertEquals(GuideAction.Ok, guideActionFor(Key.NumPadEnter))
+        assertEquals(GuideAction.PageDown, guideActionFor(Key.PageDown))
+        assertEquals(GuideAction.PageUp, guideActionFor(Key.PageUp))
+        assertEquals(GuideAction.Up, guideActionFor(Key.DirectionUp))
+        assertEquals(GuideAction.Left, guideActionFor(Key.DirectionLeft))
+    }
+
+    /** Der Handler fragt bei offenem Raster zuerst guideActionFor – Esc schließt dann das Raster, nicht den Vollbildmodus. */
+    @Test
+    fun escapeInGuideIsCloseEvenInFullscreen() {
+        assertEquals(GuideAction.Close, guideActionFor(Key.Escape))
+        assertEquals(PlayerAction.ToggleFullscreen, action(Key.Escape, live = true, canSwitch = true, fullscreen = true))
+    }
+
+    @Test
+    fun otherKeysFallThroughToThePlayer() {
+        assertNull(guideActionFor(Key.S))
+        assertNull(guideActionFor(Key.L))
+        assertNull(guideActionFor(Key.One))
+        assertNull(guideActionFor(Key.F))
+    }
+
+    @Test
     fun tooltipsNameTheShortcut() {
         assertEquals("Vollbild (F)", ctrlTooltip("Vollbild", "F"))
         assertEquals("Lautstärke", ctrlTooltip("Lautstärke", null))
