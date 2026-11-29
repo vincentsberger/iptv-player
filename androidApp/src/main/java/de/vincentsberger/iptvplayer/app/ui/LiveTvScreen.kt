@@ -35,6 +35,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,8 +58,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.tv.material3.LocalContentColor
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material.icons.rounded.LiveTv
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.foundation.border
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -99,6 +104,11 @@ private fun LiveContent(vm: AppState, categories: List<Category>) {
     val restore = remember { FocusRequester() }
     val categoryFocus = remember { FocusRequester() }
     val channelState = rememberLazyListState()
+    // Filter wie am PC: nur in der gewählten Kategorie. Saveable, damit er den Ausflug in den Player übersteht
+    // (der Fokus-Schlüssel live:<Kategorie>:<Index> zählt in der gefilterten Liste); Kategoriewechsel leert ihn.
+    var filter by rememberSaveable(vm.liveCategory) { mutableStateOf("") }
+    var filterFocused by remember { mutableStateOf(false) }
+    val shown = remember(channels, filter) { if (filter.isBlank()) channels else channels.filter { it.name.contains(filter.trim(), ignoreCase = true) } }
 
     val specials = remember(vm.history.isNotEmpty()) {
         buildList {
@@ -136,7 +146,8 @@ private fun LiveContent(vm: AppState, categories: List<Category>) {
         }
     }
     Box(Modifier.fillMaxSize().onPreviewKeyEvent { ev ->
-        val d = if (ev.type == KeyEventType.KeyDown) digitOf(ev.key) else null
+        // Im Filterfeld sind Ziffern Text („Sport 1“), keine Senderwahl.
+        val d = if (ev.type == KeyEventType.KeyDown && !filterFocused) digitOf(ev.key) else null
         if (d != null) numberInput.type(d)
         d != null
     }) {
@@ -171,19 +182,29 @@ private fun LiveContent(vm: AppState, categories: List<Category>) {
         // Spalte 2: Sender
         Column(Modifier.weight(1f).fillMaxHeight()) {
             Headline(splitCategoryName(categoryName).name, 22.sp)
-            Text("${channels.size} Sender", color = Muted, fontSize = 15.sp, modifier = Modifier.padding(bottom = 16.dp))
+            Text("${shown.size} Sender", color = Muted, fontSize = 15.sp, modifier = Modifier.padding(bottom = 12.dp))
+            if (channels.isNotEmpty()) {
+                TvTextField(
+                    filter, { filter = it }, "Sender suchen",
+                    Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 12.dp)
+                        .onFocusChanged { filterFocused = it.isFocused }.testTag("live-filter"),
+                    leading = Icons.Rounded.Search, keyboardType = KeyboardType.Text, imeAction = ImeAction.Done,
+                )
+            }
             if (channels.isEmpty()) {
                 EmptyView(
                     if (vm.liveCategory == AppState.LIVE_FAV) "Noch keine Favoriten" else "Keine Sender",
                     if (vm.liveCategory == AppState.LIVE_FAV) "Halte OK auf einem Sender und wähle „Zu Favoriten hinzufügen“." else "In dieser Kategorie gibt es keine Sender.",
                     if (vm.liveCategory == AppState.LIVE_FAV) Icons.Rounded.StarBorder else Icons.Rounded.LiveTv,
                 )
+            } else if (shown.isEmpty()) {
+                EmptyView("Keine Treffer", "Kein Sender in dieser Kategorie enthält „${filter.trim()}“.", Icons.Rounded.SearchOff)
             } else {
-                val channelKeys = remember(channels) { stableKeys(channels) }
+                val channelKeys = remember(shown) { stableKeys(shown) }
                 // Nur das Kürzel prüfen und beim zweiten verschiedenen aufhören – „Alle Sender“ kann 50 000 Einträge haben.
-                val mixedCountries = remember(channels) { hasMixedProviderTags(channels) }
+                val mixedCountries = remember(shown) { hasMixedProviderTags(shown) }
                 LazyColumn(state = channelState, verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(start = 4.dp, end = 4.dp, top = 4.dp, bottom = HintBarClearance)) {
-                    itemsIndexed(channels, key = { i, _ -> channelKeys[i] }) { i, ch ->
+                    itemsIndexed(shown, key = { i, _ -> channelKeys[i] }) { i, ch ->
                         val key = "live:${vm.liveCategory}:$i"
                         // Lazy-Liste: nur sichtbare Zeilen existieren → Programm nur für sie laden.
                         LaunchedEffect(ch.url) { vm.requestEpg(ch) }
@@ -195,7 +216,7 @@ private fun LiveContent(vm: AppState, categories: List<Category>) {
                             // animateItem: beim Sortieren/Ausblenden gleiten Zeilen an ihren neuen Platz.
                             modifier = Modifier.animateItem().then(if (key == restoreKey) Modifier.focusRequester(restore) else Modifier).testTag("channel:$i"),
                             onFocus = { focused = ch; vm.focusKey = key },
-                            onClick = { vm.open(channels, i) },
+                            onClick = { vm.open(shown, i) },
                             onLongClick = { menu.current = itemMenu(vm, ch) },
                             showCountry = mixedCountries,
                         )
