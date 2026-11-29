@@ -1,6 +1,6 @@
 # TV holt zum PC auf – Design
 
-**Stand:** 2026-11-29 · klein · entschieden
+**Stand:** 2026-11-29 · klein · umgesetzt
 **Plattformen:** TV ✅ · PC ➖ (hat alles schon) · iPhone ➖ (wird separat angeglichen) – reine TV-Oberfläche, Logik liegt
 bereits in `shared`.
 
