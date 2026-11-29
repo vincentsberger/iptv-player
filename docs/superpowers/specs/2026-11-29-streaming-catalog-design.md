@@ -8,8 +8,9 @@ deutlich mehr Speicher; eigener Datenstrom später)
 
 Die TV-App 2.5.0 stürzte bei großen Xtream-Anbietern beim Laden ab (`OutOfMemoryError`). Hotfix 2.5.1 setzt
 `largeHeap` (192 → 512 MB) – nachgewiesen reicht das für eine 46-MB-Filmliste, für 110 MB nicht. Heute liegt die Liste
-dreifach im Speicher: als ganzer Text (`fetch` → String), als kompletter JSON-Baum (`parseJson`, eine Map je Film) und
-für den Zwischenspeicher noch einmal als Text (`writeText`/`readText`).
+als ganzer Text im Speicher (`httpGetText` baut ihn über `lineSequence().joinToString` – kurzzeitig doppelt) und
+zusätzlich als kompletter JSON-Baum (`parseJson`, eine Map je Film); der Start aus dem Zwischenspeicher liest ebenfalls
+den ganzen Text (`readText`).
 
 - **Ziel:** Listen werden als Datenstrom gelesen und Eintrag für Eintrag in `Item`s verwandelt; im Speicher bleibt im
   Wesentlichen nur die fertige Liste. **Messbar:** im Emulator lädt die 110-MB-Testliste (300 000 Filme) mit `largeHeap`,
@@ -30,20 +31,29 @@ für den Zwischenspeicher noch einmal als Text (`writeText`/`readText`).
 ## Verhalten und Technik
 
 - **Datenstrom-Schnittstelle (common):** ein schlichter Zeichenleser (`read(CharArray): Int`, −1 am Ende).
-  `HttpSource` bekommt „Antwort als Zeichenleser verarbeiten“; Android (OkHttp `charStream`) und PC (Java-HTTP) liefern
+  `HttpSource` bekommt „Antwort als Zeichenleser verarbeiten“; Android und PC (beide OkHttp, `charStream`) liefern
   echt gestreamt, iOS vorerst über den ganzen Text (wie heute).
-- **Scanner:** liefert die Elemente der obersten Liste nacheinander als kleines JSON-Objekt. Fehlerverhalten wie heute:
-  Ist die Antwort keine Liste (z. B. Fehlerobjekt `{"user_info":…}` oder leer), entsteht eine leere Liste; ein kaputtes
-  einzelnes Element wird übersprungen; abgeschnittene Antwort → bis dahin gelesene Einträge, wie heute `parseJson`
-  (heute: null → leer) – **neu wäre Teilliste**, deshalb: abgeschnittene Antwort gilt als Fehler (leer, Zwischenspeicher
-  bleibt beim alten Stand).
+- **Scanner:** liefert die Elemente der obersten Liste nacheinander als kleines JSON-Objekt.
+  - Antwort ist keine Liste (Fehlerobjekt `{"user_info":…}`, leer): leere Liste – wie heute.
+  - Element ist gültiges JSON, aber kein Objekt: übersprungen – wie heute.
+  - **Abgeschnittene Antwort oder kaputtes Element** (meine Wahl): **Fehler werfen** (Ausnahme wie bei
+    Netzfehlern) → `loadSection` meldet „Laden fehlgeschlagen“ (`OverviewWarning.FAILED`) statt einer stillen Teil- oder
+    Leerliste; der Zwischenspeicher behält den alten Stand. (Heute wird daraus still eine leere Liste – die
+    Fehlermeldung ist eine gewollte Verbesserung.)
 - **XtreamClient:** `parseItems`/`parseCategories` arbeiten auf dem Scanner statt auf dem ganzen Baum; die Umwandlung je
   Eintrag (Felder, IDs, Adressen) bleibt unverändert.
-- **Zwischenspeicher:** beim Laden aus dem Netz werden die Zeichen gleichzeitig gepackt in die Datei geschrieben
-  (temporäre Datei, nur bei Erfolg umbenennen – wie `teeLines` bei M3U). Lesen aus dem Zwischenspeicher: Datei entpacken
-  und stückweise scannen. PC: der Zwischenspeicher ist verschlüsselt und wird als Ganzes entschlüsselt (gepackt, also
-  klein) – danach stückweise entpacken und scannen.
-- **Kategorien** (klein) dürfen über denselben Weg laufen; kein Sonderweg nötig.
+- **Zwischenspeicher** (Android/PC schon gzip; neu ist nur das Mitschreiben): beim Laden der Einträge aus dem Netz
+  fließen die Zeichen gleichzeitig in die gepackte Datei (temporäre Datei, nur bei Erfolg umbenennen – wie `teeLines`
+  bei M3U). Lesen: Datei entpacken und stückweise scannen. PC: verschlüsselt, wird als Ganzes entschlüsselt (gepackt,
+  also klein), danach stückweise entpackt.
+- **Kategorien und Einträge bleiben ein Paar** (meine Wahl): Kategorien (klein) werden wie heute als Text geholt;
+  geschrieben werden sie erst, nachdem das Mitschreiben der Einträge erfolgreich und nicht leer war – wie heute nur
+  zusammen.
+- **iOS** (meine Wahl): Zwischenspeicher bleibt Klartext (`.txt`) und wird am Stück gelesen; die neue Schnittstelle
+  bekommt dort eine einfache Umsetzung über den ganzen Text.
+- **„Gleiche Items“ gilt wörtlich** (meine Wahl): Die Speicherform der `Item`s ändert sich in diesem Projekt nicht.
+  Verfehlt die 110-MB-Liste trotz Datenstrom das Ziel (z. B. weil 300 000 `Item`s mit langen Adressen selbst zu viel
+  sind), wird das im PR gemessen und als eigener Folgepunkt aufgeschrieben.
 
 ## Tests
 
