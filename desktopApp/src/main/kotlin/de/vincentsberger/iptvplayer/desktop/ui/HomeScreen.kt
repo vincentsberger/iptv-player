@@ -1106,8 +1106,7 @@ private fun SearchScreen(app: AppState) {
                 EmptyView("Was möchtest du sehen?", "Gib mindestens zwei Buchstaben ein. Gesucht wird in Live TV, Filmen und Serien.", Icons.Rounded.Search)
             }
             results.isEmpty() && loading -> Column(Modifier.fillMaxWidth().padding(top = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Spinner()
-                Text("Listen werden geladen …", color = Muted, modifier = Modifier.padding(top = 12.dp))
+                Spinner("Listen werden geladen …")
             }
             results.isEmpty() -> EmptyView("Keine Treffer", "Versuche einen anderen Suchbegriff.", Icons.Rounded.SearchOff)
             else -> {

@@ -56,9 +56,9 @@ import de.vincentsberger.iptvplayer.shared.brand.brandMarkFrame
 @Composable
 fun LogoMark(size: Dp, modifier: Modifier = Modifier) = LogoCanvas(size, BRAND_MARK_STATIC, modifier)
 
-/** Logo mit Einschalt-Animation (Zyklus [BrandMark.CYCLE_MS]) und optionaler Beschriftung darunter – für große Ladestellen. */
+/** Logo mit Einschalt-Animation (Zyklus [BrandMark.CYCLE_MS]) und Beschriftung darunter (null nur bei eigener Überschrift) – für große Ladestellen. */
 @Composable
-fun LogoLoader(size: Dp, label: String? = null, modifier: Modifier = Modifier) {
+fun LogoLoader(size: Dp, label: String?, modifier: Modifier = Modifier) {
     val t by rememberInfiniteTransition(label = "logo").animateFloat(
         0f, 1f, infiniteRepeatable(tween(BrandMark.CYCLE_MS, easing = LinearEasing)), label = "t",
     )
@@ -168,13 +168,17 @@ internal fun BufferingOverlay(titleKey: Any, hasPicture: Boolean, visible: Boole
                 trackColor = Color(Tokens.Anthrazit.text).copy(alpha = 0.25f), strokeWidth = 3.dp,
             )
         } else {
-            LogoLoader(72.dp)
+            LogoLoader(72.dp, label = null)
         }
-        if (reconnecting) {
-            Text(
-                "Verbindung wird wiederhergestellt …", color = Color.White,
-                modifier = Modifier.padding(top = 14.dp).background(Color(0x99000000), Corner).padding(horizontal = 14.dp, vertical = 6.dp),
-            )
+        // Über dem Video auf dunklem Grund, damit der Text auf hellen Bildern lesbar bleibt.
+        val text = when {
+            reconnecting -> "Verbindung wird wiederhergestellt …"
+            pictureSeen -> "Puffert …"
+            else -> "Stream wird geladen …"
         }
+        Text(
+            text, color = Color.White,
+            modifier = Modifier.padding(top = 14.dp).background(Color(0x99000000), Corner).padding(horizontal = 14.dp, vertical = 6.dp),
+        )
     }
 }

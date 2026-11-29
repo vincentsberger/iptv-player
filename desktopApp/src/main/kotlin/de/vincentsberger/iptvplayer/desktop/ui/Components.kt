@@ -114,6 +114,10 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Shape
 import de.vincentsberger.iptvplayer.shared.AppState
+import kotlin.math.roundToInt
+import de.vincentsberger.iptvplayer.shared.brand.sectionStatusText
+import de.vincentsberger.iptvplayer.shared.brand.loadingHeadline
+import de.vincentsberger.iptvplayer.shared.brand.overallProgress
 import de.vincentsberger.iptvplayer.shared.Screen
 import de.vincentsberger.iptvplayer.shared.SectionState
 import de.vincentsberger.iptvplayer.shared.depth
@@ -362,7 +366,7 @@ fun ProgressBar(progress: Float, modifier: Modifier = Modifier, height: Dp = 3.d
 }
 
 @Composable
-fun Loading(text: String = "Wird geladen …") {
+fun Loading(text: String) {
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         LogoLoader(56.dp, text)
     }
@@ -700,21 +704,41 @@ fun <T> AnimatedContentTransitionScope<T>.tabTransition(): ContentTransform =
     (fadeIn(tween(240, easing = Smooth)) + slideInVertically(tween(280, easing = Smooth)) { 14 }) togetherWith
         fadeOut(tween(180, easing = Smooth))
 
-/** Ladebildschirm nach Anmeldung/Start: Logo mittig, darunter je Bereich ein Spinner, der zum Haken wird. */
+/** Ladebildschirm nach Anmeldung/Start. */
 @Composable
-fun PlaylistLoadingScreen(app: AppState) {
+fun PlaylistLoadingScreen(app: AppState) = PlaylistLoadingView(app.sections)
+
+/**
+ * Ladebildschirm: Logo, welcher Bereich gerade gesucht wird, Gesamtbalken und je Bereich der aktuelle Schritt mit Zähler
+ * („12.400 Einträge empfangen …“) – so sieht man auch bei großen Playlists, dass sich etwas bewegt.
+ */
+@Composable
+fun PlaylistLoadingView(sections: Map<Section, SectionState?>) {
+    val progress = overallProgress(sections)
     Box(Modifier.fillMaxSize(), Alignment.Center) {
-        Column(Modifier.width(320.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.testTag("loading-logo")) { LogoLoader(120.dp) }
+        Column(Modifier.width(420.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.testTag("loading-logo")) { LogoLoader(120.dp, label = null) }
+            Headline(loadingHeadline(sections) ?: "Playlist wird geladen", 22.sp, Modifier.padding(top = 20.dp))
             Text(
-                "Einträge werden geladen, bitte warten …", color = Muted, textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 20.dp, bottom = 32.dp),
+                "Große Playlists brauchen beim ersten Laden etwas länger.", color = Muted, textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 6.dp, bottom = 24.dp),
             )
-            val active = Section.entries.firstOrNull { app.sections[it].let { raw -> raw == null || raw.loading } }
-            Section.entries.forEach { s -> LoadingStep(s, loadStep(app.sections[s], s == active)) }
+            Row(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
+                Text("Gesamt", color = Muted, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                Text("${(progress * PERCENT).roundToInt()} %", color = Muted, fontSize = 13.sp)
+            }
+            ProgressBar(progress, Modifier.fillMaxWidth().padding(bottom = 18.dp), height = 4.dp)
+            val active = Section.entries.firstOrNull { sections[it].let { raw -> raw == null || raw.loading } }
+            Section.entries.forEach { s ->
+                val raw = sections[s]
+                val step = loadStep(raw, s == active)
+                LoadingStep(s, step, sectionStatusText(step, raw, raw?.items?.size ?: 0, s))
+            }
         }
     }
 }
+
+private const val PERCENT = 100
 
 /** Übersicht nach dem Laden: Anzahl je Bereich, Veränderung, Warnungen – wartet immer auf „Weiter“. */
 @Composable
@@ -748,10 +772,13 @@ private fun OverviewLine(row: OverviewRow) {
 }
 
 @Composable
-private fun LoadingStep(section: Section, step: LoadStep) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 9.dp)) {
+private fun LoadingStep(section: Section, step: LoadStep, status: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
         Icon(sectionIcon(section), null, tint = Muted, modifier = Modifier.size(20.dp))
-        Text(section.title, modifier = Modifier.weight(1f).padding(start = 12.dp))
+        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+            Text(section.title)
+            Text(status, color = if (step == LoadStep.FAILED) Danger else Muted, fontSize = 13.sp)
+        }
         LoadCheck(step)
     }
 }

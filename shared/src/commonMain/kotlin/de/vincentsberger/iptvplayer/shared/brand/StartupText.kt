@@ -40,3 +40,7 @@ fun sectionStatusText(step: LoadStep, raw: SectionState?, doneCount: Int, s: Sec
     LoadStep.DONE -> "${formatCount(doneCount)} ${countLabel(s)}"
     LoadStep.FAILED -> "Fehler"
 }
+
+/** Gesamtstand beim Start: Anteil der fertigen Bereiche (0..1). */
+fun overallProgress(sections: Map<Section, SectionState?>): Float =
+    Section.entries.count { sections[it]?.loading == false }.toFloat() / Section.entries.size

@@ -40,6 +40,7 @@ import de.vincentsberger.iptvplayer.shared.state.Profiles
 import de.vincentsberger.iptvplayer.shared.state.Session
 import de.vincentsberger.iptvplayer.shared.state.Settings
 import de.vincentsberger.iptvplayer.shared.state.SettingsStore
+import de.vincentsberger.iptvplayer.shared.brand.overallProgress
 import de.vincentsberger.iptvplayer.shared.data.LoadPhase
 import de.vincentsberger.iptvplayer.shared.data.ProgressGate
 import de.vincentsberger.iptvplayer.shared.data.Section
@@ -342,7 +343,7 @@ class AppState(
 
     /** Anteil der fertig geladenen Bereiche (Gesamtbalken im Ladebildschirm) – Teilfortschritt liefert der Anbieter nicht. */
     val startupProgress: Float
-        get() = Section.entries.count { sections[it]?.loading == false }.toFloat() / Section.entries.size
+        get() = overallProgress(sections)
 
     /** Live TV ist fertig (ohne Fehler), andere Bereiche laden noch – Live TV lässt sich schon öffnen. */
     val canOpenLiveEarly: Boolean
