@@ -94,7 +94,8 @@ class SeriesScreenTest {
         show { it.saveProgress(episode, 120_000, 600_000) }
         assertTrue(rule.hasText("Neue Spur"))
         assertFalse(rule.hasText("Pilot"))
-        rule.onNodeWithText("Weiterschauen").assertExists()
+        // Mit bekannter Dauer steht die Restzeit statt „Weiterschauen“ an der Folge (2700 s, 20 % gesehen).
+        assertTrue(rule.hasText("45 min · noch 36 min"))
         rule.onNodeWithTag("episode:0").assertIsFocused()
 
         press(Key.Enter)
