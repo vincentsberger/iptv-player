@@ -187,7 +187,8 @@ fun LoginScreen(
                 ) {
                     TvButton(if (busy) "Wird geprüft …" else "Anmelden", Modifier.widthIn(min = 150.dp), style = ButtonStyle.Primary) { submit() }
                     if (onCancel != null && !busy) TvButton("Abbrechen", Modifier.testTag("login:cancel")) { onCancel() }
-                    if (busy) Spinner(28.dp) else Text("OK öffnet die Bildschirmtastatur", color = Muted, fontSize = 13.sp)
+                    // Ohne Label: Der Text steht schon im Knopf („Wird geprüft …“), ein Label darunter ließe die Zeile springen.
+                    if (busy) Spinner(null, 28.dp) else Text("OK öffnet die Bildschirmtastatur", color = Muted, fontSize = 13.sp)
                 }
             }
             // Rechts: Handy-Anmeldung als Karte (nicht fokussierbar – das Steuerkreuz bleibt im Formular), darunter
@@ -264,10 +265,10 @@ private fun TvPairingPanel(session: PairingSession, onPair: () -> Unit) {
             PairingUiState.Idle, PairingUiState.Done ->
                 TvButton("Koppeln", Modifier.testTag("login:pair").widthIn(min = 150.dp), style = ButtonStyle.Primary) { onPair() }
             PairingUiState.Starting -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Spinner(24.dp); Text("Verbinde mit dem IPTV Manager …", color = Muted, fontSize = 15.sp)
+                Spinner(null, 24.dp); Text("Verbinde mit dem IPTV Manager …", color = Muted, fontSize = 15.sp)
             }
             PairingUiState.LoggingIn -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Spinner(24.dp); Text("Am Handy bestätigt – melde an …", color = Muted, fontSize = 15.sp)
+                Spinner(null, 24.dp); Text("Am Handy bestätigt – melde an …", color = Muted, fontSize = 15.sp)
             }
             is PairingUiState.Waiting -> {
                 Text("Bestätige am Handy …", fontSize = 17.sp, fontWeight = FontWeight.SemiBold)

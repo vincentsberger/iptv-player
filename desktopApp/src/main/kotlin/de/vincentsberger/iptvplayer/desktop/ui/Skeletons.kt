@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -78,14 +80,20 @@ fun GridSkeleton(wide: Boolean = false) {
 private const val SKELETON_CATEGORIES = 8
 private const val SKELETON_CHANNELS = 8
 
-/** Schlichter Kreisel in Bernstein (Fortschritt) – für kurze Wartezeiten ohne eigenes Layout, z. B. die Suche. */
+/**
+ * Schlichter Kreisel in Bernstein (Fortschritt) – für kurze Wartezeiten ohne eigenes Layout, z. B. die Suche. [label] steht
+ * darunter und sagt, worauf gewartet wird; null nur, wenn daneben schon ein eigener Text steht.
+ */
 @Composable
-fun Spinner(size: Dp = 32.dp, modifier: Modifier = Modifier) {
+fun Spinner(label: String?, size: Dp = 32.dp, modifier: Modifier = Modifier) {
     val angle by rememberInfiniteTransition(label = "spinner")
         .animateFloat(0f, FULL_TURN, infiniteRepeatable(tween(SPIN_MS, easing = LinearEasing)), label = "angle")
     val signal = Signal
-    Canvas(modifier.size(size).testTag("spinner")) {
-        drawArc(signal, startAngle = angle, sweepAngle = ARC, useCenter = false, style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Butt))
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Canvas(Modifier.size(size).testTag("spinner")) {
+            drawArc(signal, startAngle = angle, sweepAngle = ARC, useCenter = false, style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Butt))
+        }
+        if (label != null) Text(label, color = Muted, modifier = Modifier.padding(top = 12.dp))
     }
 }
 

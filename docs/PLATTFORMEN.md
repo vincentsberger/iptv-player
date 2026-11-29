@@ -28,7 +28,8 @@ bewusst weggelassen, wird es ➖ mit Grund.
 | Funktion | TV | PC | iPhone | Notiz |
 |---|:-:|:-:|:-:|---|
 | Zwischenspeicher (1×/Tag neu) | ✅ | ✅ | ✅ | |
-| Ladebildschirm: Logo + Häkchen je Bereich | ✅ | ✅ | 🟡 | iPhone: eigene Fassung mit Gesamtbalken, nicht an #44 angeglichen |
+| Ladebildschirm: Gesamtbalken, je Bereich Schritt und Zähler („12.400 Einträge empfangen …“) | ✅ | ✅ | 🟡 | iPhone: eigene Fassung mit Gesamtbalken, ohne Zwischenstände (liegen in `shared` bereit) |
+| Text unter jedem Lade-Kreisel („Stream wird geladen …“, „Puffert …“) | ✅ | ✅ | ➖ | iPhone: eigene Ladeanzeigen, nicht Teil dieses Pakets |
 | Lade-Übersicht nach Login / bei Warnungen | ✅ | ✅ | ✅ | |
 | Start ohne Übersicht aus dem Zwischenspeicher | ✅ | ✅ | ✅ | |
 | Beim Start letzten Sender abspielen | ✅ | ✅ | ✅ | |

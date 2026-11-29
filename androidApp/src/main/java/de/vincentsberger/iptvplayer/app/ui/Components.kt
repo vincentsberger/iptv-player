@@ -97,6 +97,10 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.material.icons.rounded.Check
 import de.vincentsberger.iptvplayer.shared.AppState
+import kotlin.math.roundToInt
+import de.vincentsberger.iptvplayer.shared.brand.sectionStatusText
+import de.vincentsberger.iptvplayer.shared.brand.loadingHeadline
+import de.vincentsberger.iptvplayer.shared.brand.overallProgress
 import de.vincentsberger.iptvplayer.shared.Screen
 import de.vincentsberger.iptvplayer.shared.SectionState
 import de.vincentsberger.iptvplayer.shared.depth
@@ -429,17 +433,21 @@ fun Shimmer(modifier: Modifier) {
     Box(modifier.background(Color.White.copy(alpha = a), Corner))
 }
 
+/** Kreisel mit [label] darunter (worauf gewartet wird); null nur, wenn daneben schon ein eigener Text steht. */
 @Composable
-fun Spinner(size: Dp = 52.dp) {
+fun Spinner(label: String?, size: Dp = 52.dp) {
     val t = rememberInfiniteTransition(label = "spinner")
     val angle by t.animateFloat(0f, 360f, infiniteRepeatable(tween(900, easing = LinearEasing)), label = "angle")
     val color = Signal // im Canvas-Lambda nicht lesbar (kein Composable)
-    Canvas(Modifier.size(size)) {
-        drawArc(
-            color = color,
-            startAngle = angle, sweepAngle = 270f, useCenter = false,
-            style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Butt),
-        )
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Canvas(Modifier.size(size)) {
+            drawArc(
+                color = color,
+                startAngle = angle, sweepAngle = 270f, useCenter = false,
+                style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Butt),
+            )
+        }
+        if (label != null) Text(label, color = Muted, fontSize = 18.sp, modifier = Modifier.padding(top = 14.dp))
     }
 }
 
@@ -728,27 +736,47 @@ fun PlaylistOverviewScreen(vm: AppState, rows: List<OverviewRow>) {
     }
 }
 
-/** Ladebildschirm nach Anmeldung/Start: Logo mittig, darunter je Bereich ein Spinner, der zum Haken wird. */
+/**
+ * Ladebildschirm nach Anmeldung/Start: Logo, welcher Bereich gerade gesucht wird, Gesamtbalken und je Bereich der aktuelle
+ * Schritt mit Zähler („12.400 Einträge empfangen …“) – so sieht man auch bei großen Playlists, dass sich etwas bewegt.
+ */
 @Composable
 fun PlaylistLoadingScreen(vm: AppState) {
-    val firstOpen = Section.entries.firstOrNull { s -> vm.sections[s].let { it == null || it.loading } }
+    val sections = vm.sections
+    val progress = overallProgress(sections)
+    val firstOpen = Section.entries.firstOrNull { s -> sections[s].let { it == null || it.loading } }
     Box(Modifier.fillMaxSize(), Alignment.Center) {
-        Column(Modifier.width(320.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            LogoLoader(120.dp)
+        Column(Modifier.width(560.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            LogoLoader(110.dp, label = null)
+            Headline(loadingHeadline(sections) ?: "Playlist wird geladen", 28.sp, Modifier.padding(top = 20.dp))
             Text(
-                "Einträge werden geladen, bitte warten …", color = Muted, textAlign = TextAlign.Center, fontSize = 17.sp,
-                modifier = Modifier.padding(top = 20.dp, bottom = 32.dp),
+                "Große Playlists brauchen beim ersten Laden etwas länger.", color = Muted, textAlign = TextAlign.Center, fontSize = 17.sp,
+                modifier = Modifier.padding(top = 6.dp, bottom = 26.dp),
             )
-            Section.entries.forEach { s -> LoadingStep(s, loadStep(vm.sections[s], s == firstOpen)) }
+            Row(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+                Text("Gesamt", color = Muted, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                Text("${(progress * PERCENT).roundToInt()} %", color = Muted, fontSize = 16.sp)
+            }
+            ProgressBar(progress, Modifier.fillMaxWidth().padding(bottom = 20.dp), height = 6.dp)
+            Section.entries.forEach { s ->
+                val raw = sections[s]
+                val step = loadStep(raw, s == firstOpen)
+                LoadingStep(s, step, sectionStatusText(step, raw, raw?.items?.size ?: 0, s))
+            }
         }
     }
 }
 
+private const val PERCENT = 100
+
 @Composable
-private fun LoadingStep(section: Section, step: LoadStep) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 9.dp)) {
-        Icon(sectionIcon(section), tint = Muted, size = 22.dp)
-        Text(section.title, fontSize = 18.sp, modifier = Modifier.weight(1f).padding(start = 12.dp))
+private fun LoadingStep(section: Section, step: LoadStep, status: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        Icon(sectionIcon(section), tint = Muted, size = 24.dp)
+        Column(Modifier.weight(1f).padding(start = 14.dp)) {
+            Text(section.title, fontSize = 19.sp)
+            Text(status, color = if (step == LoadStep.FAILED) Danger else Muted, fontSize = 16.sp)
+        }
         LoadCheck(step)
     }
 }

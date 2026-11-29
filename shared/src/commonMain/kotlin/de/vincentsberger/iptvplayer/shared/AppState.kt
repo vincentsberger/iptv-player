@@ -40,6 +40,9 @@ import de.vincentsberger.iptvplayer.shared.state.Profiles
 import de.vincentsberger.iptvplayer.shared.state.Session
 import de.vincentsberger.iptvplayer.shared.state.Settings
 import de.vincentsberger.iptvplayer.shared.state.SettingsStore
+import de.vincentsberger.iptvplayer.shared.brand.overallProgress
+import de.vincentsberger.iptvplayer.shared.data.LoadPhase
+import de.vincentsberger.iptvplayer.shared.data.ProgressGate
 import de.vincentsberger.iptvplayer.shared.data.Section
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -47,6 +50,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.yield
 import kotlinx.coroutines.cancel
 import de.vincentsberger.iptvplayer.shared.data.currentTimeMillis
 import de.vincentsberger.iptvplayer.shared.data.localDateTime
@@ -105,6 +109,8 @@ data class SectionState(
     val categories: List<Category> = emptyList(),
     val items: List<Item> = emptyList(),
     val byCategory: Map<String, List<Item>> = emptyMap(),
+    /** Aktueller Schritt, solange [loading] (für den Ladebildschirm); sonst null. */
+    val progress: LoadPhase? = null,
 ) {
     val loaded: Boolean get() = !loading && error == null && (items.isNotEmpty() || categories.isNotEmpty())
 }
@@ -337,7 +343,7 @@ class AppState(
 
     /** Anteil der fertig geladenen Bereiche (Gesamtbalken im Ladebildschirm) – Teilfortschritt liefert der Anbieter nicht. */
     val startupProgress: Float
-        get() = Section.entries.count { sections[it]?.loading == false }.toFloat() / Section.entries.size
+        get() = overallProgress(sections)
 
     /** Live TV ist fertig (ohne Fehler), andere Bereiche laden noch – Live TV lässt sich schon öffnen. */
     val canOpenLiveEarly: Boolean
@@ -518,6 +524,19 @@ class AppState(
     fun reloadAll() = reloadFromNetwork()
 
     /**
+     * Zwischenstand in den Oberflächen-Zustand – gedrosselt ([ProgressGate]) und nur, solange der Bereich für diesen
+     * Anbieter noch lädt. „Wird aufbereitet“ wird nicht mehr von einem verspäteten Zähler überschrieben.
+     */
+    private fun progressReporter(r: Repository, s: Section): (LoadPhase) -> Unit {
+        val gate = ProgressGate(PROGRESS_INTERVAL_MS)
+        return { phase ->
+            if (gate.pass(clock(), phase)) scope.launch {
+                progressUpdate(sections[s], phase, sameProvider = repo === r)?.let { sections[s] = it }
+            }
+        }
+    }
+
+    /**
      * Einen Bereich laden und den Stand des Zwischenspeichers fortschreiben. Scheitert das Netz oder liefert es eine
      * leere Liste, obwohl es zuletzt Einträge gab, kommt der alte Stand aus dem Zwischenspeicher (mit Warnung).
      */
@@ -528,7 +547,7 @@ class AppState(
         // neu geladen, schreibt ein verspäteter Abruf nichts mehr.
         fun current() = repo === r
         val result = try {
-            r.load(s, fromCache = loadFromCache, previousCount = { store.cacheMeta(it)?.count ?: 0 })
+            r.load(s, fromCache = loadFromCache, previousCount = { store.cacheMeta(it)?.count ?: 0 }, progress = progressReporter(r, s))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -560,6 +579,8 @@ class AppState(
             try {
                 val (cats, loaded) = loadSection(r, s)
                 if (repo !== r) return@launch // Anbieter gewechselt oder neu geladen: Ergebnis gehört nicht mehr hierher
+                sections[s] = SectionState(loading = true, progress = LoadPhase.Preparing)
+                yield() // „Wird aufbereitet“ zeichnen lassen, bevor das Zusammenführen den Haupt-Thread belegt
                 // Überschriften-„Sender“ fallen weg, gleichnamige Einträge einer Kategorie werden zu einem mit mehreren Quellen.
                 val collapsed = collapseDuplicates(loaded.filterNot { isSeparatorEntry(it.name) })
                 val items = collapsed.items
@@ -671,6 +692,9 @@ class AppState(
         const val MAX_RECENT_SEARCHES = HistoryStore.MAX_RECENT_SEARCHES
         /** Ganzes Programm eines Senders höchstens so oft neu laden. */
         const val PROGRAMME_REFRESH_MS = EpgStore.PROGRAMME_REFRESH_MS
+        /** Zwischenstände beim Laden höchstens so oft in den Oberflächen-Zustand (ein Schrittwechsel kommt sofort). */
+        const val PROGRESS_INTERVAL_MS = 250L
+
         const val LIVE_ALL = "__all"
         /** Sonder-Kategorien der Kataloge Filme/Serien (siehe [browseCategories]). */
         const val BROWSE_CONTINUE = "__continue"
@@ -708,3 +732,10 @@ class AppState(
 internal fun splitGenres(raw: String): List<String> =
     raw.split(',', '/', '|', '&', ';').map { it.trim() }.filter { it.length >= 3 }
         .map { g -> g.lowercase().replaceFirstChar { it.uppercase() } }.distinct()
+
+/**
+ * Neuer Zustand eines Bereichs mit Zwischenstand [phase] – oder null, wenn nichts geschrieben werden darf: anderer Anbieter,
+ * Bereich nicht (mehr) am Laden (fertig, Fehler, abgebrochen), oder schon „Wird aufbereitet“ (ein verspäteter Zähler kommt danach).
+ */
+internal fun progressUpdate(current: SectionState?, phase: LoadPhase, sameProvider: Boolean): SectionState? =
+    current?.takeIf { sameProvider && it.loading && it.progress != LoadPhase.Preparing }?.copy(progress = phase)

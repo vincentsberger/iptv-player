@@ -6,7 +6,7 @@ object M3uParser {
 
     data class Result(val categories: List<Category>, val items: List<Item>)
 
-    fun parse(lines: Sequence<String>): Result {
+    fun parse(lines: Sequence<String>, onCount: (Int) -> Unit = {}): Result {
         val items = ArrayList<Item>()
         val groups = LinkedHashMap<String, Category>()
         var name: String? = null
@@ -37,10 +37,12 @@ object M3uParser {
                     groups.getOrPut(catId) { Category(catId, groupName) }
                     items += Item("m3u-${index++}", name?.ifBlank { null } ?: line.substringAfterLast('/'),
                         logo, catId, line, section, number = number)
+                    if (items.size % COUNT_STEP == 0) onCount(items.size)
                     name = null; logo = null; group = null; number = null
                 }
             }
         }
+        onCount(items.size)
         return Result(groups.values.toList(), items)
     }
 

@@ -31,10 +31,10 @@ class LogoTest {
         app.sections[Section.MOVIES] = SectionState(loading = true)
         app.sections.remove(Section.SERIES)
         rule.setContent { AppTheme { PlaylistLoadingScreen(app) } }
-        // Nur Logo und Zeilen: keine Überschrift, keine Status-Texte
-        rule.onAllNodesWithText("Filme werden gesucht").assertCountEquals(0)
-        rule.onAllNodesWithText("lädt …").assertCountEquals(0)
-        rule.onNodeWithText("Einträge werden geladen, bitte warten …").assertExists()
+        // Überschrift nach dem ersten offenen Bereich, je Zeile der Zustand als Text
+        rule.onNodeWithText("Filme werden gesucht").assertExists()
+        rule.onNodeWithText("wird geladen …").assertExists()
+        rule.onNodeWithText("wartet").assertExists()
         count("geladen", 1)
         count("lädt", 1)
         count("wartet", 1)

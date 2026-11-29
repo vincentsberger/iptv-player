@@ -49,12 +49,14 @@ class Repository(
         fromCache: Boolean = false,
         /** Einträge je Bereich beim letzten Laden – bei M3U bleibt die alte Liste, wenn ein Bereich plötzlich leer ist. */
         previousCount: (Section) -> Int = { 0 },
+        /** Zwischenstände für den Ladebildschirm; wird auf dem Arbeits-Thread aufgerufen. */
+        progress: (LoadPhase) -> Unit = {},
     ): SectionLoad = withContext(work) {
         mutex.withLock {
             cache[section]?.takeIf { !fromCache || it.fromCache }?.let { return@withLock it }
             val client = xtream
-            val result = if (client != null) loadXtream(client, section, fromCache) else {
-                loadM3u(fromCache, previousCount)
+            val result = if (client != null) loadXtream(client, section, fromCache, progress) else {
+                loadM3u(fromCache, previousCount, progress)
                 cache[section] ?: SectionLoad(emptyList(), emptyList())
             }
             cache[section] = result
@@ -117,18 +119,24 @@ class Repository(
     /** Zwischenspeicher dieses Anbieters löschen (Abmelden). */
     fun clearCache() = playlistCache.clear()
 
-    private suspend fun loadXtream(client: XtreamClient, section: Section, fromCache: Boolean): SectionLoad {
+    private suspend fun loadXtream(client: XtreamClient, section: Section, fromCache: Boolean, progress: (LoadPhase) -> Unit): SectionLoad {
         val (catAction, itemAction) = client.listActions(section)
         val catKey = "$catAction.json"
         val itemKey = "$itemAction.json"
-        if (fromCache) readXtreamCache(client, section)?.let { return it }
+        if (fromCache) {
+            progress(LoadPhase.FromCache)
+            readXtreamCache(client, section)?.let { return it }
+        }
+        progress(LoadPhase.Categories)
         val catText = client.fetch(catAction)
         // Kategorien zuerst prüfen: kaputt → Fehler, bevor irgendetwas geschrieben wird (alter Stand bleibt Rückfall).
         val categories = client.parseCategories(catText)
         // Einträge stückweise lesen und dabei gepackt mitschreiben – große Listen nie ganz als Text im Speicher.
         // Abgeschnittene Antwort → TvException, der alte Zwischenspeicher bleibt.
         val items = client.readList(itemAction) { reader ->
-            playlistCache.teeChars(itemKey, reader, { client.parseItems(section, it) }) { it.isNotEmpty() }
+            playlistCache.teeChars(itemKey, reader, { client.parseItems(section, it) { n -> progress(LoadPhase.Receiving(n, wholePlaylist = false)) } }) {
+                it.isNotEmpty()
+            }
         }
         // Kategorien nur zusammen mit den Einträgen speichern. Speicherfehler: frisch geladen gilt trotzdem.
         if (items.isNotEmpty()) runCatching { playlistCache.writeText(catKey, catText) }
@@ -184,15 +192,16 @@ class Repository(
         }
     }
 
-    private suspend fun loadM3u(fromCache: Boolean = false, previousCount: (Section) -> Int = { 0 }) {
+    private suspend fun loadM3u(fromCache: Boolean = false, previousCount: (Section) -> Int = { 0 }, progress: (LoadPhase) -> Unit = {}) {
         if (cache.isNotEmpty() && !fromCache) return
+        if (fromCache) progress(LoadPhase.FromCache)
         val cached = if (fromCache) playlistCache.readLines(M3U_KEY) { M3uParser.parse(it) }?.takeIf { it.items.isNotEmpty() } else null
         val result = cached ?: run {
             val url = (account as Account.M3u).url.trim()
             // Gestreamt parsen und dabei mitschreiben. Gespeichert wird nur eine gültige Liste, in der kein Bereich
             // plötzlich fehlt – sonst bleibt der alte Stand für den Rückgriff erhalten.
             http.readLines(url) { lines ->
-                playlistCache.teeLines(M3U_KEY, lines, M3uParser::parse) { r ->
+                playlistCache.teeLines(M3U_KEY, lines, { M3uParser.parse(it) { n -> progress(LoadPhase.Receiving(n, wholePlaylist = true)) } }) { r ->
                     r.items.isNotEmpty() && Section.entries.none { s -> previousCount(s) > 0 && r.items.none { it.section == s } }
                 }
             }
