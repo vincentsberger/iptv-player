@@ -81,6 +81,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.ImeAction
@@ -89,6 +91,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
 import de.vincentsberger.iptvplayer.shared.AppState
+import de.vincentsberger.iptvplayer.shared.data.HistoryEntry
 import de.vincentsberger.iptvplayer.shared.data.Item
 import de.vincentsberger.iptvplayer.shared.data.Section
 import de.vincentsberger.iptvplayer.shared.data.splitProviderTag
@@ -311,6 +314,9 @@ fun SearchScreen(vm: AppState) {
 @Composable
 fun SettingsScreen(vm: AppState) {
     var confirmLogout by remember { mutableStateOf(false) }
+    // Verlauf löschen wie „Anbieter entfernen“: zweiter Druck statt Dialog; danach „Rückgängig“ bis zum Verlassen der Seite.
+    var confirmHistory by remember { mutableStateOf(false) }
+    var undoHistory by remember { mutableStateOf<List<HistoryEntry>?>(null) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         PageHeader("Einstellungen", null, Icons.Rounded.Settings)
         Column(
@@ -325,8 +331,22 @@ fun SettingsScreen(vm: AppState) {
             )
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TvButton("Listen neu laden", icon = Icons.Rounded.Refresh) { vm.reloadAll() }
-                TvButton("Verlauf löschen", icon = Icons.Rounded.DeleteOutline) { vm.clearHistory() }
+                TvButton("Listen neu laden", Modifier.testTag("settings:reload"), icon = Icons.Rounded.Refresh) { vm.reloadAll() }
+                // Fokus weg ohne zweiten Druck → Rückfrage verfällt; „Rückgängig“ bleibt.
+                // Ein Knopf mit wechselndem Text: drei getrennte Knöpfe würden beim Umschalten den Fokus verlieren.
+                val saved = undoHistory
+                TvButton(
+                    when { saved != null -> "Rückgängig"; confirmHistory -> "Wirklich löschen?"; else -> "Verlauf löschen" },
+                    Modifier.testTag("settings:history").onFocusChanged { if (!it.isFocused) confirmHistory = false },
+                    icon = if (saved != null) Icons.AutoMirrored.Rounded.Undo else Icons.Rounded.DeleteOutline,
+                    style = if (confirmHistory) ButtonStyle.Primary else ButtonStyle.Secondary,
+                ) {
+                    when {
+                        saved != null -> { vm.restoreHistory(saved); undoHistory = null; Feedback.show("Verlauf wiederhergestellt") }
+                        confirmHistory -> { undoHistory = vm.history; vm.clearHistory(); confirmHistory = false; Feedback.show("Verlauf gelöscht") }
+                        else -> confirmHistory = true
+                    }
+                }
                 if (!confirmLogout) {
                     TvButton("Anbieter entfernen", icon = Icons.Rounded.PowerSettingsNew, style = ButtonStyle.Danger) { confirmLogout = true }
                 } else {
