@@ -2,6 +2,7 @@ package de.vincentsberger.iptvplayer.app.ui
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
+import de.vincentsberger.iptvplayer.shared.net.BANDWIDTH_LIMITS_MBPS
 import de.vincentsberger.iptvplayer.shared.Palette
 import de.vincentsberger.iptvplayer.shared.ColorTheme
 import de.vincentsberger.iptvplayer.shared.dashboardNeedsToggle
@@ -490,6 +491,12 @@ private fun ComfortSettings(vm: AppState) {
             "Weiterschauen auf dem Startbildschirm", "Angefangene Filme und Folgen erscheinen in der Zeile „Weiterschauen“ des Fernsehers.",
             vm.showOnSystemHome, "setting:systemHome",
         ) { vm.showOnSystemHome = it }
+        // „Bandbreite begrenzen“: OK schaltet zur nächsten Grenze (Aus → 10 → 20 → 30 → Aus).
+        val limit = vm.bandwidthLimitMbps
+        TvButton("Bandbreite begrenzen: ${if (limit == 0) "Aus" else "$limit Mbit/s"}", Modifier.testTag("setting:bandwidth")) {
+            vm.bandwidthLimitMbps = BANDWIDTH_LIMITS_MBPS[(BANDWIDTH_LIMITS_MBPS.indexOf(limit) + 1) % BANDWIDTH_LIMITS_MBPS.size]
+        }
+        Text("Gilt für Filme, Serien und Downloads. Liegt die Grenze unter der Bitrate eines Films, ruckelt er.", color = Muted, fontSize = 15.sp)
     }
     SettingsPanel("Listen") {
         SettingToggle("Listen alphabetisch sortieren", "Sonst gilt die Reihenfolge deines Anbieters.", vm.sortAz, "setting:sort") { vm.sortAz = it }
