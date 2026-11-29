@@ -78,7 +78,7 @@ internal val shortcutHelp = listOf(
         listOf(
             "Leertaste" to "Pause", "← →" to "spulen", "↑ ↓" to "Sender / Folge (einzelner Film: Lautstärke)", "+ −" to "Lautstärke",
             "M" to "Ton aus", "0–9" to "Sender wählen", "L" to "letzter Sender", "T" to "Ton & Untertitel", "I" to "Statistik",
-            "S" to "Schlaf-Timer", "F" to "Vollbild", "Esc" to "zurück",
+            "S" to "Schlaf-Timer", "F" to "Vollbild", "Enter / G" to "Programm (Live TV)", "Esc" to "zurück",
         ),
     ),
 )

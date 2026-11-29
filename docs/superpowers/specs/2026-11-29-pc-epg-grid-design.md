@@ -1,6 +1,6 @@
 # Programmführer als Raster im PC-Player – Design
 
-**Stand:** 2026-11-29 · Projekt · freigegeben
+**Stand:** 2026-11-29 · Projekt · umgesetzt
 **Plattformen:** PC ✅ (diese Spec) · TV ➖ (hat es schon, [TV-Spec](2026-11-28-epg-grid-design.md)) · iPhone ❌ (wird separat
 angeglichen) – Logik und Laden liegen in `shared`, neu ist die PC-Oberfläche.
 

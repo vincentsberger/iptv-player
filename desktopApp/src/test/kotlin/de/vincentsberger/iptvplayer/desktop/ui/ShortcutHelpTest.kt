@@ -28,6 +28,7 @@ class ShortcutHelpTest {
         assertEquals("Statistik", player["I"])
         assertEquals("Lautstärke", player["+ −"])
         assertEquals("Vollbild", player["F"])
+        assertEquals("Programm (Live TV)", player["Enter / G"])
         assertEquals("Favorit", group("Live-TV-Liste")["F"])
     }
 }
