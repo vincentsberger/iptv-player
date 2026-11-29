@@ -52,13 +52,18 @@ fun ProfileSettings(vm: AppState) {
         vm.profiles.forEach { profile ->
             val active = profile.id == vm.activeProfile.id
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                Text(profile.name + if (active) " · aktiv" else "", fontSize = 16.sp, maxLines = 1, color = if (active) TextColor else TextSoft, modifier = Modifier.weight(1f))
+                Text(
+                    profile.name + if (active) " · aktiv" else "", fontSize = 16.sp, maxLines = 1,
+                    color = if (active) TextColor else TextSoft, modifier = Modifier.weight(1f),
+                )
                 if (!active) {
                     TvButton("Wechseln", Modifier.testTag("profile:switch:${profile.id}"), icon = Icons.Rounded.SwapHoriz) {
                         vm.switchProfile(profile.id); Feedback.show("Gewechselt zu ${profile.name}")
                     }
                 }
-                TvButton("Umbenennen", Modifier.testTag("profile:rename:${profile.id}"), icon = Icons.Rounded.Edit) { editing = profile.id; name = profile.name }
+                TvButton("Umbenennen", Modifier.testTag("profile:rename:${profile.id}"), icon = Icons.Rounded.Edit) {
+                    editing = profile.id; name = profile.name
+                }
                 if (vm.profiles.size > 1) {
                     val asking = confirmRemove == profile.id
                     TvButton(

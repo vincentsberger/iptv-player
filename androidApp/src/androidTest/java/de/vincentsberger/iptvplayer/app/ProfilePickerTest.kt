@@ -1,10 +1,11 @@
 package de.vincentsberger.iptvplayer.app
 
+import androidx.activity.ComponentActivity
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.isFocused
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
@@ -28,7 +29,8 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class ProfilePickerTest {
 
-    @get:Rule val rule = createComposeRule()
+    // Android-Regel: Zurück muss über den Back-Dispatcher der Activity laufen, ein Tastendruck erreicht BackHandler nicht.
+    @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
 
     private lateinit var vm: AppState
 
@@ -70,7 +72,8 @@ class ProfilePickerTest {
     @Test
     fun backKeepsProfileAndClosesPicker() {
         show()
-        press(Key.Back)
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        rule.waitForIdle()
         assertEquals("1", vm.activeProfile.id)
         assertFalse(vm.profileChoicePending)
     }

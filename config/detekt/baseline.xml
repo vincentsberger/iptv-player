@@ -411,7 +411,7 @@
     <ID>TooGenericExceptionCaught:Updates.kt$Updates$e: Exception</ID>
     <ID>TooGenericExceptionCaught:VlcPlayer.kt$VlcSetup$e: Throwable</ID>
     <ID>TooGenericExceptionCaught:WatchNext.kt$WatchNext$e: Exception</ID>
-    <ID>TooManyFunctions:AppState.kt$AppState : SettingsLibraryEpgMediaDetailsFavoritesDashboardCatalog</ID>
+    <ID>TooManyFunctions:AppState.kt$AppState : SettingsLibraryEpgMediaDetailsFavoritesDashboardCatalogProfiles</ID>
     <ID>TooManyFunctions:BrowseScreens.kt$de.vincentsberger.iptvplayer.app.ui.BrowseScreens.kt</ID>
     <ID>TooManyFunctions:BrowseTab.kt$de.vincentsberger.iptvplayer.ios.ui.BrowseTab.kt</ID>
     <ID>TooManyFunctions:CatalogStore.kt$CatalogStore : Catalog</ID>

@@ -19,6 +19,7 @@ bewusst weggelassen, wird es ➖ mit Grund.
 | Login per QR-Code vom Handy | ✅ | ➖ | ➖ | nur dort sinnvoll, wo Tippen mühsam ist |
 | Mehrere Anbieter, Wechsel | ✅ | ✅ | ✅ | |
 | Anbieter entfernen mit Sicherheitsabfrage | ✅ | ✅ | ✅ | TV: zweiter Druck statt Dialog |
+| Profile (eigener Verlauf, Favoriten, Suchen je Person) | ✅ | ➖ | ➖ | „Wer schaut?“ beim Start und nach > 30 Min. Pause; PC/iPhone meist persönliche Geräte, Logik liegt in shared |
 | Hinweis bei unsicherem http-Server | ✅ | ✅ | ❌ | `insecureServerHint` liegt in shared |
 
 ## Laden & Start

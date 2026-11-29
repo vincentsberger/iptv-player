@@ -1,6 +1,6 @@
 # Profile auf einem Gerät – Design
 
-**Stand:** 2026-11-29 · mittel · freigegeben
+**Stand:** 2026-11-29 · mittel · umgesetzt
 **Plattformen:** TV ✅ · PC ➖ · iPhone ➖ – Logik in `shared`, Oberfläche nur auf dem TV. PC und iPhone sind meist
 persönliche Geräte; Profilauswahl dort erst auf Nachfrage (die gemeinsame Logik steht dann schon bereit).
 
