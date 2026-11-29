@@ -94,7 +94,7 @@ class StorageTest {
 
         storage.removeAccount(b)
         assertNull(storage.loadAccount())
-        assertTrue(kv.values.isEmpty())
+        assertEquals(setOf("profiles", "activeProfile"), kv.values.keys) // Profile gelten für das Gerät, nicht je Anbieter
     }
 
     @Test
@@ -135,7 +135,7 @@ class StorageTest {
     @Test
     fun historyEntriesWithoutUrlOrWithUnknownSectionAreSkipped() {
         val id = storage.saveAccount(Account.M3u("http://srv/list.m3u"))
-        kv.values["a:$id:history"] = """[
+        kv.values["a:$id:p:1:history"] = """[
             {"id":"1","name":"ok","url":"http://a","section":"MOVIES","pos":5,"dur":10,"upd":1},
             {"id":"2","name":"ohne url","url":"","section":"MOVIES"},
             {"id":"3","name":"alt","url":"http://b","section":"RADIO"}

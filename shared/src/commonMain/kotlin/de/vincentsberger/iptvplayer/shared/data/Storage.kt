@@ -38,8 +38,8 @@ fun accountId(account: Account): String {
 class Storage(private val kv: KeyValueStore) {
 
     init {
-        migrateSingleAccount()
         migrateProfiles()
+        migrateSingleAccount()
     }
 
     companion object {
@@ -128,8 +128,11 @@ class Storage(private val kv: KeyValueStore) {
         listOf("type", "server", "user", "pass", "url").forEach { kv.putString(it, null) }
         if (legacy == null) return
         val id = saveAccount(legacy)
-        (PER_ACCOUNT_KEYS + PER_PROFILE_KEYS).forEach { name ->
+        PER_ACCOUNT_KEYS.forEach { name ->
             kv.getString(name)?.let { kv.putString(key(id, name), it); kv.putString(name, null) }
+        }
+        PER_PROFILE_KEYS.forEach { name ->
+            kv.getString(name)?.let { kv.putString(profileKey(id, activeProfileId, name), it); kv.putString(name, null) }
         }
     }
 

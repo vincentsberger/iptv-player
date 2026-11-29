@@ -349,7 +349,7 @@ class HomeScreenTest {
         nav("Anbieter entfernen").performClick()
         nav("Entfernen").performClick()
         assertEquals(Screen.Login, app.screen)
-        assertTrue(kv.values.isEmpty())
+        assertEquals(setOf("profiles", "activeProfile"), kv.values.keys) // Profile gelten für das Gerät, nicht je Anbieter
     }
 
     @Test

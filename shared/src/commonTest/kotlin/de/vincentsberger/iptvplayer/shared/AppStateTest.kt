@@ -148,7 +148,7 @@ class AppStateTest {
         assertEquals(Screen.Login, app.screen)
         assertEquals(emptySet(), app.favorites)
         assertEquals(emptyList(), app.history)
-        assertTrue(kv.values.isEmpty())
+        assertEquals(setOf("profiles", "activeProfile"), kv.values.keys) // Profile gelten für das Gerät, nicht je Anbieter
     }
 
     // ---------- Mehrere Anbieter ----------
