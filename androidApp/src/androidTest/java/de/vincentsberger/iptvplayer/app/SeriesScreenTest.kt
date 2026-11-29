@@ -15,7 +15,9 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
+import android.view.KeyEvent
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import de.vincentsberger.iptvplayer.app.ui.AppTheme
 import de.vincentsberger.iptvplayer.app.ui.SeriesScreen
 import de.vincentsberger.iptvplayer.app.ui.TvChrome
@@ -91,7 +93,11 @@ class SeriesScreenTest {
         press(Key.DirectionUp)
         press(Key.DirectionCenter)
         assertTrue(rule.hasText("Staffel 2 · 1 Folge"))
-        press(Key.Back)
+        rule.onNodeWithTag("menu:0").assertIsFocused()
+        // Zurück schließt den Dialog über sein Fenster (onBackPressed) – Compose-Tasteneingaben kommen dort nicht an,
+        // also wie die Fernbedienung eine echte Systemtaste schicken.
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        rule.waitForIdle()
         rule.onAllNodesWithTag("menu:0").assertCountEquals(0)
         assertTrue(rule.hasText("Pilot"))
         rule.onNodeWithTag("season:picker").assertIsFocused()

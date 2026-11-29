@@ -1,6 +1,7 @@
 package de.vincentsberger.iptvplayer.app.ui
 
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -253,8 +254,11 @@ private fun OptionsDialog(menu: OptionsMenu, onDismiss: () -> Unit) {
     // Das Menü öffnet sich, während OK noch gehalten wird. Bis die Taste losgelassen (oder neu gedrückt) wird,
     // schlucken wir alles – sonst löst die Tastenwiederholung den ersten Eintrag aus.
     var armed by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
     Dialog(onDismissRequest = onDismiss) {
+        // Erst anfordern, wenn das Dialogfenster selbst fokussiert ist – sonst vergibt Android den Fokus danach neu an
+        // den ersten Eintrag, und [OptionsMenu.focus] (z. B. die aktuelle Staffel) ginge verloren.
+        val windowFocused = LocalWindowInfo.current.isWindowFocused
+        LaunchedEffect(windowFocused) { if (windowFocused) runCatching { first.requestFocus() } }
         Column(
             Modifier
                 .onPreviewKeyEvent { ev ->

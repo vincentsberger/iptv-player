@@ -1,6 +1,6 @@
 # Serienseite: Staffel-Dropdown und Handlungs-Auszug – Design
 
-**Stand:** 2026-11-29 · klein · freigegeben
+**Stand:** 2026-11-29 · klein · umgesetzt
 **Plattformen:** TV ✅ · PC ✅ · iPhone ➖ (bleibt bei Reitern – auf dem Handy die übliche Form, wenig Platz für ein Menü)
 
 ## Warum
