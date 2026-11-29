@@ -17,8 +17,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -273,7 +271,6 @@ private fun Credit(label: String, text: String) {
 }
 
 /** Serie: Kopf, Staffel-Wahl und Folgen – alles in einem Scrollbereich mit dem Fenster. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SeriesDetail(app: AppState, series: Item, primary: FocusRequester) {
     val seasons = app.seasons
@@ -317,22 +314,7 @@ private fun SeriesDetail(app: AppState, series: Item, primary: FocusRequester) {
             EmptyView("Keine Folgen", app.seasonsError.orEmpty(), Icons.Rounded.VideoLibrary)
         }
         season != null -> {
-            FlowRow(
-                Modifier.padding(horizontal = 36.dp, vertical = 20.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                seasons.forEachIndexed { i, s ->
-                    FilterChip(
-                        selected = i == seasonIndex,
-                        modifier = Modifier.handCursor(),
-                        onClick = { seasonIndex = i },
-                        label = { Text("Staffel ${s.number}") },
-                        shape = Corner,
-                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Signal, selectedLabelColor = OnSignal, labelColor = TextColor),
-                        border = FilterChipDefaults.filterChipBorder(true, i == seasonIndex, borderColor = Line, selectedBorderColor = Signal),
-                    )
-                }
-            }
+            Box(Modifier.padding(horizontal = 36.dp, vertical = 20.dp)) { SeasonPicker(seasons, seasonIndex) { seasonIndex = it } }
             Column(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 season.episodes.forEachIndexed { i, ep ->
                     EpisodeRow(i + 1, ep, app.episodeDetail(ep), app.progressOf(ep)) { app.open(season.episodes, i) }
@@ -364,7 +346,7 @@ private fun EpisodeRow(number: Int, episode: Item, detail: EpisodeDetail?, progr
             Text(episode.name, color = TextColor, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             episodeMeta(detail?.durationSecs, progress)?.let { Text(it, color = Muted, fontSize = 14.sp, modifier = Modifier.padding(top = 2.dp)) }
             detail?.plot?.let {
-                Text(it, color = Muted, fontSize = 14.sp, lineHeight = 20.sp, maxLines = 3, overflow = TextOverflow.Ellipsis,
+                Text(it, color = Muted, fontSize = 14.sp, lineHeight = 20.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 6.dp))
             }
         }

@@ -36,6 +36,10 @@ Reihenfolge und Begründung: [Feature-Review](ideen/2026-11-28-feature-review.md
 - **Einstellungen übertragen und sichern** (TV · PC · iPhone) – als Datei oder per QR-Code vom Handy auf den Fernseher,
   ohne Konto und ohne Server.
 - **Kindersicherung per PIN** (TV · PC · iPhone) – Erwachsenen-Kategorien nur nach PIN-Eingabe sichtbar und abspielbar.
+- **Ähnliche Filme und Serien** (TV · PC · iPhone) – auf der Detailseite eine Reihe „Das könnte dir auch gefallen“,
+  ermittelt aus Genre, Kategorie und Bewertung der Liste (ohne Abruf je Titel; Filme haben selten ein Genre).
+- **Empfehlungen auf der Startseite** (TV · PC · iPhone) – Reihen wie „Weil du X geschaut hast“, abgeleitet aus Verlauf
+  und Favoriten – lokal berechnet, ohne Server.
 - **Bildwiederholrate anpassen** (TV) – der Fernseher schaltet auf die Bildrate des Films, damit nichts ruckelt.
 
 ## Ideen

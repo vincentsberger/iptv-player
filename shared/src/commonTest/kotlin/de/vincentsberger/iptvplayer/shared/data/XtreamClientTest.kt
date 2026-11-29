@@ -231,6 +231,17 @@ class XtreamClientTest {
         assertEquals(null, season.details[ohne.url], "ohne Infos kein Eintrag")
     }
 
+    @Test
+    fun episodePlotFallsBackToDescriptionAndOverview() = runTest {
+        val (c, _) = client("get_series_info" to """{"episodes":{"1":[
+            {"id":"1","episode_num":1,"title":"A","info":{"plot":"  ","description":" Aus description. "}},
+            {"id":"2","episode_num":2,"title":"B","info":{"overview":"Aus overview."}},
+            {"id":"3","episode_num":3,"title":"C","info":{"plot":"P","description":"D","overview":"O"}}
+        ]}}""")
+        val season = c.seasons(series).single()
+        assertEquals(listOf("Aus description.", "Aus overview.", "P"), season.episodes.map { season.details[it.url]?.plot })
+    }
+
     // ---------- Film-Details ----------
 
     @Test

@@ -1,5 +1,7 @@
 package de.vincentsberger.iptvplayer.shared
 
+import de.vincentsberger.iptvplayer.shared.data.Item
+import de.vincentsberger.iptvplayer.shared.data.Season
 import de.vincentsberger.iptvplayer.shared.data.Section
 import de.vincentsberger.iptvplayer.shared.testing.SampleData
 import de.vincentsberger.iptvplayer.shared.testing.testAppState
@@ -77,5 +79,13 @@ class EpisodeTextTest {
         assertEquals("45 min", episodeMeta(durationSecs = 2712, progress = 0f))
         assertEquals("45 min · noch 23 min", episodeMeta(durationSecs = 2712, progress = 0.5f))
         assertEquals(null, episodeMeta(durationSecs = null, progress = 0.3f))
+    }
+
+    @Test
+    fun seasonLabelWithAndWithoutCount() {
+        val ep = { id: String -> Item(id, id, null, "s", "u$id", Section.SERIES) }
+        assertEquals("Staffel 2", seasonLabel(Season("2", listOf(ep("a"))), withCount = false))
+        assertEquals("Staffel 2 · 1 Folge", seasonLabel(Season("2", listOf(ep("a"))), withCount = true))
+        assertEquals("Staffel 1 · 2 Folgen", seasonLabel(Season("1", listOf(ep("a"), ep("b"))), withCount = true))
     }
 }

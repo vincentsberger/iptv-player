@@ -15,6 +15,10 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.input.key.Key
 import de.vincentsberger.iptvplayer.shared.AppState
 import de.vincentsberger.iptvplayer.shared.Screen
 import de.vincentsberger.iptvplayer.shared.data.Item
@@ -26,6 +30,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
+@OptIn(ExperimentalTestApi::class)
 /** Serie im Detail-Fenster: Staffeln, Folgen, Weiterschauen, Merken, Schließen. */
 class SeriesDetailTest {
 
@@ -51,7 +56,7 @@ class SeriesDetailTest {
         show()
         rule.onNodeWithText("2 Staffeln · 3 Folgen").assertExists()
         button("Staffel 1").assertExists()
-        button("Staffel 2").assertExists()
+        assertTrue(!shown("Staffel 2"), "Staffelliste ist zugeklappt")
         assertTrue(shown("Pilot"))
         assertTrue(shown("Der Zug"))
         assertTrue(!shown("Neue Spur"))
@@ -60,9 +65,31 @@ class SeriesDetailTest {
     @Test
     fun switchingSeasonShowsItsEpisodes() {
         show()
-        button("Staffel 2").performClick()
+        button("Staffel 1").performClick()
+        assertTrue(shown("Staffel 1 · 2 Folgen"))
+        button("Staffel 2 · 1 Folge").performClick()
         assertTrue(shown("Neue Spur"))
         assertTrue(!shown("Pilot"))
+        assertTrue(!shown("Staffel 1 · 2 Folgen"), "Liste schließt nach der Wahl")
+        button("Staffel 2").assertExists()
+    }
+
+    @Test
+    fun dismissingDropdownKeepsSeason() {
+        show()
+        button("Staffel 1").performClick()
+        rule.onNodeWithText("Staffel 2 · 1 Folge").performKeyInput { pressKey(Key.Escape) }
+        rule.waitForIdle()
+        assertTrue(!shown("Staffel 2 · 1 Folge"))
+        assertTrue(shown("Pilot"))
+    }
+
+    @Test
+    fun singleSeasonShowsPlainLabel() {
+        val one = """{"episodes":{"1":[{"id":"1","episode_num":1,"title":"Pilot","container_extension":"mkv"}]}}"""
+        show(testAppState(de.vincentsberger.iptvplayer.shared.testing.SampleData.http(mapOf("get_series_info" to one))))
+        rule.onNodeWithText("Staffel 1").assertExists()
+        rule.onAllNodes(hasText("Staffel 1") and hasClickAction()).assertCountEquals(0)
     }
 
     @Test

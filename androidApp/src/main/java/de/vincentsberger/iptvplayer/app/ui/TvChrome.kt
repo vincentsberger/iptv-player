@@ -1,6 +1,7 @@
 package de.vincentsberger.iptvplayer.app.ui
 
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -15,6 +16,9 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -174,9 +178,10 @@ fun BoxScope.FeedbackToast() {
 // Optionen-Menü (OK halten): Favorit, Herunterladen, Ausblenden – sichtbar statt versteckt.
 // ============================================================================================
 
-data class MenuAction(val label: String, val icon: ImageVector, val danger: Boolean = false, val onClick: () -> Unit)
+data class MenuAction(val label: String, val icon: ImageVector?, val danger: Boolean = false, val onClick: () -> Unit)
 
-data class OptionsMenu(val title: String, val subtitle: String? = null, val actions: List<MenuAction>)
+/** [focus]: Eintrag, der beim Öffnen den Fokus bekommt (z. B. die aktuelle Staffel). */
+data class OptionsMenu(val title: String, val subtitle: String? = null, val actions: List<MenuAction>, val focus: Int = 0)
 
 class MenuState {
     var current by mutableStateOf<OptionsMenu?>(null)
@@ -249,8 +254,11 @@ private fun OptionsDialog(menu: OptionsMenu, onDismiss: () -> Unit) {
     // Das Menü öffnet sich, während OK noch gehalten wird. Bis die Taste losgelassen (oder neu gedrückt) wird,
     // schlucken wir alles – sonst löst die Tastenwiederholung den ersten Eintrag aus.
     var armed by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
     Dialog(onDismissRequest = onDismiss) {
+        // Erst anfordern, wenn das Dialogfenster selbst fokussiert ist – sonst vergibt Android den Fokus danach neu an
+        // den ersten Eintrag, und [OptionsMenu.focus] (z. B. die aktuelle Staffel) ginge verloren.
+        val windowFocused = LocalWindowInfo.current.isWindowFocused
+        LaunchedEffect(windowFocused) { if (windowFocused) runCatching { first.requestFocus() } }
         Column(
             Modifier
                 .onPreviewKeyEvent { ev ->
@@ -264,13 +272,16 @@ private fun OptionsDialog(menu: OptionsMenu, onDismiss: () -> Unit) {
         ) {
             menu.subtitle?.let { Kicker(it) }
             Headline(menu.title, 24.sp, maxLines = 2)
-            menu.actions.forEachIndexed { i, a ->
-                TvButton(
-                    a.label,
-                    Modifier.fillMaxWidth().then(if (i == 0) Modifier.focusRequester(first) else Modifier).testTag("menu:$i"),
-                    icon = a.icon,
-                    style = if (a.danger) ButtonStyle.Danger else ButtonStyle.Secondary,
-                ) { onDismiss(); a.onClick() }
+            // Lange Listen (viele Staffeln) scrollen; Kopf und Hinweis bleiben stehen.
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                menu.actions.forEachIndexed { i, a ->
+                    TvButton(
+                        a.label,
+                        Modifier.fillMaxWidth().then(if (i == menu.focus) Modifier.focusRequester(first) else Modifier).testTag("menu:$i"),
+                        icon = a.icon,
+                        style = if (a.danger) ButtonStyle.Danger else ButtonStyle.Secondary,
+                    ) { onDismiss(); a.onClick() }
+                }
             }
             Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 KeyCap(RemoteKey.BACK)

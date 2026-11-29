@@ -73,6 +73,7 @@ bewusst weggelassen, wird es ➖ mit Grund.
 | Detailseite vor dem Abspielen | ✅ | ✅ | ✅ | PC als Detail-Fenster über der Seite |
 | Info-Karte beim Überfahren | ➖ | ➖ | ➖ | PC: durch ruhigen Hover + Detail-Fenster ersetzt (#41) |
 | Staffeln/Folgen, Sprung zur zuletzt gesehenen Folge | ✅ | ✅ | ✅ | |
+| Staffelwahl als Menü, Handlungs-Auszug je Folge | ✅ | ✅ | 🟡 | iPhone: Staffeln als Reiter (auf dem Handy üblich) |
 | Weiterschauen an Position, „Von vorn“ | ✅ | ✅ | ✅ | |
 | Nächste Folge mit Countdown (abschaltbar) | ✅ | ✅ | ✅ | |
 | Favoriten | ✅ | ✅ | ✅ | |

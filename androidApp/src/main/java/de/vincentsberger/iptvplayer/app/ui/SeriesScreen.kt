@@ -4,6 +4,9 @@ import androidx.compose.ui.zIndex
 
 import de.vincentsberger.iptvplayer.app.download.Downloads
 import androidx.compose.material.icons.Icons
+import de.vincentsberger.iptvplayer.shared.seasonLabel
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.Download
 
 import androidx.compose.foundation.layout.Arrangement
@@ -23,7 +26,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,20 +39,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.tv.material3.ClickableSurfaceDefaults
-import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import de.vincentsberger.iptvplayer.shared.AppState
 import de.vincentsberger.iptvplayer.shared.data.Item
 import kotlinx.coroutines.delay
 
-/** Serienansicht: großes Titelbild, Staffeln als Reiter, Folgen als Kacheln mit Fortschritt. */
+/** Serienansicht: großes Titelbild, Staffelwahl per Menü, Folgen als Liste mit Fortschritt und Handlung. */
 @Composable
 fun SeriesScreen(vm: AppState, series: Item) {
     val menu = LocalMenu.current
@@ -108,9 +106,28 @@ fun SeriesScreen(vm: AppState, series: Item) {
                         contentPadding = PaddingValues(horizontal = 60.dp, vertical = 8.dp),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        itemsIndexed(seasons) { i, s ->
-                            SeasonChip("Staffel ${s.number}", selected = i == seasonIndex) {
-                                if (seasonIndex != i) { seasonIndex = i; focusEpisode = 0 }
+                        // Staffelwahl als Knopf mit Liste im Optionsmenü – die Staffel wechselt erst nach der Auswahl.
+                        if (season != null) item {
+                            if (seasons.size == 1) {
+                                Text(seasonLabel(season, withCount = false), fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 9.dp))
+                            } else {
+                                TvButton(
+                                    seasonLabel(season, withCount = false),
+                                    Modifier.testTag("season:picker"),
+                                    icon = Icons.Rounded.ArrowDropDown,
+                                    style = ButtonStyle.Secondary,
+                                ) {
+                                    menu.current = OptionsMenu(
+                                        "Staffel wählen", series.name,
+                                        seasons.mapIndexed { i, s ->
+                                            MenuAction(seasonLabel(s, withCount = true), if (i == seasonIndex) Icons.Rounded.Check else null) {
+                                                if (seasonIndex != i) { seasonIndex = i; focusEpisode = 0 }
+                                            }
+                                        },
+                                        focus = seasonIndex,
+                                    )
+                                }
                             }
                         }
                         // Ganze Staffel für unterwegs laden (lädt nacheinander, eine Folge nach der anderen).
@@ -121,7 +138,6 @@ fun SeriesScreen(vm: AppState, series: Item) {
                             val open = eps.filter { isOpenDownload(Downloads.infoFor(it.url)?.state) }
                             var confirm by remember(season) { mutableStateOf(false) }
                             val asking = confirm && open.isNotEmpty()
-                            // Bewusst TvButton statt SeasonChip: der Chip wählt schon beim Fokussieren aus.
                             TvButton(
                                 when {
                                     asking -> "Wirklich abbrechen (${open.size})"
@@ -171,24 +187,6 @@ fun SeriesScreen(vm: AppState, series: Item) {
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun SeasonChip(text: String, selected: Boolean, onSelect: () -> Unit) {
-    Surface(
-        onClick = onSelect,
-        modifier = Modifier.onFocusChanged { if (it.isFocused) onSelect() },
-        shape = ClickableSurfaceDefaults.shape(Corner),
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (selected) Signal else Surface2,
-            contentColor = if (selected) OnSignal else TextColor,
-            focusedContainerColor = FocusBg,
-            focusedContentColor = FocusFg,
-        ),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
-    ) {
-        Text(text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 20.dp, vertical = 9.dp))
     }
 }
 
