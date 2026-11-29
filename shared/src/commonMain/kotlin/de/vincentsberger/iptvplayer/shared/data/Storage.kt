@@ -11,6 +11,9 @@ import kotlinx.serialization.json.put
 /** Gespeicherter Anbieter; [name] = selbst vergebener Name („Name in der App“), null = keiner. */
 data class SavedAccount(val id: String, val account: Account, val name: String? = null)
 
+/** Ein Profil auf dem Gerät (z. B. je Person am gemeinsamen Fernseher); gilt für alle Anbieter. */
+data class Profile(val id: String, val name: String)
+
 private fun cleanName(name: String?): String? = name?.trim()?.takeIf { it.isNotEmpty() }
 
 /** Stabile Kennung eines Zugangs (Server ohne Schema + Benutzer bzw. Playlist-Link). */
@@ -28,17 +31,28 @@ fun accountId(account: Account): String {
  *
  * Mehrere Anbieter: Favoriten, Verlauf, ausgeblendete Kategorien und „wo man war“ gehören zum
  * gerade aktiven Anbieter (Schlüssel „a:<id>:…“). Einstellungen wie Sortierung oder Lautstärke gelten für alle.
+ *
+ * Profile: Favoriten, Verlauf und letzte Suchen gehören zusätzlich zum aktiven Profil (Schlüssel „a:<id>:p:<profil>:…“).
+ * Die Profilliste selbst gilt für das ganze Gerät.
  */
 class Storage(private val kv: KeyValueStore) {
 
-    init { migrateSingleAccount() }
+    init {
+        migrateSingleAccount()
+        migrateProfiles()
+    }
 
     companion object {
         const val SUBTITLES_OFF = "off"
+        const val MAX_PROFILE_NAME = 20
+        const val DEFAULT_PROFILE_NAME = "Ich"
 
         /** Daten, die zu einem Anbieter gehören (ohne Präfix gespeichert bis Version 1.2). */
-        private val PER_ACCOUNT_KEYS = listOf("favorites", "history", "hidden", "liveCountries", "movieCountries", "seriesCountries", "recentSearches", "lastTab", "lastLiveCat") +
+        private val PER_ACCOUNT_KEYS = listOf("hidden", "liveCountries", "movieCountries", "seriesCountries", "lastTab", "lastLiveCat") +
             Section.entries.map { "lastCat:${it.name}" } + Section.entries.map { "cacheMeta:${it.name}" } + listOf("dashboardCats", "accountStatus")
+
+        /** Daten, die zu Anbieter **und** Profil gehören. */
+        private val PER_PROFILE_KEYS = listOf("favorites", "history", "recentSearches")
     }
 
     // ---------- Anbieter ----------
@@ -81,6 +95,7 @@ class Storage(private val kv: KeyValueStore) {
     /** Anbieter samt Favoriten, Verlauf usw. löschen. War er aktiv, wird der erste verbliebene aktiv (oder keiner). */
     fun removeAccount(id: String) {
         PER_ACCOUNT_KEYS.forEach { kv.putString(key(id, it), null) }
+        profiles().forEach { p -> PER_PROFILE_KEYS.forEach { kv.putString(profileKey(id, p.id, it), null) } }
         val rest = accounts().filterNot { it.id == id }
         writeAccounts(rest)
         if (kv.getString("active") == id) activeAccountId = rest.firstOrNull()?.id
@@ -113,10 +128,80 @@ class Storage(private val kv: KeyValueStore) {
         listOf("type", "server", "user", "pass", "url").forEach { kv.putString(it, null) }
         if (legacy == null) return
         val id = saveAccount(legacy)
-        PER_ACCOUNT_KEYS.forEach { name ->
+        (PER_ACCOUNT_KEYS + PER_PROFILE_KEYS).forEach { name ->
             kv.getString(name)?.let { kv.putString(key(id, name), it); kv.putString(name, null) }
         }
     }
+
+    /**
+     * Bis Version 2.4 gab es keine Profile – einmalig ein Profil anlegen und Favoriten, Verlauf und Suchen jedes
+     * Anbieters dorthin umziehen. Läuft nur, solange die Profilliste fehlt; ein zweiter Start ändert nichts.
+     */
+    private fun migrateProfiles() {
+        if (kv.getString("profiles") != null) return
+        val first = Profile("1", DEFAULT_PROFILE_NAME)
+        writeProfiles(listOf(first))
+        kv.putString("activeProfile", first.id)
+        accounts().forEach { acc ->
+            PER_PROFILE_KEYS.forEach { name ->
+                kv.getString(key(acc.id, name))?.let { kv.putString(profileKey(acc.id, first.id, name), it); kv.putString(key(acc.id, name), null) }
+            }
+        }
+    }
+
+    // ---------- Profile ----------
+
+    /** Alle Profile in der Reihenfolge, in der sie angelegt wurden. */
+    fun profiles(): List<Profile> =
+        parseJson(kv.getString("profiles") ?: "[]").objects().map { Profile(it.str("id"), it.str("name")) }.filter { it.id.isNotEmpty() }
+
+    /** Aktives Profil; fehlt es (gelöscht, nie gesetzt), gilt das erste. */
+    var activeProfileId: String
+        get() {
+            val all = profiles()
+            return kv.getString("activeProfile")?.takeIf { id -> all.any { it.id == id } } ?: all.firstOrNull()?.id.orEmpty()
+        }
+        set(v) = kv.putString("activeProfile", v)
+
+    /** Neues Profil anlegen; null bei leerem Namen. Die Kennung ist die höchste bisherige plus eins. */
+    fun addProfile(name: String): Profile? {
+        val clean = profileName(name) ?: return null
+        val all = profiles()
+        val profile = Profile(((all.mapNotNull { it.id.toIntOrNull() }.maxOrNull() ?: 0) + 1).toString(), clean)
+        writeProfiles(all + profile)
+        return profile
+    }
+
+    fun renameProfile(id: String, name: String): Boolean {
+        val clean = profileName(name) ?: return false
+        val all = profiles()
+        if (all.none { it.id == id }) return false
+        writeProfiles(all.map { if (it.id == id) it.copy(name = clean) else it })
+        return true
+    }
+
+    /** Profil samt seinen Daten bei allen Anbietern löschen. Das letzte Profil bleibt (false). */
+    fun removeProfile(id: String): Boolean {
+        val all = profiles()
+        if (all.size <= 1 || all.none { it.id == id }) return false
+        val wasActive = activeProfileId == id
+        accounts().forEach { acc -> PER_PROFILE_KEYS.forEach { kv.putString(profileKey(acc.id, id, it), null) } }
+        val rest = all.filterNot { it.id == id }
+        writeProfiles(rest)
+        if (wasActive) activeProfileId = rest.first().id
+        return true
+    }
+
+    private fun profileName(name: String): String? = name.trim().take(MAX_PROFILE_NAME).trim().takeIf { it.isNotEmpty() }
+
+    private fun writeProfiles(list: List<Profile>) {
+        kv.putString("profiles", buildJsonArray { list.forEach { p -> add(buildJsonObject { put("id", p.id); put("name", p.name) }) } }.toString())
+    }
+
+    private fun profileKey(accountId: String, profileId: String, name: String) = "a:$accountId:p:$profileId:$name"
+
+    /** Schlüssel des aktiven Anbieters und Profils (Favoriten, Verlauf, Suchen). */
+    private fun pk(name: String) = profileKey(kv.getString("active").orEmpty(), activeProfileId, name)
 
     private fun key(id: String, name: String) = "a:$id:$name"
 
@@ -127,15 +212,15 @@ class Storage(private val kv: KeyValueStore) {
     fun clear() = kv.clear()
 
     fun favorites(): Set<String> =
-        (parseJson(kv.getString(k("favorites")) ?: "[]") as? JsonArray)
+        (parseJson(kv.getString(pk("favorites")) ?: "[]") as? JsonArray)
             ?.mapNotNull { (it as? JsonPrimitive)?.content }?.toSet().orEmpty()
 
     fun saveFavorites(keys: Set<String>) {
-        kv.putString(k("favorites"), buildJsonArray { keys.forEach { add(JsonPrimitive(it)) } }.toString())
+        kv.putString(pk("favorites"), buildJsonArray { keys.forEach { add(JsonPrimitive(it)) } }.toString())
     }
 
     fun history(): List<HistoryEntry> =
-        parseJson(kv.getString(k("history")) ?: "[]").objects().mapNotNull(::entryFrom)
+        parseJson(kv.getString(pk("history")) ?: "[]").objects().mapNotNull(::entryFrom)
 
     fun saveHistory(list: List<HistoryEntry>) {
         val arr = buildJsonArray {
@@ -148,7 +233,7 @@ class Storage(private val kv: KeyValueStore) {
                 })
             }
         }
-        kv.putString(k("history"), arr.toString())
+        kv.putString(pk("history"), arr.toString())
     }
 
     var volume: Int
@@ -334,10 +419,10 @@ class Storage(private val kv: KeyValueStore) {
 
     /** Zuletzt gesuchte Begriffe, neueste zuerst. */
     fun recentSearches(): List<String> =
-        (parseJson(kv.getString(k("recentSearches")) ?: "[]") as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content }.orEmpty()
+        (parseJson(kv.getString(pk("recentSearches")) ?: "[]") as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.content }.orEmpty()
 
     fun saveRecentSearches(terms: List<String>) {
-        kv.putString(k("recentSearches"), buildJsonArray { terms.forEach { add(JsonPrimitive(it)) } }.toString())
+        kv.putString(pk("recentSearches"), buildJsonArray { terms.forEach { add(JsonPrimitive(it)) } }.toString())
     }
 
     fun liveCountries(): Set<String> = countries(Section.LIVE)
