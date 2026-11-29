@@ -56,7 +56,8 @@ object Downloads {
 
     val manager: DownloadManager by lazy {
         // Downloads laufen durch die Drossel (Vorrang hat die Wiedergabe).
-        DownloadManager(appContext, database, cache, ThrottledDataSource.Factory(http) { TokenBucket.Priority.DOWNLOAD }, Executors.newFixedThreadPool(2)).apply {
+        val throttled = ThrottledDataSource.Factory(http) { TokenBucket.Priority.DOWNLOAD }
+        DownloadManager(appContext, database, cache, throttled, Executors.newFixedThreadPool(2)).apply {
             maxParallelDownloads = 1
             addListener(object : DownloadManager.Listener {
                 override fun onDownloadChanged(m: DownloadManager, d: Download, e: Exception?) = refresh()

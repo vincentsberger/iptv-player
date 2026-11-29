@@ -1,5 +1,7 @@
 package de.vincentsberger.iptvplayer.desktop.ui
 
+import de.vincentsberger.iptvplayer.shared.data.Section
+import de.vincentsberger.iptvplayer.shared.player.stats.throttleLine
 import de.vincentsberger.iptvplayer.desktop.LocalWindowRebuild
 import de.vincentsberger.iptvplayer.shared.Screen
 import de.vincentsberger.iptvplayer.desktop.player.useNativeVideo
@@ -502,6 +504,7 @@ fun PlayerScreen(
         StatsLayer(
             panelOpen = statsOpen, stats = c.stats, indicatorOn = app.showConnectionIndicator, barShown = showUi && c.seek.state == null,
             onOpen = { statsOpen = true }, onClose = { statsOpen = false },
+            throttle = throttleLine(app.bandwidthLimitMbps, live = item.section == Section.LIVE),
         )
     }
 

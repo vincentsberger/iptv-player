@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asComposeImageBitmap
 import com.sun.jna.NativeLibrary
+import de.vincentsberger.iptvplayer.shared.data.Section
 import de.vincentsberger.iptvplayer.shared.data.USER_AGENT
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.ColorAlphaType
@@ -303,7 +304,13 @@ class VlcPlayer(val native: Boolean = false) : PlaybackEngine {
     private var preferencesPending = false
 
     /** Schnittstelle der [PlaybackEngine]: spielt [url] (die Quelle des Titels). */
-    override fun play(item: Item, url: String, startMs: Long, keepFrame: Boolean) = play(url, startMs, keepFrame)
+    /** Bereich des laufenden Titels: entscheidet über Vorlesepuffer und Zwischenserver (nie bei Live). */
+    private var section: Section = Section.LIVE
+
+    override fun play(item: Item, url: String, startMs: Long, keepFrame: Boolean) {
+        section = item.section
+        play(url, startMs, keepFrame)
+    }
 
     /**
      * [keepFrame]: beim automatischen Neuverbinden das letzte Bild stehen lassen, statt kurz schwarz zu zeigen.
@@ -323,14 +330,8 @@ class VlcPlayer(val native: Boolean = false) : PlaybackEngine {
         startMedia(url, startMs)
     }
 
-    private fun startMedia(url: String, startMs: Long) {
-        val options = buildList {
-            add(":http-user-agent=$USER_AGENT")
-            add(":network-caching=1500")
-            // VLC selbst bei abgerissener HTTP-Verbindung neu verbinden lassen (häufig bei IPTV-Anbietern).
-            add(":http-reconnect")
-            if (startMs > 0) add(":start-time=${startMs / 1000}")
-        }
+    private fun startMedia(original: String, startMs: Long) {
+        val (url, options) = vlcSource(original, section, Bandwidth.limitMbps, startMs, Bandwidth::proxyUrl)
         player.media().play(url, *options.toTypedArray())
     }
 

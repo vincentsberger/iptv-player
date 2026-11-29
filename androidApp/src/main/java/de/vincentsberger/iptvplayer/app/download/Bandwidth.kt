@@ -20,15 +20,17 @@ object Bandwidth {
     fun await(bytes: Int, priority: TokenBucket.Priority) {
         while (true) {
             val grant = synchronized(bucket) { bucket.reserve(bytes, priority, SystemClock.elapsedRealtime()) }
-            if (grant.waitMs > 0) {
-                try {
-                    Thread.sleep(grant.waitMs)
-                } catch (e: InterruptedException) {
-                    Thread.currentThread().interrupt()
-                    throw InterruptedIOException("Laden abgebrochen").apply { initCause(e) }
-                }
-            }
+            if (grant.waitMs > 0) sleepOrAbort(grant.waitMs)
             if (grant.booked) return
+        }
+    }
+
+    private fun sleepOrAbort(ms: Long) {
+        try {
+            Thread.sleep(ms)
+        } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt()
+            throw InterruptedIOException("Laden abgebrochen").apply { initCause(e) }
         }
     }
 
