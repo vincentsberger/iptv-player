@@ -9,6 +9,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import de.vincentsberger.iptvplayer.shared.data.EpgEntry
@@ -35,7 +36,10 @@ class StatsLayerTest {
                         ard, 101, EpgEntry("Tagesschau", "20:00", "20:15"), 0.6f,
                         Modifier.align(Alignment.TopStart).padding(start = 32.dp, top = ZapCardTop).testTag("zap"),
                     )
-                    StatsLayer(panelOpen = true, stats = null, indicatorOn = false, barShown = false, onOpen = {}, onClose = {})
+                    StatsLayer(
+                        panelOpen = true, stats = null, indicatorOn = false, barShown = false, onOpen = {}, onClose = {},
+                        throttle = "gedrosselt auf 10 Mbit/s",
+                    )
                 }
             }
         }
@@ -43,6 +47,7 @@ class StatsLayerTest {
         val panel = rule.onNodeWithTag("statsPanel").getUnclippedBoundsInRoot()
         assertTrue(panel.top >= zap.bottom, "Fenster ${panel.top} beginnt über dem Ende der Zapp-Karte ${zap.bottom}")
         assertTrue(panel.top >= 80.dp, "Fenster liegt in der oberen Leiste")
+        assertTrue(rule.onAllNodesWithText("gedrosselt auf 10 Mbit/s").fetchSemanticsNodes().isNotEmpty(), "Drossel-Zeile")
     }
 
     @Test

@@ -98,3 +98,6 @@ fun audioLine(s: EngineStats): String {
     return listOfNotNull(codecName(s.audioCodec), channels, s.audioLanguage?.takeIf { it.isNotBlank() })
         .joinToString(" · ").ifEmpty { STATS_DASH }
 }
+
+/** Statistik-Zeile bei aktiver Obergrenze („gedrosselt auf 10 Mbit/s“); null, wenn aus oder Live (nie gedrosselt). */
+fun throttleLine(limitMbps: Int, live: Boolean): String? = if (limitMbps > 0 && !live) "gedrosselt auf $limitMbps Mbit/s" else null

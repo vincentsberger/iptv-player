@@ -1,6 +1,7 @@
 package de.vincentsberger.iptvplayer.desktop
 
 import kotlinx.coroutines.Dispatchers
+import de.vincentsberger.iptvplayer.desktop.player.Bandwidth
 import de.vincentsberger.iptvplayer.desktop.player.initNativeVideoThreads
 import de.vincentsberger.iptvplayer.desktop.ui.LocalMainWindow
 import androidx.compose.foundation.layout.Box
@@ -93,10 +94,12 @@ fun main() {
         val keyboard = remember { KeyboardState() }
         var playing by remember { mutableStateOf<String?>(null) }
         LaunchedEffect(windowState) { snapshotFlow { windowState.floatingBounds() }.collect(memory::track) }
+        // „Bandbreite begrenzen“ gilt ab dem nächsten Lesen (Zwischenserver) bzw. ab dem nächsten Titel (Wechsel Aus ↔ an).
+        LaunchedEffect(app.bandwidthLimitMbps) { Bandwidth.setLimitMbps(app.bandwidthLimitMbps) }
         Window(
             onCloseRequest = {
                 memory.save(maximized = windowState.placement == WindowPlacement.Maximized)
-                app.close(); exitApplication()
+                app.close(); Bandwidth.stop(); exitApplication()
             },
             title = windowTitle(playing),
             state = windowState,

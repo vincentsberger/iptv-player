@@ -52,6 +52,12 @@ class StatsLayerTest {
     }
 
     @Test
+    fun panelShowsThrottle() {
+        rule.setContent { AppTheme { Box(Modifier.fillMaxSize()) { StatsLayer(true, null, false, false, false, throttle = "gedrosselt auf 10 Mbit/s") } } }
+        assertTrue(rule.hasText("gedrosselt auf 10 Mbit/s"))
+    }
+
+    @Test
     fun indicatorYieldsToTopBar() {
         rule.setContent { AppTheme { Box(Modifier.fillMaxSize()) { StatsLayer(false, null, true, true, false) } } }
         rule.onNodeWithTag("stats:indicator").assertDoesNotExist()

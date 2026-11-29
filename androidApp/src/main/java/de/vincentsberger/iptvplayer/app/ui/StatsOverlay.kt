@@ -71,8 +71,12 @@ val StatsPanelTop = 160.dp
  * ([barShown]) – dort sitzt er neben der Uhr.
  */
 @Composable
-fun BoxScope.StatsLayer(panelOpen: Boolean, stats: PlaybackStats?, indicatorOn: Boolean, barShown: Boolean, guideOpen: Boolean) {
-    if (panelOpen && !guideOpen) StatsPanel(stats, Modifier.align(Alignment.TopStart).padding(start = 56.dp, top = StatsPanelTop))
+fun BoxScope.StatsLayer(
+    panelOpen: Boolean, stats: PlaybackStats?, indicatorOn: Boolean, barShown: Boolean, guideOpen: Boolean,
+    /** „gedrosselt auf X Mbit/s“ bei aktiver Obergrenze, sonst null. */
+    throttle: String? = null,
+) {
+    if (panelOpen && !guideOpen) StatsPanel(stats, Modifier.align(Alignment.TopStart).padding(start = 56.dp, top = StatsPanelTop), throttle)
     if (indicatorOn && !barShown) {
         ConnectionIndicator(stats?.quality ?: ConnectionQuality.UNKNOWN, Modifier.align(Alignment.TopEnd).padding(top = 40.dp, end = 56.dp))
     }
@@ -80,7 +84,7 @@ fun BoxScope.StatsLayer(panelOpen: Boolean, stats: PlaybackStats?, indicatorOn: 
 
 /** Statistik-Fenster oben links; [s] = null, solange noch kein Messpunkt vorliegt. Geschlossen wird über Zurück oder das Menü. */
 @Composable
-fun StatsPanel(s: PlaybackStats?, modifier: Modifier = Modifier) {
+fun StatsPanel(s: PlaybackStats?, modifier: Modifier = Modifier, throttle: String? = null) {
     Column(
         modifier.testTag("stats:panel").width(PanelWidth).background(Shade.copy(alpha = 0.78f), Corner).padding(horizontal = 22.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -99,6 +103,7 @@ fun StatsPanel(s: PlaybackStats?, modifier: Modifier = Modifier) {
             Value(formatBitrate(s?.history?.lastOrNull()?.bitrateBps), Modifier.weight(1f))
             Curve(s?.history?.map { it.bitrateBps?.toFloat() }.orEmpty())
         }
+        throttle?.let { Text(it, color = Muted, fontSize = 15.sp) }
         StatsRow("Ausfälle") { Value(if (s == null) STATS_DASH else failuresLine(s)) }
         Box(Modifier.fillMaxWidth().height(1.dp).background(Line))
         StatsRow("Video") { Value(s?.let { videoLine(it.engine) } ?: STATS_DASH) }

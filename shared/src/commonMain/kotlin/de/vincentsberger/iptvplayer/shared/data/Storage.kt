@@ -1,5 +1,6 @@
 package de.vincentsberger.iptvplayer.shared.data
 
+import de.vincentsberger.iptvplayer.shared.net.BANDWIDTH_LIMITS_MBPS
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -306,6 +307,11 @@ class Storage(private val kv: KeyValueStore) {
     var showOnSystemHome: Boolean
         get() = kv.getString("systemHome") != "0"
         set(v) = kv.putString("systemHome", if (v) null else "0")
+
+    /** „Bandbreite begrenzen“ in Mbit/s, je Gerät; 0 = aus (Standard), nur Werte aus [BANDWIDTH_LIMITS_MBPS]. */
+    var bandwidthLimitMbps: Int
+        get() = kv.getString("bwLimit")?.toIntOrNull()?.takeIf { it in BANDWIDTH_LIMITS_MBPS } ?: 0
+        set(v) = kv.putString("bwLimit", v.takeIf { it != 0 && it in BANDWIDTH_LIMITS_MBPS }?.toString())
 
     /** Downloads während der Wiedergabe aus dem Netz pausieren (Standard: an). */
     var pauseDownloadsWhilePlaying: Boolean

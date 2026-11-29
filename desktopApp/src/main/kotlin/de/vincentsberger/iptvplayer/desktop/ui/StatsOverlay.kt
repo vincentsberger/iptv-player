@@ -77,9 +77,11 @@ val StatsPanelTop = 148.dp
 @Composable
 fun BoxScope.StatsLayer(
     panelOpen: Boolean, stats: PlaybackStats?, indicatorOn: Boolean, barShown: Boolean, onOpen: () -> Unit, onClose: () -> Unit,
+    /** „gedrosselt auf X Mbit/s“ bei aktiver Obergrenze, sonst null. */
+    throttle: String? = null,
 ) {
     if (panelOpen) {
-        StatsPanel(stats, onClose, Modifier.align(Alignment.TopStart).padding(start = 16.dp, top = StatsPanelTop).testTag("statsPanel"))
+        StatsPanel(stats, onClose, Modifier.align(Alignment.TopStart).padding(start = 16.dp, top = StatsPanelTop).testTag("statsPanel"), throttle)
     }
     if (indicatorOn && !barShown) {
         ConnectionIndicator(
@@ -91,7 +93,7 @@ fun BoxScope.StatsLayer(
 
 /** Statistik-Fenster oben links; [s] = null, solange noch kein Messpunkt vorliegt. Texte kommen aus den gemeinsamen Formatierern. */
 @Composable
-fun StatsPanel(s: PlaybackStats?, onClose: () -> Unit, modifier: Modifier = Modifier) {
+fun StatsPanel(s: PlaybackStats?, onClose: () -> Unit, modifier: Modifier = Modifier, throttle: String? = null) {
     Column(
         modifier.width(PanelWidth).background(Color(Tokens.Anthrazit.shade).copy(alpha = 0.78f), Corner).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -115,6 +117,7 @@ fun StatsPanel(s: PlaybackStats?, onClose: () -> Unit, modifier: Modifier = Modi
             Value(formatBitrate(s?.history?.lastOrNull()?.bitrateBps), Modifier.weight(1f))
             Curve(s?.history?.map { it.bitrateBps?.toFloat() }.orEmpty())
         }
+        throttle?.let { Text(it, color = Muted, fontSize = 13.sp) }
         StatsRow("Ausfälle") { Value(if (s == null) STATS_DASH else failuresLine(s)) }
         Box(Modifier.fillMaxWidth().height(1.dp).background(Line))
         StatsRow("Video") { Value(s?.let { videoLine(it.engine) } ?: STATS_DASH) }

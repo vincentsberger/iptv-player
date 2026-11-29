@@ -1,5 +1,6 @@
 package de.vincentsberger.iptvplayer.desktop.ui
 
+import de.vincentsberger.iptvplayer.shared.net.BANDWIDTH_LIMITS_MBPS
 import de.vincentsberger.iptvplayer.shared.ColorTheme
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.async
@@ -1270,6 +1271,7 @@ private fun PlaybackSettings(app: AppState) {
         "Nur einschalten, wenn das Video ruckelt oder die Bedienelemente falsch liegen. Braucht deutlich mehr Rechenleistung; gilt ab der nächsten Wiedergabe.",
         app.compatibleVideo,
     ) { app.compatibleVideo = it }
+    BandwidthChoice(app)
     Rule(Modifier.padding(vertical = 10.dp))
     // Löschen ohne Rückfrage, dafür eine Weile „Rückgängig“ – der alte Stand bleibt so lange im Speicher.
     var undo by remember { mutableStateOf<List<HistoryEntry>?>(null) }
@@ -1320,6 +1322,28 @@ private fun AppSettings(app: AppState) {
     Text(
         "Wiedergabe mit VLC (libVLC, LGPL) · Diese App enthält keine Inhalte.",
         color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 12.dp),
+    )
+}
+
+/** „Bandbreite begrenzen“ als Chips (Aus / 10 / 20 / 30 Mbit/s), je Gerät; wirkt sofort. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BandwidthChoice(app: AppState) {
+    Text("Bandbreite begrenzen", color = TextColor, modifier = Modifier.padding(top = 12.dp))
+    FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        BANDWIDTH_LIMITS_MBPS.forEach { mbps ->
+            val on = mbps == app.bandwidthLimitMbps
+            val chip by animateColorAsState(if (on) Signal else Surface2, tween(STATE_MS), label = "bandwidth-chip")
+            Text(
+                if (mbps == 0) "Aus" else "$mbps Mbit/s", color = if (on) OnSignal else TextColor,
+                modifier = Modifier.clip(Corner).background(chip).focusRing().handCursor().clickable { app.bandwidthLimitMbps = mbps }
+                    .testTag("setting:bandwidth:$mbps").padding(horizontal = 12.dp, vertical = 6.dp),
+            )
+        }
+    }
+    Text(
+        "Gilt für Filme, Serien und Downloads. Liegt die Grenze unter der Bitrate eines Films, ruckelt er.",
+        color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp),
     )
 }
 

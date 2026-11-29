@@ -20,6 +20,7 @@ import androidx.media3.datasource.cache.NoOpCacheEvictor
 import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.offline.Download
+import de.vincentsberger.iptvplayer.shared.net.TokenBucket
 import androidx.media3.exoplayer.offline.DownloadManager
 import androidx.media3.exoplayer.offline.DownloadRequest
 import androidx.media3.exoplayer.offline.DownloadService
@@ -54,7 +55,9 @@ object Downloads {
     private val http by lazy { OkHttpDataSource.Factory(httpClient).setUserAgent(USER_AGENT) }
 
     val manager: DownloadManager by lazy {
-        DownloadManager(appContext, database, cache, http, Executors.newFixedThreadPool(2)).apply {
+        // Downloads laufen durch die Drossel (Vorrang hat die Wiedergabe).
+        val throttled = ThrottledDataSource.Factory(http) { TokenBucket.Priority.DOWNLOAD }
+        DownloadManager(appContext, database, cache, throttled, Executors.newFixedThreadPool(2)).apply {
             maxParallelDownloads = 1
             addListener(object : DownloadManager.Listener {
                 override fun onDownloadChanged(m: DownloadManager, d: Download, e: Exception?) = refresh()
@@ -154,7 +157,12 @@ object Downloads {
     fun playerDataSource(context: Context, transferListener: TransferListener? = null): DataSource.Factory =
         CacheDataSource.Factory()
             .setCache(cache)
-            .setUpstreamDataSourceFactory(DefaultDataSource.Factory(context, http).apply { transferListener?.let { l -> setTransferListener(l) } })
+            // Drossel nur fürs Netz – Heruntergeladenes kommt aus dem Cache und bleibt ungedrosselt; Live nie (Player setzt das Flag).
+            .setUpstreamDataSourceFactory(
+                ThrottledDataSource.Factory(DefaultDataSource.Factory(context, http).apply { transferListener?.let { l -> setTransferListener(l) } }) {
+                    if (Bandwidth.throttlePlayback) TokenBucket.Priority.PLAYBACK else null
+                },
+            )
             .setCacheWriteDataSinkFactory(null)
             .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
 

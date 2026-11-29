@@ -1,6 +1,7 @@
 package de.vincentsberger.iptvplayer.app
 
 import kotlinx.coroutines.Dispatchers
+import de.vincentsberger.iptvplayer.app.download.Bandwidth
 import de.vincentsberger.iptvplayer.shared.UpdatePlatform
 import androidx.lifecycle.ViewModelProvider
 import android.app.Application
@@ -100,6 +101,8 @@ class MainActivity : ComponentActivity() {
             AppTheme(vm.colorTheme.palette) { TvChrome {
                 // Einmal am Tag im Hintergrund nach Updates suchen (nur selbst installierte Versionen).
                 val context = LocalContext.current
+                // „Bandbreite begrenzen“ gilt sofort für Wiedergabe und Downloads.
+                LaunchedEffect(vm.bandwidthLimitMbps) { Bandwidth.setLimitMbps(vm.bandwidthLimitMbps) }
                 LaunchedEffect(Unit) {
                     if (!Updater.allowed(context)) return@LaunchedEffect
                     vm.checkForUpdate(Updater.currentVersion(context), UpdatePlatform.ANDROID)?.let { Feedback.show("Update auf Version ${it.version} verfügbar – siehe Start") }
