@@ -2,7 +2,13 @@ package de.vincentsberger.iptvplayer.app
 
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -12,6 +18,7 @@ import androidx.compose.ui.test.pressKey
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.vincentsberger.iptvplayer.app.ui.AppTheme
 import de.vincentsberger.iptvplayer.app.ui.SeriesScreen
+import de.vincentsberger.iptvplayer.app.ui.TvChrome
 import de.vincentsberger.iptvplayer.shared.AppState
 import de.vincentsberger.iptvplayer.shared.Screen
 import de.vincentsberger.iptvplayer.shared.data.Item
@@ -40,7 +47,7 @@ class SeriesScreenTest {
         before(vm)
         vm.open(listOf(series), 0)
         leaveTouchMode()
-        rule.setContent { AppTheme { SeriesScreen(vm, series) } }
+        rule.setContent { AppTheme { TvChrome { SeriesScreen(vm, series) } } }
         rule.settle()
     }
 
@@ -61,10 +68,70 @@ class SeriesScreenTest {
     @Test
     fun choosingAnotherSeasonSwitchesEpisodes() {
         show()
-        rule.onNodeWithText("Staffel 2").select()
+        openSeasonMenu()
+        rule.onNodeWithText("Staffel 2 · 1 Folge").select()
         rule.waitForIdle()
         assertTrue(rule.hasText("Neue Spur"))
         assertFalse(rule.hasText("Pilot"))
+        rule.onNodeWithTag("season:picker").assert(hasText("Staffel 2"))
+    }
+
+    @Test
+    fun focusOnSeasonButtonDoesNotSwitch() {
+        show()
+        press(Key.DirectionUp)
+        rule.onNodeWithTag("season:picker").assertIsFocused()
+        assertTrue(rule.hasText("Pilot"))
+        assertFalse(rule.hasText("Staffel 2 · 1 Folge"))
+    }
+
+    @Test
+    fun backClosesSeasonMenuWithoutSwitching() {
+        show()
+        press(Key.DirectionUp)
+        press(Key.DirectionCenter)
+        assertTrue(rule.hasText("Staffel 2 · 1 Folge"))
+        press(Key.Back)
+        rule.onAllNodesWithTag("menu:0").assertCountEquals(0)
+        assertTrue(rule.hasText("Pilot"))
+        rule.onNodeWithTag("season:picker").assertIsFocused()
+    }
+
+    @Test
+    fun reopeningFocusesCurrentSeason() {
+        show()
+        openSeasonMenu()
+        rule.onNodeWithText("Staffel 2 · 1 Folge").select()
+        rule.settle()
+        openSeasonMenu()
+        rule.onNodeWithTag("menu:1").assertIsFocused().assert(hasText("Staffel 2 · 1 Folge"))
+    }
+
+    @Test
+    fun longSeasonListScrollsToCurrent() {
+        val seasons = (1..15).joinToString(",") { n ->
+            "\"$n\":[{\"id\":\"S$n\",\"episode_num\":1,\"title\":\"Folge aus $n\",\"container_extension\":\"mkv\"}]"
+        }
+        val last = Item("S15", "Folge aus 15", null, "200", "http://tv.example/series/user/pass/S15.mkv", Section.SERIES)
+        show(testAppState(http = SampleData.http(mapOf("get_series_info" to "{\"episodes\":{$seasons}}")))) {
+            it.saveProgress(last, 120_000, 600_000)
+        }
+        assertTrue(rule.hasText("Folge aus 15"))
+        openSeasonMenu()
+        rule.onNodeWithTag("menu:14").assertIsFocused().assertIsDisplayed()
+    }
+
+    @Test
+    fun singleSeasonShowsPlainLabel() {
+        val one = """{"episodes":{"1":[{"id":"1","episode_num":1,"title":"Pilot","container_extension":"mkv"}]}}"""
+        show(testAppState(http = SampleData.http(mapOf("get_series_info" to one))))
+        assertTrue(rule.hasText("Staffel 1"))
+        rule.onAllNodes(hasText("Staffel 1") and hasClickAction()).assertCountEquals(0)
+    }
+
+    private fun openSeasonMenu() {
+        rule.onNodeWithTag("season:picker").select()
+        rule.settle()
     }
 
     @Test
