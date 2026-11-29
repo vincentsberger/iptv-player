@@ -93,7 +93,6 @@ fun LoginScreen(
     val pairing = remember { PairingSession(pairingHttp, scope, pcDeviceName()) { a, n -> onPaired(a, n) } }
     DisposableEffect(Unit) { onDispose { pairing.cancel() } }
     val firstField = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { firstField.requestFocus() } }
 
     fun submit() {
         if (busy) return
@@ -112,6 +111,9 @@ fun LoginScreen(
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
     val narrow = maxWidth < 1280.dp
+    // Hier drinnen, nicht davor: BoxWithConstraints komponiert seinen Inhalt erst beim Messen – ein Effekt außerhalb
+    // feuerte, bevor das Serverfeld existiert, und der Fokus ging ins Leere.
+    LaunchedEffect(Unit) { firstField.requestFocus() }
     Row(Modifier.fillMaxSize().background(Bg)) {
         // Links (Entwurf „01 Login“): ruhige Fläche mit Marke, Überschrift, drei nummerierten Punkten – ohne Verlauf
         // (Style-Lock), durch eine feine Linie vom Formular getrennt. Schmales Fenster: nur das Formular.

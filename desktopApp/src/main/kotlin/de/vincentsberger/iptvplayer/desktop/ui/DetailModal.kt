@@ -177,11 +177,11 @@ fun DetailLayer(app: AppState) {
 @Composable
 private fun DetailContent(app: AppState, item: Item, closeFocus: FocusRequester) {
     val primary = remember(item) { FocusRequester() }
-    // Enter spielt gleich ab: Die Hauptaktion hat beim Öffnen den Fokus. Gibt es sie noch nicht (Serie lädt ihre
-    // Staffeln), solange ✕ – der Fokus darf nicht auf der verdeckten Startseite bleiben.
+    // Enter spielt gleich ab: Die Hauptaktion hat beim Öffnen den Fokus. Bei Serien gibt es sie erst mit den Staffeln
+    // (oder nie, ohne Folgen) – solange ✕, SeriesDetail holt den Fokus dann auf den Hauptknopf. Nicht „versuchen und
+    // zurückfallen“: Compose ≥ 1.9 wirft bei einem nicht angehängten Requester nicht mehr, sondern warnt nur.
     LaunchedEffect(item) {
-        val focused = runCatching { primary.requestFocus(FocusDirection.Enter) }.getOrDefault(false)
-        if (!focused) runCatching { closeFocus.requestFocus() }
+        if (item.isSeriesFolder) closeFocus.requestFocus() else primary.requestFocus(FocusDirection.Enter)
     }
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         if (item.isSeriesFolder) SeriesDetail(app, item, primary) else MovieDetail(app, item, primary)
