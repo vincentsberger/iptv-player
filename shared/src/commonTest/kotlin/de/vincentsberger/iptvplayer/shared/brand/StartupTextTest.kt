@@ -56,4 +56,11 @@ class StartupTextTest {
         assertEquals("8.214 Sender", sectionStatusText(LoadStep.DONE, done, 8_214, Section.LIVE))
         assertEquals("Fehler", sectionStatusText(LoadStep.FAILED, failed, 0, Section.LIVE))
     }
+
+    @Test
+    fun headlineFollowsTheSectionThatIsReallyLoading() {
+        // Zuletzt war „Filme“ offen: Filme holen sich den Abruf zuerst, Live TV wartet noch.
+        val sections = mapOf(Section.LIVE to loading, Section.MOVIES to SectionState(loading = true, progress = LoadPhase.Categories))
+        assertEquals("Filme werden gesucht", loadingHeadline(sections))
+    }
 }

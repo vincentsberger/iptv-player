@@ -16,7 +16,9 @@ fun loadStep(raw: SectionState?, active: Boolean): LoadStep = when {
 
 /** Überschrift für den ersten noch offenen Bereich (LIVE, MOVIES, SERIES); `null` = nichts offen, die UI behält die letzte. */
 fun loadingHeadline(sections: Map<Section, SectionState?>): String? {
-    val open = Section.entries.firstOrNull { s -> sections[s].let { it == null || it.loading } } ?: return null
+    // Der Bereich, der wirklich gerade lädt (meldet Zwischenstände) – sonst der erste noch offene.
+    val open = Section.entries.firstOrNull { s -> sections[s]?.let { it.loading && it.progress != null } == true }
+        ?: Section.entries.firstOrNull { s -> sections[s].let { it == null || it.loading } } ?: return null
     return when (open) {
         Section.LIVE -> "Sender werden gesucht"
         Section.MOVIES -> "Filme werden gesucht"

@@ -187,7 +187,8 @@ fun LoginScreen(
                 ) {
                     TvButton(if (busy) "Wird geprüft …" else "Anmelden", Modifier.widthIn(min = 150.dp), style = ButtonStyle.Primary) { submit() }
                     if (onCancel != null && !busy) TvButton("Abbrechen", Modifier.testTag("login:cancel")) { onCancel() }
-                    if (busy) Spinner("Melde an …", 28.dp) else Text("OK öffnet die Bildschirmtastatur", color = Muted, fontSize = 13.sp)
+                    // Ohne Label: Der Text steht schon im Knopf („Wird geprüft …“), ein Label darunter ließe die Zeile springen.
+                    if (busy) Spinner(null, 28.dp) else Text("OK öffnet die Bildschirmtastatur", color = Muted, fontSize = 13.sp)
                 }
             }
             // Rechts: Handy-Anmeldung als Karte (nicht fokussierbar – das Steuerkreuz bleibt im Formular), darunter

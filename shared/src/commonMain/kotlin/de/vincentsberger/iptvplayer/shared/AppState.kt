@@ -524,10 +524,6 @@ class AppState(
     fun reloadAll() = reloadFromNetwork()
 
     /**
-     * Einen Bereich laden und den Stand des Zwischenspeichers fortschreiben. Scheitert das Netz oder liefert es eine
-     * leere Liste, obwohl es zuletzt Einträge gab, kommt der alte Stand aus dem Zwischenspeicher (mit Warnung).
-     */
-    /**
      * Zwischenstand in den Oberflächen-Zustand – gedrosselt ([ProgressGate]) und nur, solange der Bereich für diesen
      * Anbieter noch lädt. „Wird aufbereitet“ wird nicht mehr von einem verspäteten Zähler überschrieben.
      */
@@ -535,12 +531,15 @@ class AppState(
         val gate = ProgressGate(PROGRESS_INTERVAL_MS)
         return { phase ->
             if (gate.pass(clock(), phase)) scope.launch {
-                val open = sections[s]?.takeIf { it.loading && it.progress != LoadPhase.Preparing }
-                if (repo === r && open != null) sections[s] = open.copy(progress = phase)
+                progressUpdate(sections[s], phase, sameProvider = repo === r)?.let { sections[s] = it }
             }
         }
     }
 
+    /**
+     * Einen Bereich laden und den Stand des Zwischenspeichers fortschreiben. Scheitert das Netz oder liefert es eine
+     * leere Liste, obwohl es zuletzt Einträge gab, kommt der alte Stand aus dem Zwischenspeicher (mit Warnung).
+     */
     private suspend fun loadSection(r: Repository, s: Section): SectionLoad {
         val before = store.cacheMeta(s)
         val hadEntries = (before?.count ?: 0) > 0
@@ -733,3 +732,10 @@ class AppState(
 internal fun splitGenres(raw: String): List<String> =
     raw.split(',', '/', '|', '&', ';').map { it.trim() }.filter { it.length >= 3 }
         .map { g -> g.lowercase().replaceFirstChar { it.uppercase() } }.distinct()
+
+/**
+ * Neuer Zustand eines Bereichs mit Zwischenstand [phase] – oder null, wenn nichts geschrieben werden darf: anderer Anbieter,
+ * Bereich nicht (mehr) am Laden (fertig, Fehler, abgebrochen), oder schon „Wird aufbereitet“ (ein verspäteter Zähler kommt danach).
+ */
+internal fun progressUpdate(current: SectionState?, phase: LoadPhase, sameProvider: Boolean): SectionState? =
+    current?.takeIf { sameProvider && it.loading && it.progress != LoadPhase.Preparing }?.copy(progress = phase)

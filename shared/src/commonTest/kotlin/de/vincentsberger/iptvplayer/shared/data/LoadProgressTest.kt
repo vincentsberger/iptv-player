@@ -1,5 +1,7 @@
 package de.vincentsberger.iptvplayer.shared.data
 
+import de.vincentsberger.iptvplayer.shared.SectionState
+import de.vincentsberger.iptvplayer.shared.progressUpdate
 import de.vincentsberger.iptvplayer.shared.testing.FakeHttp
 import de.vincentsberger.iptvplayer.shared.testing.InMemoryPlaylistCache
 import de.vincentsberger.iptvplayer.shared.testing.SampleData
@@ -56,5 +58,18 @@ class LoadProgressTest {
     fun finishedSectionHasNoProgressLeft() {
         val app = testAppState()
         Section.entries.forEach { assertNull(app.sections[it]?.progress, "$it") }
+    }
+
+    @Test
+    fun progressOnlyWhileLoadingForTheSameProvider() {
+        val loading = SectionState(loading = true)
+        val receiving = LoadPhase.Receiving(500, wholePlaylist = false)
+        assertEquals(SectionState(loading = true, progress = receiving), progressUpdate(loading, receiving, sameProvider = true))
+        assertNull(progressUpdate(loading, receiving, sameProvider = false), "Anbieter gewechselt: nichts vom alten")
+        assertNull(progressUpdate(SectionState(error = "x"), receiving, sameProvider = true), "Fehler: kein Zwischenstand mehr")
+        assertNull(progressUpdate(SectionState(), receiving, sameProvider = true), "fertig: kein Zwischenstand mehr")
+        assertNull(progressUpdate(null, receiving, sameProvider = true))
+        val preparing = SectionState(loading = true, progress = LoadPhase.Preparing)
+        assertNull(progressUpdate(preparing, receiving, sameProvider = true), "verspäteter Zähler überschreibt „Wird aufbereitet“ nicht")
     }
 }
