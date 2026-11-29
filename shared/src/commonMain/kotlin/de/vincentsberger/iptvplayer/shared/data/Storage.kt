@@ -47,7 +47,7 @@ class Storage(private val kv: KeyValueStore) {
     fun accounts(): List<SavedAccount> =
         parseJson(kv.getString("accounts") ?: "[]").objects().mapNotNull { o ->
             val account = when (o.str("type")) {
-                "xtream" -> Account.Xtream(o.str("server"), o.str("user"), o.str("pass"))
+                "xtream" -> Account.Xtream(o.str("server"), o.str("user"), o.str("pass"), paired = o.str("paired") == "true")
                 "m3u" -> Account.M3u(o.str("url"))
                 else -> null
             } ?: return@mapNotNull null
@@ -94,7 +94,10 @@ class Storage(private val kv: KeyValueStore) {
                     put("id", id)
                     if (name != null) put("name", name)
                     when (a) {
-                        is Account.Xtream -> { put("type", "xtream"); put("server", a.server); put("user", a.username); put("pass", a.password) }
+                        is Account.Xtream -> {
+                            put("type", "xtream"); put("server", a.server); put("user", a.username); put("pass", a.password)
+                            if (a.paired) put("paired", true)
+                        }
                         is Account.M3u -> { put("type", "m3u"); put("url", a.url) }
                     }
                 })

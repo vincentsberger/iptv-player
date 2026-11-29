@@ -157,4 +157,17 @@ class StorageTest {
         storage.clear()
         assertTrue(kv.values.isEmpty())
     }
+
+    @Test
+    fun pairedFlagRoundTrips() {
+        storage.saveAccount(Account.Xtream("https://tv.example.de", "abcdefghjkmn", "pqrstuvwxyz2", paired = true), "IPTV Manager · TV")
+        val saved = Storage(kv).accounts().single().account as Account.Xtream
+        assertTrue(saved.paired)
+    }
+
+    @Test
+    fun accountsWithoutPairedFlagLoadAsNotPaired() {
+        kv.putString("accounts", """[{"id":"x|p|u","type":"xtream","server":"http://p","user":"u","pass":"pw"}]""")
+        assertEquals(Account.Xtream("http://p", "u", "pw", paired = false), Storage(kv).accounts().single().account)
+    }
 }

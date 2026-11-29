@@ -1,6 +1,7 @@
 package de.vincentsberger.iptvplayer.shared
 
 import de.vincentsberger.iptvplayer.shared.data.Account
+import de.vincentsberger.iptvplayer.shared.pairing.ManagerPairing
 
 /**
  * Anmeldung vom Handy: Der Fernseher zeigt einen QR-Code mit einer Adresse im Heimnetz,
@@ -21,6 +22,8 @@ object PhoneLogin {
     fun accountFrom(form: Map<String, String>): Result {
         fun f(name: String) = form[name]?.trim().orEmpty()
         return when (form["type"]) {
+            "manager" -> ManagerPairing.normalizeBaseUrl(f("address"))?.let { Result.PairWithManager(it) }
+                ?: Result.Invalid("Bitte die Adresse des IPTV Managers eingeben, z. B. tv.example.de")
             "m3u" -> if (f("url").isEmpty()) Result.Invalid("Bitte den Link zur Playlist eingeben.")
             else Result.Ok(Account.M3u(f("url")))
             else -> if (f("server").isEmpty() || f("user").isEmpty() || f("pass").isEmpty())
@@ -32,6 +35,8 @@ object PhoneLogin {
     sealed interface Result {
         data class Ok(val account: Account) : Result
         data class Invalid(val message: String) : Result
+        /** Kopplung mit einem IPTV Manager unter [baseUrl] – der Fernseher startet sie und leitet das Handy weiter. */
+        data class PairWithManager(val baseUrl: String) : Result
     }
 
     /** Formularseite fürs Handy (eine Datei, ohne externe Abhängigkeiten). */
@@ -43,6 +48,7 @@ object PhoneLogin {
         <div class="tabs">
           <label><input type="radio" name="t" checked onclick="show('x')"> Xtream Codes</label>
           <label><input type="radio" name="t" onclick="show('m')"> M3U-Playlist</label>
+          <label><input type="radio" name="t" onclick="show('g')"> IPTV Manager</label>
         </div>
         <form id="x" method="post">
           <input type="hidden" name="type" value="xtream">
@@ -56,7 +62,13 @@ object PhoneLogin {
           <input name="url" placeholder="Link zur M3U-Playlist" autocapitalize="off" autocorrect="off" inputmode="url" required>
           <button>An Fernseher senden</button>
         </form>
-        <script>function show(id){document.getElementById('x').hidden=id!=='x';document.getElementById('m').hidden=id!=='m';}</script>
+        <form id="g" method="post" hidden>
+          <input type="hidden" name="type" value="manager">
+          <p class="muted">Adresse deines IPTV Managers – du bestätigst die Kopplung danach direkt hier am Handy.</p>
+          <input name="address" placeholder="Adresse, z. B. tv.example.de" autocapitalize="off" autocorrect="off" inputmode="url" required>
+          <button>Mit IPTV Manager verbinden</button>
+        </form>
+        <script>function show(id){for(const f of ['x','m','g'])document.getElementById(f).hidden=id!==f;}</script>
         """.trimIndent()
     )
 
@@ -68,6 +80,21 @@ object PhoneLogin {
         <p class="muted">Falls etwas nicht stimmt, kannst du die Seite neu laden und es erneut versuchen.</p>
         """.trimIndent()
     )
+
+    /** Fehlerseite, wenn der Fernseher den IPTV Manager nicht erreicht. */
+    fun unreachablePage(address: String): String = page(
+        """
+        <h1>Nicht erreichbar</h1>
+        <p class="err">IPTV Manager unter ${escape(address)} nicht erreichbar.</p>
+        <p class="muted">Stimmt die Adresse? <a href="" style="color:#ff5545">Zurück zum Formular</a></p>
+        """.trimIndent()
+    )
+
+    /** Kopfzeilen einer Weiterleitung (302) auf [location]; Zeilenumbrüche in der Adresse werden abgelehnt. */
+    fun redirectHead(location: String): String {
+        require('\r' !in location && '\n' !in location) { "Ungültige Weiterleitungsadresse" }
+        return "HTTP/1.1 302 Found\r\nLocation: $location\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+    }
 
     private fun page(body: String) = """
         <!doctype html><html lang="de"><head><meta charset="utf-8">

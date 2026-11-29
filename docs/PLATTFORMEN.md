@@ -17,6 +17,7 @@ bewusst weggelassen, wird es ➖ mit Grund.
 |---|:-:|:-:|:-:|---|
 | Xtream- und M3U-Login | ✅ | ✅ | ✅ | PC: eingefügter Xtream-Link füllt alle Felder |
 | Login per QR-Code vom Handy | ✅ | ➖ | ➖ | nur dort sinnvoll, wo Tippen mühsam ist |
+| Kopplung mit IPTV Manager | ✅ | 🟡 | 🟡 | eigener Geräte-Zugang per Code (RFC 8628); TV über den Handy-QR, PC/iPhone: Adresse eintippen, Code am Handy bestätigen; entzogener Zugang wird gemeldet |
 | Mehrere Anbieter, Wechsel | ✅ | ✅ | ✅ | |
 | Anbieter entfernen mit Sicherheitsabfrage | ✅ | ✅ | ✅ | TV: zweiter Druck statt Dialog |
 | Hinweis bei unsicherem http-Server | ✅ | ✅ | ❌ | `insecureServerHint` liegt in shared |

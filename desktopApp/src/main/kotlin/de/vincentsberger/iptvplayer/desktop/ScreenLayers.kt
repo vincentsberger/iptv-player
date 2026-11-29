@@ -34,7 +34,11 @@ fun ScreenLayers(app: AppState, player: @Composable (Screen.Player) -> Unit) {
         Box(Modifier.fillMaxSize().background(Bg)) {
             AnimatedContent(baseScreen(app.screen), transitionSpec = { screenTransition() }, label = "screen") { s ->
                 when (s) {
-                    Screen.Login -> LoginScreen(onLogin = { app.login(it) }, onCancel = if (app.canCancelLogin) app::back else null)
+                    Screen.Login -> LoginScreen(
+                        onLogin = { app.login(it) },
+                        onCancel = if (app.canCancelLogin) app::back else null,
+                        onPaired = { a, n -> app.login(a, n) },
+                    )
                     Screen.Home -> holder.SaveableStateProvider("home") { HomeScreen(app) }
                     is Screen.Player -> player(s)
                     // Kommen nie als Grund vor (baseScreen) – Film und Serie zeigt DetailLayer.

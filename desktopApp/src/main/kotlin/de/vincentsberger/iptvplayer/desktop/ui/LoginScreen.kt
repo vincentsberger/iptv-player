@@ -62,13 +62,26 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.vincentsberger.iptvplayer.shared.data.Account
+import de.vincentsberger.iptvplayer.shared.data.HttpSource
+import de.vincentsberger.iptvplayer.shared.data.PlatformHttp
+import de.vincentsberger.iptvplayer.shared.pairing.ManagerPairing
+import de.vincentsberger.iptvplayer.shared.pairing.PairingSession
+import de.vincentsberger.iptvplayer.shared.pairing.PairingUiState
 import de.vincentsberger.iptvplayer.shared.data.insecureServerHint
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LoginScreen(onLogin: suspend (Account) -> Unit, onCancel: (() -> Unit)? = null) {
-    var xtream by remember { mutableStateOf(true) }
+fun LoginScreen(
+    onLogin: suspend (Account) -> Unit,
+    onCancel: (() -> Unit)? = null,
+    onPaired: suspend (Account, String) -> Unit = { a, _ -> onLogin(a) },
+    pairingHttp: HttpSource = PlatformHttp,
+) {
+    var mode by remember { mutableStateOf(LoginMode.Xtream) }
+    val xtream = mode == LoginMode.Xtream
     var server by remember { mutableStateOf("") }
     var user by remember { mutableStateOf("") }
     var pass by remember { mutableStateOf("") }
@@ -77,6 +90,9 @@ fun LoginScreen(onLogin: suspend (Account) -> Unit, onCancel: (() -> Unit)? = nu
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
+    var managerAddress by remember { mutableStateOf("") }
+    val pairing = remember { PairingSession(pairingHttp, scope, pcDeviceName()) { a, n -> onPaired(a, n) } }
+    DisposableEffect(Unit) { onDispose { pairing.cancel() } }
     val firstField = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { firstField.requestFocus() } }
 
@@ -130,8 +146,12 @@ fun LoginScreen(onLogin: suspend (Account) -> Unit, onCancel: (() -> Unit)? = nu
                         activeContainerColor = Surface2, activeContentColor = TextColor, activeBorderColor = Line,
                         inactiveContainerColor = Bg, inactiveContentColor = Muted, inactiveBorderColor = Line,
                     )
-                    SegmentedButton(xtream, { xtream = true; error = null }, SegmentedButtonDefaults.itemShape(0, 2, Corner), colors = colors, icon = {}) { Text("Xtream Codes", fontSize = 14.sp) }
-                    SegmentedButton(!xtream, { xtream = false; error = null }, SegmentedButtonDefaults.itemShape(1, 2, Corner), colors = colors, icon = {}) { Text("M3U-Playlist", fontSize = 14.sp) }
+                    LoginMode.entries.forEachIndexed { i, m ->
+                        SegmentedButton(
+                            mode == m, { mode = m; error = null }, SegmentedButtonDefaults.itemShape(i, LoginMode.entries.size, Corner),
+                            colors = colors, icon = {},
+                        ) { Text(m.label, fontSize = 14.sp) }
+                    }
                 }
                 if (xtream) {
                     // Ein eingefügter Xtream-Link (Strg V oder Rechtsklick) verteilt sich auf Server, Benutzer und Passwort.
@@ -150,11 +170,22 @@ fun LoginScreen(onLogin: suspend (Account) -> Unit, onCancel: (() -> Unit)? = nu
                         },
                     )
                     insecureServerHint(server)?.let { Text(it, color = Muted, fontSize = 13.sp) }
-                } else {
+                } else if (mode == LoginMode.M3u) {
                     Field(m3u, { m3u = it }, "Link zur M3U-Playlist", "z. B. http://anbieter.example/get.php?…", Icons.Rounded.Link, onDone = ::submit)
+                } else {
+                    fun pair() {
+                        val base = ManagerPairing.normalizeBaseUrl(managerAddress)
+                        if (base == null) error = "Bitte die Adresse des IPTV Managers eingeben, z. B. tv.example.de" else { error = null; pairing.start(base) }
+                    }
+                    Field(managerAddress, { managerAddress = it }, "Adresse des IPTV Managers", "z. B. tv.example.de", Icons.Rounded.Link, onDone = ::pair)
+                    PairingPanel(pairing, onPair = ::pair, onCancel = onCancel)
                 }
                 error?.let { Text(it, color = Danger, fontSize = 14.sp) }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 4.dp)) {
+                if (mode != LoginMode.Manager) Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.padding(top = 4.dp),
+                ) {
                     Button(
                         { submit() }, Modifier.weight(1f).height(46.dp), enabled = !busy, shape = Corner,
                         colors = ButtonDefaults.buttonColors(containerColor = Signal, contentColor = OnSignal, disabledContainerColor = Signal.copy(alpha = 0.45f), disabledContentColor = OnSignal),
@@ -227,5 +258,40 @@ private fun Feature(number: String, text: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(number, color = Muted, fontSize = 14.sp, fontFamily = Mono)
         Text(text, color = Color(Tokens.TextSoft), fontSize = 15.sp)
+    }
+}
+
+/** Anmeldearten am PC. */
+private enum class LoginMode(val label: String) { Xtream("Xtream Codes"), M3u("M3U-Playlist"), Manager("IPTV Manager") }
+
+/** Gerätename für die Kopplung („PC Wohnzimmer-Rechner“); ohne Rechnernamen nur „PC“. */
+private fun pcDeviceName(): String = runCatching { "PC " + java.net.InetAddress.getLocalHost().hostName }.getOrDefault("PC").take(40)
+
+/** Kopplung mit dem IPTV Manager: Knopf, Code zum Abtippen am Handy, Fehler mit „Erneut versuchen“. */
+@Composable
+private fun PairingPanel(session: PairingSession, onPair: () -> Unit, onCancel: (() -> Unit)?) {
+    val state by session.state.collectAsState()
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        when (val s = state) {
+            PairingUiState.Idle, PairingUiState.Done -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Button(
+                    onPair, Modifier.weight(1f).height(46.dp), shape = Corner,
+                    colors = ButtonDefaults.buttonColors(containerColor = Signal, contentColor = OnSignal),
+                ) { Text("Koppeln", fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
+                if (onCancel != null) SecondaryButton("Abbrechen") { onCancel() }
+            }
+            PairingUiState.Starting -> Text("Verbinde mit dem IPTV Manager …", color = Muted, fontSize = 14.sp)
+            PairingUiState.LoggingIn -> Text("Am Handy bestätigt – melde an …", color = Muted, fontSize = 14.sp)
+            is PairingUiState.Waiting -> {
+                Text("Bestätige am Handy …", color = TextColor, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(s.userCode, color = Signal, fontSize = 40.sp, fontWeight = FontWeight.Bold, letterSpacing = 4.sp)
+                Text("Öffne ${s.verificationUri} und gib den Code ein.", color = Muted, fontSize = 14.sp)
+                SecondaryButton("Abbrechen") { session.cancel() }
+            }
+            is PairingUiState.Failed -> {
+                Text(s.message, color = Danger, fontSize = 14.sp)
+                if (s.canRetry) SecondaryButton("Erneut versuchen") { session.retry() }
+            }
+        }
     }
 }

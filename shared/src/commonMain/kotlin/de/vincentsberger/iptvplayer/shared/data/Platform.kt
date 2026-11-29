@@ -9,6 +9,12 @@ expect suspend fun httpGetText(url: String): String
 /** Lädt eine Adresse zeilenweise (für sehr große M3U-Listen). */
 expect suspend fun <T> httpReadLines(url: String, block: (Sequence<String>) -> T): T
 
+/** Antwort eines POST: Status und Text – Fehlerstatus werfen hier bewusst nicht (APIs melden Fehler im Body). */
+data class HttpReply(val status: Int, val body: String)
+
+/** Schickt [json] per POST (`application/json`). Nur Netzfehler und ungültige Adressen werfen [TvException]. */
+expect suspend fun httpPostJson(url: String, json: String): HttpReply
+
 /**
  * HTTP-Zugriff als austauschbare Abhängigkeit: In der App [PlatformHttp], in Tests eine Attrappe
  * mit festen Antworten – so laufen Tests ohne Netzwerk.
@@ -16,12 +22,16 @@ expect suspend fun <T> httpReadLines(url: String, block: (Sequence<String>) -> T
 interface HttpSource {
     suspend fun getText(url: String): String
     suspend fun <T> readLines(url: String, block: (Sequence<String>) -> T): T
+
+    /** JSON-POST (z. B. Kopplung mit dem IPTV Manager). Attrappen ohne POST brauchen das nicht zu kennen. */
+    suspend fun postJson(url: String, json: String): HttpReply = throw UnsupportedOperationException("POST nicht unterstützt")
 }
 
 /** Echtes HTTP über die Plattform-Implementierung (OkHttp). */
 object PlatformHttp : HttpSource {
     override suspend fun getText(url: String): String = httpGetText(url)
     override suspend fun <T> readLines(url: String, block: (Sequence<String>) -> T): T = httpReadLines(url, block)
+    override suspend fun postJson(url: String, json: String): HttpReply = httpPostJson(url, json)
 }
 
 /** Aktuelle Zeit in Millisekunden. */

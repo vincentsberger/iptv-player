@@ -16,6 +16,7 @@ class XtreamClient(account: Account.Xtream, private val http: HttpSource = Platf
         private set
     private val user = account.username.trim()
     private val pass = account.password.trim()
+    private val paired = account.paired
     private val u = urlEncode(user)
     private val p = urlEncode(pass)
     private var liveExt = "ts"
@@ -32,6 +33,7 @@ class XtreamClient(account: Account.Xtream, private val http: HttpSource = Platf
             val text = try {
                 http.getText(api(server = candidate))
             } catch (e: TvException) {
+                if (isRevoked(e)) throw TvException(REVOKED)
                 unreachable = e  // z. B. kein https auf diesem Server: nächste Adresse probieren
                 continue
             }
@@ -48,15 +50,23 @@ class XtreamClient(account: Account.Xtream, private val http: HttpSource = Platf
 
     /** Erneute Anmeldung nur für die Abo-Daten (Ablauf, Verbindungen) – wirft bei Netz- oder Anmeldefehlern. */
     suspend fun fetchAccountInfo(): AccountInfo {
-        checkLogin(http.getText(api()))
+        val text = try {
+            http.getText(api())
+        } catch (e: TvException) {
+            throw if (isRevoked(e)) TvException(REVOKED) else e
+        }
+        checkLogin(text)
         return accountInfo!!
     }
+
+    /** Der IPTV Manager beantwortet gesperrte oder gelöschte Geräte-Zugänge mit 401/403 statt mit `auth: 0`. */
+    private fun isRevoked(e: TvException) = paired && (e.message == HttpErrors.status(HTTP_UNAUTHORIZED) || e.message == HttpErrors.status(HTTP_FORBIDDEN))
 
     private fun checkLogin(text: String) {
         val json = parseJson(text) as? JsonObject
             ?: throw TvException("Unerwartete Antwort. Stimmt die Server-Adresse?")
         val info = json.obj("user_info") ?: throw TvException("Unerwartete Antwort vom Server")
-        if (info.str("auth").toIntOrNull() != 1) throw TvException("Benutzername oder Passwort falsch")
+        if (info.str("auth").toIntOrNull() != 1) throw TvException(if (paired) REVOKED else "Benutzername oder Passwort falsch")
         val status = info.str("status")
         if (status.isNotEmpty() && !status.equals("Active", ignoreCase = true)) {
             throw TvException("Dein Konto ist nicht aktiv (Status: $status)")
@@ -266,3 +276,9 @@ class XtreamClient(account: Account.Xtream, private val http: HttpSource = Platf
         private fun dateTime(s: String): String = s.takeIf { dateTimePattern.matches(it) }.orEmpty()
     }
 }
+
+/** Meldung, wenn der IPTV Manager einen gekoppelten Geräte-Zugang gesperrt oder gelöscht hat. */
+const val REVOKED = "Zugang wurde entzogen – neu koppeln"
+
+private const val HTTP_UNAUTHORIZED = 401
+private const val HTTP_FORBIDDEN = 403

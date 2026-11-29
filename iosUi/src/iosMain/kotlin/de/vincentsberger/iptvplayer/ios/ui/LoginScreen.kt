@@ -52,6 +52,13 @@ import de.vincentsberger.iptvplayer.shared.AppState
 import de.vincentsberger.iptvplayer.shared.data.Account
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
+import de.vincentsberger.iptvplayer.shared.data.PlatformHttp
+import de.vincentsberger.iptvplayer.shared.pairing.ManagerPairing
+import de.vincentsberger.iptvplayer.shared.pairing.PairingSession
+import de.vincentsberger.iptvplayer.shared.pairing.PairingUiState
+import platform.UIKit.UIDevice
 
 /**
  * Anmeldung bei einem Anbieter (Entwurf „1 Login“): Xtream Codes (Server, Benutzer, Passwort) oder M3U-Link,
@@ -60,7 +67,10 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun LoginScreen(app: AppState) {
-    var xtream by remember { mutableStateOf(true) }
+    // 0 = Xtream Codes, 1 = M3U-Link, 2 = IPTV Manager (Kopplung per Code)
+    var mode by remember { mutableStateOf(0) }
+    val xtream = mode == 0
+    var managerAddress by remember { mutableStateOf("") }
     var server by remember { mutableStateOf("") }
     var user by remember { mutableStateOf("") }
     var pass by remember { mutableStateOf("") }
@@ -69,6 +79,8 @@ fun LoginScreen(app: AppState) {
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
+    val pairing = remember { PairingSession(PlatformHttp, scope, UIDevice.currentDevice.name.take(40).ifBlank { "iPhone" }) { a, n -> app.login(a, n) } }
+    DisposableEffect(Unit) { onDispose { pairing.cancel() } }
     val focus = LocalFocusManager.current
     val canCancel = app.canCancelLogin
     if (canCancel) BackHandler { app.back() }
@@ -107,7 +119,37 @@ fun LoginScreen(app: AppState) {
             Text("Melde dich bei deinem Anbieter an. Die Zugangsdaten bleiben auf diesem iPhone.", color = Muted, fontSize = 16.sp, lineHeight = 22.sp)
         }
 
-        Segmented(listOf("Xtream Codes", "M3U-Link"), if (xtream) 0 else 1, { xtream = it == 0; error = null })
+        Segmented(listOf("Xtream Codes", "M3U-Link", "IPTV Manager"), mode, { mode = it; error = null })
+
+        if (mode == 2) {
+            fun pair() {
+                focus.clearFocus()
+                val base = ManagerPairing.normalizeBaseUrl(managerAddress)
+                if (base == null) error = "Bitte die Adresse des IPTV Managers eingeben, z. B. tv.example.de" else { error = null; pairing.start(base) }
+            }
+            AppTextField(
+                managerAddress, { managerAddress = it }, "Adresse des IPTV Managers", placeholder = "tv.example.de",
+                icon = Icons.Rounded.Link, keyboard = KeyboardType.Uri, ime = ImeAction.Done, onIme = { pair() },
+            )
+            error?.let { Text(it, color = Danger, fontSize = 15.sp) }
+            val state by pairing.state.collectAsState()
+            when (val s = state) {
+                PairingUiState.Idle, PairingUiState.Done -> AppButton("Koppeln", { pair() }, Modifier.fillMaxWidth(), style = ButtonStyle.Primary)
+                PairingUiState.Starting -> Text("Verbinde mit dem IPTV Manager …", color = Muted, fontSize = 15.sp)
+                PairingUiState.LoggingIn -> Text("Bestätigt – melde an …", color = Muted, fontSize = 15.sp)
+                is PairingUiState.Waiting -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Bestätige im IPTV Manager …", fontSize = 17.sp)
+                    Text(s.userCode, fontSize = 36.sp, letterSpacing = 4.sp)
+                    Text("Öffne ${s.verificationUri} und gib den Code ein.", color = Muted, fontSize = 15.sp)
+                    AppButton("Abbrechen", { pairing.cancel() }, style = ButtonStyle.Secondary, size = ButtonSize.Small)
+                }
+                is PairingUiState.Failed -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(s.message, color = Danger, fontSize = 15.sp)
+                    if (s.canRetry) AppButton("Erneut versuchen", { pairing.retry() }, style = ButtonStyle.Secondary, size = ButtonSize.Small)
+                }
+            }
+            return@Column
+        }
 
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             if (xtream) {
