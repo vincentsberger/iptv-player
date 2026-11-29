@@ -1,5 +1,9 @@
 package de.vincentsberger.iptvplayer.shared.data
 
+import de.vincentsberger.iptvplayer.shared.encodeBrowseOptions
+import de.vincentsberger.iptvplayer.shared.decodeBrowseOptions
+import de.vincentsberger.iptvplayer.shared.BrowseSort
+import de.vincentsberger.iptvplayer.shared.BrowseOptions
 import de.vincentsberger.iptvplayer.shared.net.BANDWIDTH_LIMITS_MBPS
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -180,6 +184,23 @@ class Storage(private val kv: KeyValueStore) {
         set(v) = kv.putString(themeKey(activeProfileId), v)
 
     private fun themeKey(profileId: String) = "p:$profileId:theme"
+
+    /**
+     * Sortierung und Filter in Filmen/Serien je Profil und Bereich. War der frühere Schalter „neueste zuerst“ an, wird er
+     * beim ersten Lesen übernommen (beide Bereiche „Sortieren: Jahr“) und ausgeschaltet.
+     */
+    fun browseOptions(s: Section): BrowseOptions {
+        if (sortByYear) {
+            listOf(Section.MOVIES, Section.SERIES).filter { kv.getString(browseKey(it)) == null }
+                .forEach { saveBrowseOptions(it, BrowseOptions(sort = BrowseSort.YEAR)) }
+            sortByYear = false
+        }
+        return decodeBrowseOptions(kv.getString(browseKey(s)))
+    }
+
+    fun saveBrowseOptions(s: Section, o: BrowseOptions) = kv.putString(browseKey(s), encodeBrowseOptions(o))
+
+    private fun browseKey(s: Section) = "p:$activeProfileId:browse:${s.name}"
 
     /** Neues Profil anlegen; null bei leerem Namen. Die Kennung ist die höchste bisherige plus eins. */
     fun addProfile(name: String): Profile? {
