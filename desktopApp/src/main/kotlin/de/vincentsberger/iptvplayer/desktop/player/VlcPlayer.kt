@@ -21,6 +21,8 @@ import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.ColorAlphaType
 import org.jetbrains.skia.ImageInfo
 import uk.co.caprica.vlcj.factory.MediaPlayerFactory
+import uk.co.caprica.vlcj.log.NativeLog
+import uk.co.caprica.vlcj.log.LogLevel
 import uk.co.caprica.vlcj.factory.discovery.NativeDiscovery
 import uk.co.caprica.vlcj.player.base.MediaPlayer
 import uk.co.caprica.vlcj.player.base.MediaPlayerEventAdapter
@@ -109,6 +111,24 @@ class VlcPlayer(val native: Boolean = false) : PlaybackEngine {
     private val factory = if (VlcSetup.bundled) MediaPlayerFactory(null as NativeDiscovery?, "--no-video-title-show", "--quiet")
         else MediaPlayerFactory("--no-video-title-show", "--quiet")
     private val player: EmbeddedMediaPlayer = factory.mediaPlayers().newEmbeddedMediaPlayer()
+
+    /**
+     * Adresse, die den Stream nach Weiterleitungen wirklich liefert (für die Statistik). libvlc nennt nur die ursprüngliche;
+     * die Weiterleitung steht nur im VLC-Protokoll. Mitgehört wird nur beim Öffnen ([play] bis „läuft“) – libvlc ruft für jede
+     * Debug-Meldung nach Java zurück, dauerhaft wäre das unnötige Last.
+     */
+    @Volatile private var deliveredUrl: String? = null
+    private var openLog: NativeLog? = null
+
+    @Synchronized private fun listenForRedirects() {
+        openLog?.release()
+        openLog = factory.application().newLog().apply {
+            level = LogLevel.DEBUG
+            addLogListener { _, _, _, _, _, _, _, message -> redirectTarget(message)?.let { deliveredUrl = it } }
+        }
+    }
+
+    @Synchronized private fun stopListeningForRedirects() { openLog?.release(); openLog = null }
     /** Bildschirm wach halten, solange abgespielt wird (beim Zuschauen gibt es keine Eingaben, siehe [IdleInhibitor]). */
     private val awake = PlaybackAwake(SystemIdleInhibitor)
 
@@ -232,7 +252,11 @@ class VlcPlayer(val native: Boolean = false) : PlaybackEngine {
 
     private fun registerEvents() {
         player.events().addMediaPlayerEventListener(object : MediaPlayerEventAdapter() {
-            override fun playing(mediaPlayer: MediaPlayer) { playing = true; paused = false; buffering = false; error = null; awake.update(true) }
+            override fun playing(mediaPlayer: MediaPlayer) {
+                playing = true; paused = false; buffering = false; error = null; awake.update(true)
+                // Weiterleitungen sind beim Öffnen passiert – nicht aus dem Ereignis-Thread heraus libvlc aufrufen.
+                mediaPlayer.submit { stopListeningForRedirects() }
+            }
             override fun paused(mediaPlayer: MediaPlayer) { playing = false; paused = true; awake.update(false) }
             // Auch reine Radiosender (ohne Bild) gelten so als laufend.
             override fun timeChanged(mediaPlayer: MediaPlayer, newTime: Long) {
@@ -292,6 +316,7 @@ class VlcPlayer(val native: Boolean = false) : PlaybackEngine {
             audioCodec = audio?.codecName() ?: audio?.codecDescription(),
             audioChannels = audio?.channels()?.takeIf { it > 0 },
             audioLanguage = audio?.language()?.takeIf { it.isNotBlank() },
+            deliveredUrl = deliveredUrl,
         )
     }
 
@@ -322,6 +347,8 @@ class VlcPlayer(val native: Boolean = false) : PlaybackEngine {
     fun play(url: String, startMs: Long = 0, keepFrame: Boolean = false) {
         error = null; finished = false; paused = false; buffering = true
         cachedStats = EngineStats() // Zähler und Spuren des vorigen Streams gelten nicht mehr
+        deliveredUrl = null
+        listenForRedirects()
         if (!keepFrame) playing = false
         if (!keepFrame) { frame = null; videoHeight = 0; videoWidth = 0 }
         startedAt = monotonicMs()
@@ -402,6 +429,7 @@ class VlcPlayer(val native: Boolean = false) : PlaybackEngine {
     }
 
     fun release() {
+        stopListeningForRedirects()
         setStatsActive(false)
         awake.update(false)
         player.controls().stop()
