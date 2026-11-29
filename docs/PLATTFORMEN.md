@@ -3,7 +3,7 @@
 Welche Oberfläche was kann. Die drei Oberflächen teilen nur die Logik (`shared`), nicht die UI – eine Funktion gilt
 erst als vorhanden, wenn die jeweilige Oberfläche sie anbietet.
 
-**Stand:** 29.11.2026, `master` nach #46 + TV-Angleichung (aus dem Code erhoben). Offene PRs stehen unter [In Arbeit](#in-arbeit).
+**Stand:** 29.11.2026, `master` nach #46 + #56 TV-Angleichung (aus dem Code erhoben). Offene PRs stehen unter [In Arbeit](#in-arbeit).
 
 ✅ vorhanden · 🟡 teilweise (Notiz) · ❌ fehlt · ➖ bewusst nicht / passt nicht zur Plattform
 
