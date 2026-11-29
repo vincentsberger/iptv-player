@@ -38,6 +38,9 @@ interface Settings {
     var audioLanguage: String?
     var subtitleLanguage: String?
     var pauseDownloadsWhilePlaying: Boolean
+
+    /** „Bandbreite begrenzen“ in Mbit/s (0 = aus) – gilt für Filme, Serien und Downloads, je Gerät. */
+    var bandwidthLimitMbps: Int
     var volume: Int
     val homeRowOrder: List<HomeRow>
     val hiddenHomeRows: Set<HomeRow>
@@ -166,6 +169,11 @@ class SettingsStore(private val store: Storage, private val clock: () -> Long) :
     override var pauseDownloadsWhilePlaying: Boolean
         get() = pauseDownloadsState
         set(v) { pauseDownloadsState = v; store.pauseDownloadsWhilePlaying = v }
+
+    private var bandwidthState by mutableStateOf(store.bandwidthLimitMbps)
+    override var bandwidthLimitMbps: Int
+        get() = bandwidthState
+        set(v) { store.bandwidthLimitMbps = v; bandwidthState = store.bandwidthLimitMbps }
 
     override var volume: Int
         get() = store.volume
