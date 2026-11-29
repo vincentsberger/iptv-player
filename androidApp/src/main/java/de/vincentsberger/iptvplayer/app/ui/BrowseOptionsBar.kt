@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -28,7 +27,8 @@ import de.vincentsberger.iptvplayer.shared.sortButtonLabel
 fun BrowseOptionsBar(options: BrowseOptions, genres: List<Pair<String, Int>>, onChange: (BrowseOptions) -> Unit, modifier: Modifier = Modifier) {
     val menu = LocalMenu.current
     fun open(title: String, choices: List<Pair<String, () -> Unit>>, current: Int) {
-        menu.current = OptionsMenu(title, null, choices.mapIndexed { i, (label, pick) -> MenuAction(label, if (i == current) Icons.Rounded.Check else null, onClick = pick) }, focus = current)
+        val actions = choices.mapIndexed { i, (label, pick) -> MenuAction(label, if (i == current) Icons.Rounded.Check else null, onClick = pick) }
+        menu.current = OptionsMenu(title, null, actions, focus = current)
     }
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         BarButton(sortButtonLabel(options.sort), "browse:sort") {
@@ -49,7 +49,11 @@ fun BrowseOptionsBar(options: BrowseOptions, genres: List<Pair<String, Int>>, on
                 RATING_STEPS.map { r -> "ab $r" to { onChange(options.copy(minRating = r)) } }
             open("Bewertung", list, options.minRating?.let { RATING_STEPS.indexOf(it) + 1 } ?: 0)
         }
-        if (options.active) TvButton("✕ zurücksetzen", Modifier.testTag("browse:reset"), icon = Icons.Rounded.Close, style = ButtonStyle.Secondary) { onChange(BrowseOptions()) }
+        if (options.active) {
+            TvButton("✕ zurücksetzen", Modifier.testTag("browse:reset"), style = ButtonStyle.Secondary) {
+                onChange(BrowseOptions())
+            }
+        }
     }
 }
 

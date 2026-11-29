@@ -1,6 +1,6 @@
 # Filme & Serien: Sortieren und Filtern – Design
 
-**Stand:** 2026-11-29 · mittel · freigegeben
+**Stand:** 2026-11-29 · mittel · umgesetzt
 **Plattformen:** TV ✅ · PC ✅ · iPhone ❌ (Logik liegt in `shared`; Oberfläche folgt; dort bleibt bis dahin „neueste zuerst“ in den Einstellungen)
 
 ## Warum
