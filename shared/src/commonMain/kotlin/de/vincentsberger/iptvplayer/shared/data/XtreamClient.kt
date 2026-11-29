@@ -103,13 +103,16 @@ class XtreamClient(account: Account.Xtream, private val http: HttpSource = Platf
         }
 
     /** Einträge stückweise: je Objekt sofort ein [Item], der Rest wird verworfen ([JsonArrayScanner]). */
-    fun parseItems(section: Section, reader: CharReader): List<Item> {
+    fun parseItems(section: Section, reader: CharReader, onCount: (Int) -> Unit = {}): List<Item> {
         val convert: (JsonObject) -> Item? = when (section) {
             Section.LIVE -> ::liveItem
             Section.MOVIES -> ::movieItem
             Section.SERIES -> ::seriesItem
         }
-        return mutableListOf<Item>().also { out -> JsonArrayScanner.forEachObject(reader) { o -> convert(o)?.let(out::add) } }
+        return mutableListOf<Item>().also { out ->
+            JsonArrayScanner.forEachObject(reader) { o -> convert(o)?.let { out += it; if (out.size % COUNT_STEP == 0) onCount(out.size) } }
+            onCount(out.size)
+        }
     }
 
     private fun liveItem(it: JsonObject): Item? {
