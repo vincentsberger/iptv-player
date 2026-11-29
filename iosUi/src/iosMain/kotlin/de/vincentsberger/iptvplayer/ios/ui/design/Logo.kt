@@ -56,7 +56,7 @@ import de.vincentsberger.iptvplayer.shared.brand.LoadStep
 import de.vincentsberger.iptvplayer.shared.brand.brandMarkFrame
 import platform.UIKit.UIAccessibilityIsReduceMotionEnabled
 
-private val Flash = Color(Palette.FocusBg)
+private val Flash = Color(Palette.Anthrazit.focusBg)
 private val CHECK_BOX = 20.dp
 private const val CHECK_RADIUS = 4
 

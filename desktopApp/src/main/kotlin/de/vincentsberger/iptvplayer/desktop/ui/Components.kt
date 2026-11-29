@@ -171,8 +171,8 @@ private fun archivo(w: Int, weight: FontWeight) = Font("font/Archivo-$w.ttf", we
 
 val Anthrazit = Palette(
     // Farben aus der gemeinsamen Palette (shared/Palette.kt, Kontraste dort per Test geprüft) – wie TV und iPhone.
-    bg = Color(Tokens.Bg), surface1 = Color(Tokens.Surface1), surface2 = Color(Tokens.Surface2), line = Color(Tokens.Line),
-    text = Color(Tokens.Text), muted = Color(Tokens.Muted), signal = Color(Tokens.Signal), onSignal = Color(Tokens.OnSignal), danger = Color(Tokens.Danger),
+    bg = Color(Tokens.Anthrazit.bg), surface1 = Color(Tokens.Anthrazit.surface1), surface2 = Color(Tokens.Anthrazit.surface2), line = Color(Tokens.Anthrazit.line),
+    text = Color(Tokens.Anthrazit.text), muted = Color(Tokens.Anthrazit.muted), signal = Color(Tokens.Anthrazit.signal), onSignal = Color(Tokens.Anthrazit.onSignal), danger = Color(Tokens.Anthrazit.danger),
     font = FontFamily(archivo(400, FontWeight.Normal), archivo(500, FontWeight.Medium), archivo(600, FontWeight.SemiBold), archivo(700, FontWeight.Bold)),
     mono = FontFamily(Font("font/IBMPlexMono-400.ttf", FontWeight.Normal)),
 )
@@ -295,7 +295,7 @@ fun Masthead(size: TextUnit = 21.sp, modifier: Modifier = Modifier) {
 }
 
 /** Fokusrahmen: warmweiß wie der Fokus der TV-App (Style-Lock `focus-bg`). */
-val FocusRing = Color(Tokens.FocusBg)
+val FocusRing = Color(Tokens.Anthrazit.focusBg)
 
 /**
  * Rahmen um das fokussierte Element – nur nach Tastaturbedienung ([KeyboardState.keyboardMode]), nicht nach Klicks

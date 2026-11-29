@@ -291,8 +291,8 @@ private fun SidebarHeader(compact: Boolean) {
 private const val MINUTE_MS = 60_000L
 
 /** Fläche und Linie der Seitenleiste: eine Spur dunkler als der Inhalt (Entwurf `#131518`/`#26292D`). */
-private val SidebarBg = Color(Tokens.BgDeep)
-private val SidebarLine = Color(Tokens.Surface2)
+private val SidebarBg = Color(Tokens.Anthrazit.bgDeep)
+private val SidebarLine = Color(Tokens.Anthrazit.surface2)
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

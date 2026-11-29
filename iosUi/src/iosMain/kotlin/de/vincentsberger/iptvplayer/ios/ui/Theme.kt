@@ -26,18 +26,18 @@ import de.vincentsberger.iptvplayer.shared.Palette
 // Bernstein nur als Markierung und Akzent. Schrift wie am PC: Archivo, Uhrzeiten und Nummern in IBM Plex Mono
 // (beide OFL, aus dem App-Bundle – eingetragen in iosApp/xcode/project.yml). Fehlen die Dateien, bleibt es bei der
 // Systemschrift.
-val Bg = Color(Palette.Bg)
-val Surface0 = Color(Palette.Surface0)
-val Surface1 = Color(Palette.Surface1)
-val Surface2 = Color(Palette.Surface2)
-val Line = Color(Palette.Line)
-val TextColor = Color(Palette.Text)
-val TextSoft = Color(Palette.TextSoft)
-val Muted = Color(Palette.Muted)
-val Signal = Color(Palette.Signal)
-val OnSignal = Color(Palette.OnSignal)
-val Danger = Color(Palette.Danger)
-val Shade = Color(Palette.Shade)
+val Bg = Color(Palette.Anthrazit.bg)
+val Surface0 = Color(Palette.Anthrazit.surface0)
+val Surface1 = Color(Palette.Anthrazit.surface1)
+val Surface2 = Color(Palette.Anthrazit.surface2)
+val Line = Color(Palette.Anthrazit.line)
+val TextColor = Color(Palette.Anthrazit.text)
+val TextSoft = Color(Palette.Anthrazit.textSoft)
+val Muted = Color(Palette.Anthrazit.muted)
+val Signal = Color(Palette.Anthrazit.signal)
+val OnSignal = Color(Palette.Anthrazit.onSignal)
+val Danger = Color(Palette.Anthrazit.danger)
+val Shade = Color(Palette.Anthrazit.shade)
 
 /** Schriftdatei aus dem App-Bundle, oder null (z. B. in Vorschauen ohne Bundle). */
 private fun bundleFont(name: String, weight: FontWeight): Font? {

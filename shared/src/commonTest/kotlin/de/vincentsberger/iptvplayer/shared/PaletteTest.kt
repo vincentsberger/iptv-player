@@ -2,6 +2,7 @@ package de.vincentsberger.iptvplayer.shared
 
 import kotlin.math.pow
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
@@ -29,28 +30,43 @@ class PaletteTest {
     }
 
     @Test
-    fun textIsReadableOnEverySurface() = with(Palette) {
-        listOf(BgDeep, Bg, Surface0, Surface1, Surface2).forEach { surface ->
-            assertContrast("Text", Text, surface)
-            assertContrast("TextSoft", TextSoft, surface)
-            assertContrast("Muted", Muted, surface)
+    fun textIsReadableOnEverySurface() = ColorTheme.entries.forEach { t ->
+        with(t.palette) {
+            listOf(bgDeep, bg, surface0, surface1, surface2).forEach { surface ->
+                assertContrast("${t.name} Text", text, surface)
+                assertContrast("${t.name} TextSoft", textSoft, surface)
+                assertContrast("${t.name} Muted", muted, surface)
+            }
         }
     }
 
     @Test
-    fun accentAndErrorsStayReadableAsText() = with(Palette) {
-        listOf(Bg, Surface1, Surface2).forEach { surface ->
-            assertContrast("Signal", Signal, surface)
-            assertContrast("Danger", Danger, surface)
+    fun accentAndErrorsStayReadableAsText() = ColorTheme.entries.forEach { t ->
+        with(t.palette) {
+            listOf(bg, surface1, surface2).forEach { surface ->
+                assertContrast("${t.name} Signal", signal, surface)
+                assertContrast("${t.name} Danger", danger, surface)
+            }
+            assertContrast("${t.name} OnSignal auf Signal", onSignal, signal)
+            assertContrast("${t.name} OnSignal auf Danger (Bestätigen-Knopf)", onSignal, danger)
         }
-        assertContrast("OnSignal auf Signal", OnSignal, Signal)
-        assertContrast("OnSignal auf Danger (Bestätigen-Knopf)", OnSignal, Danger)
     }
 
     @Test
-    fun focusStandsOutFromTheListAndCarriesText() = with(Palette) {
-        assertContrast("Fokustext", FocusFg, FocusBg, min = 7.0)
-        // Die Fokuskarte muss sich deutlich vom Rest abheben – das stärkste Signal auf dem Bildschirm.
-        assertContrast("Fokus zu Karte", FocusBg, Surface1, min = 7.0)
+    fun focusStandsOutFromTheListAndCarriesText() = ColorTheme.entries.forEach { t ->
+        with(t.palette) {
+            assertContrast("${t.name} Fokustext", focusFg, focusBg, min = 7.0)
+            // Die Fokuskarte muss sich deutlich vom Rest abheben – das stärkste Signal auf dem Bildschirm.
+            assertContrast("${t.name} Fokus zu Karte", focusBg, surface1, min = 7.0)
+        }
+    }
+
+    /** Unbekannte oder fehlende Werte (alter Speicherstand, umbenanntes Theme) fallen auf den Standard zurück. */
+    @Test
+    fun defaultIsAnthrazitAndLabelsAreUnique() {
+        assertEquals(ColorTheme.ANTHRAZIT, ColorTheme.fromName(null))
+        assertEquals(ColorTheme.ANTHRAZIT, ColorTheme.fromName("GIBTSNICHT"))
+        assertEquals(ColorTheme.SCHIEFER, ColorTheme.fromName("SCHIEFER"))
+        assertEquals(ColorTheme.entries.size, ColorTheme.entries.map { it.label }.toSet().size)
     }
 }

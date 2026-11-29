@@ -72,7 +72,7 @@ class KeyboardUiTest {
     private fun hasFocusRing(text: String): Boolean {
         val pixels = rule.onNode(hasText(text) and hasClickAction()).captureToImage().toPixelMap()
         val edge = pixels[0, pixels.height / 2]
-        val ring = Color(Tokens.FocusBg)
+        val ring = Color(Tokens.Anthrazit.focusBg)
         return abs(edge.red - ring.red) < 0.05f && abs(edge.green - ring.green) < 0.05f && abs(edge.blue - ring.blue) < 0.05f
     }
 

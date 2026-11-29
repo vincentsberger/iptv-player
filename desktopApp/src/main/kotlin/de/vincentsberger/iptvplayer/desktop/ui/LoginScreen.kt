@@ -257,7 +257,7 @@ private fun Field(
 private fun Feature(number: String, text: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(number, color = Muted, fontSize = 14.sp, fontFamily = Mono)
-        Text(text, color = Color(Tokens.TextSoft), fontSize = 15.sp)
+        Text(text, color = Color(Tokens.Anthrazit.textSoft), fontSize = 15.sp)
     }
 }
 

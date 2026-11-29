@@ -153,21 +153,21 @@ import de.vincentsberger.iptvplayer.shared.countLabel
 import de.vincentsberger.iptvplayer.shared.Palette
 
 // ---------- Gestaltung: Farben aus der gemeinsamen Palette (shared/Palette.kt, Kontraste dort per Test geprüft) ----------
-val BgDeep = Color(Palette.BgDeep)
-val Bg = Color(Palette.Bg)
-val Surface0 = Color(Palette.Surface0)
-val Surface1 = Color(Palette.Surface1)
-val Surface2 = Color(Palette.Surface2)
-val Line = Color(Palette.Line)
-val TextColor = Color(Palette.Text)
-val TextSoft = Color(Palette.TextSoft)
-val Muted = Color(Palette.Muted)
-val Signal = Color(Palette.Signal)
-val OnSignal = Color(Palette.OnSignal)
-val Danger = Color(Palette.Danger)
-val FocusBg = Color(Palette.FocusBg)
-val FocusFg = Color(Palette.FocusFg)
-val Shade = Color(Palette.Shade)
+val BgDeep = Color(Palette.Anthrazit.bgDeep)
+val Bg = Color(Palette.Anthrazit.bg)
+val Surface0 = Color(Palette.Anthrazit.surface0)
+val Surface1 = Color(Palette.Anthrazit.surface1)
+val Surface2 = Color(Palette.Anthrazit.surface2)
+val Line = Color(Palette.Anthrazit.line)
+val TextColor = Color(Palette.Anthrazit.text)
+val TextSoft = Color(Palette.Anthrazit.textSoft)
+val Muted = Color(Palette.Anthrazit.muted)
+val Signal = Color(Palette.Anthrazit.signal)
+val OnSignal = Color(Palette.Anthrazit.onSignal)
+val Danger = Color(Palette.Anthrazit.danger)
+val FocusBg = Color(Palette.Anthrazit.focusBg)
+val FocusFg = Color(Palette.Anthrazit.focusFg)
+val Shade = Color(Palette.Anthrazit.shade)
 
 
 /**

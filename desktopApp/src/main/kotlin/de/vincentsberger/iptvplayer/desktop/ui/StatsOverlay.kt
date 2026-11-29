@@ -56,7 +56,7 @@ private fun qualityColor(q: ConnectionQuality): Color = when (q) {
 /** Kleiner Indikator oben rechts: Punkte und Wort; mit [onClick] öffnet ein Klick das Statistik-Fenster. */
 @Composable
 fun ConnectionIndicator(q: ConnectionQuality, onClick: (() -> Unit)?, modifier: Modifier = Modifier) {
-    val base = modifier.background(Color(Tokens.Shade).copy(alpha = 0.6f), Corner)
+    val base = modifier.background(Color(Tokens.Anthrazit.shade).copy(alpha = 0.6f), Corner)
     Row(
         (if (onClick != null) base.clickable(onClick = onClick) else base).padding(horizontal = 10.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -93,7 +93,7 @@ fun BoxScope.StatsLayer(
 @Composable
 fun StatsPanel(s: PlaybackStats?, onClose: () -> Unit, modifier: Modifier = Modifier) {
     Column(
-        modifier.width(PanelWidth).background(Color(Tokens.Shade).copy(alpha = 0.78f), Corner).padding(horizontal = 16.dp, vertical = 12.dp),
+        modifier.width(PanelWidth).background(Color(Tokens.Anthrazit.shade).copy(alpha = 0.78f), Corner).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
