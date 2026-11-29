@@ -22,11 +22,21 @@ class TransferCounter : TransferListener {
     /** Bisher gezählte Bytes seit [reset]. */
     val total: Long get() = counted.get()
 
-    /** Zähler auf 0 (neuer Titel oder neue Quelle). */
-    fun reset() = counted.set(0)
+    /**
+     * Adresse der letzten Netzwerk-Übertragung nach allen Weiterleitungen (bei HLS die der Segmente) – für „Server“ in der
+     * Statistik. Unabhängig von [active]: die Weiterleitung passiert beim Öffnen, meist bevor jemand die Statistik öffnet.
+     */
+    @Volatile
+    var lastUri: String? = null
+        private set
+
+    /** Zähler auf 0 und Adresse vergessen (neuer Titel oder neue Quelle). */
+    fun reset() { counted.set(0); lastUri = null }
 
     override fun onTransferInitializing(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) = Unit
-    override fun onTransferStart(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) = Unit
+    override fun onTransferStart(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) {
+        if (isNetwork) source.uri?.let { lastUri = it.toString() }
+    }
     override fun onBytesTransferred(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean, bytesTransferred: Int) {
         if (active && isNetwork) counted.addAndGet(bytesTransferred.toLong())
     }

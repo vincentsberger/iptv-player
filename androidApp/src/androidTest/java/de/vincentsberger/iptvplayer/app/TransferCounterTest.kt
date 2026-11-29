@@ -37,4 +37,24 @@ class TransferCounterTest {
         c.reset()
         assertEquals(0L, c.total)
     }
+
+    /** Datenquelle, die schon geöffnet ist und ihre (weitergeleitete) Adresse meldet – wie DefaultHttpDataSource nach open(). */
+    private class OpenedAt(private val at: String) : androidx.media3.datasource.DataSource {
+        override fun addTransferListener(transferListener: androidx.media3.datasource.TransferListener) = Unit
+        override fun open(dataSpec: DataSpec): Long = 0
+        override fun read(buffer: ByteArray, offset: Int, length: Int): Int = -1
+        override fun getUri(): android.net.Uri = android.net.Uri.parse(at)
+        override fun close() = Unit
+    }
+
+    @Test fun remembersTheAddressThatReallyDelivers() {
+        val c = TransferCounter() // auch ohne offene Statistik: die Weiterleitung passiert beim Öffnen
+        c.onTransferStart(OpenedAt("http://portal.tv:8080/live/u/p/1.m3u8"), spec, true)
+        c.onTransferStart(OpenedAt("http://edge7.cdn.net/seg/2.ts"), spec, true)
+        assertEquals("http://edge7.cdn.net/seg/2.ts", c.lastUri)
+        c.onTransferStart(OpenedAt("file:///cache/3.ts"), spec, false)
+        assertEquals("http://edge7.cdn.net/seg/2.ts", c.lastUri)
+        c.reset()
+        assertEquals(null, c.lastUri)
+    }
 }
