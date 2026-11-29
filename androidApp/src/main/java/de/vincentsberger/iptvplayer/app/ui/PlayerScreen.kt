@@ -80,6 +80,7 @@ import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.AspectRatioFrameLayout
@@ -90,7 +91,9 @@ import de.vincentsberger.iptvplayer.shared.data.Item
 import de.vincentsberger.iptvplayer.shared.data.splitProviderTag
 import de.vincentsberger.iptvplayer.shared.data.Section
 import de.vincentsberger.iptvplayer.shared.data.Storage
+import de.vincentsberger.iptvplayer.app.download.Bandwidth
 import de.vincentsberger.iptvplayer.app.download.Downloads
+import de.vincentsberger.iptvplayer.shared.player.stats.throttleLine
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import java.text.SimpleDateFormat
@@ -101,11 +104,17 @@ import de.vincentsberger.iptvplayer.shared.player.endsAt
 import de.vincentsberger.iptvplayer.shared.player.seekMultiplier
 import de.vincentsberger.iptvplayer.shared.epgProgress
 
+private const val BUFFER_MS = 25_000
+private const val START_BUFFER_MS = 2_500
+private const val REBUFFER_MS = 5_000
+
 @OptIn(UnstableApi::class)
 private fun buildPlayer(context: Context, vm: AppState, bytes: TransferCounter): ExoPlayer {
     return ExoPlayer.Builder(context)
         // Liest Heruntergeladenes aus dem Gerätespeicher (auch offline), alles andere aus dem Netz.
         .setMediaSourceFactory(DefaultMediaSourceFactory(Downloads.playerDataSource(context, bytes)))
+        // Kleinerer Puffer, min = max: kurzer Ladestoß nach Start/Spulen, danach laufend kleine Stücke (Spec bandwidth-design).
+        .setLoadControl(DefaultLoadControl.Builder().setBufferDurationsMs(BUFFER_MS, BUFFER_MS, START_BUFFER_MS, REBUFFER_MS).build())
         .build()
         .apply {
             playWhenReady = true
@@ -243,7 +252,10 @@ fun PlayerScreen(vm: AppState, items: List<Item>, startIndex: Int, startPosition
     }
 
     // Viele Anbieter erlauben nur eine Verbindung: Solange etwas aus dem Netz läuft, ruhen die Downloads.
-    LaunchedEffect(item.url) { Downloads.setPaused(vm.pauseDownloadsWhilePlaying && !Downloads.isDone(item.url)) }
+    LaunchedEffect(item.url) {
+        Bandwidth.throttlePlayback = item.section != Section.LIVE
+        Downloads.setPaused(vm.pauseDownloadsWhilePlaying && !Downloads.isDone(item.url))
+    }
     DisposableEffect(Unit) { onDispose { Downloads.setPaused(false) } }
 
     // Live: Zapp-Karte statt der ganzen Leiste; Filme/Folgen: Leiste wie bisher (infoTick), Infos für die Pause-Info vorladen (im Controller).
@@ -581,6 +593,7 @@ fun PlayerScreen(vm: AppState, items: List<Item>, startIndex: Int, startPosition
         StatsLayer(
             panelOpen = statsOpen, stats = c.stats, indicatorOn = vm.showConnectionIndicator,
             barShown = showInfo && !guideOpen && c.seek.state == null, guideOpen = guideOpen,
+            throttle = throttleLine(vm.bandwidthLimitMbps, live = item.section == Section.LIVE),
         )
     }
 }

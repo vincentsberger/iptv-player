@@ -71,7 +71,11 @@ val StatsPanelTop = 160.dp
  * ([barShown]) – dort sitzt er neben der Uhr.
  */
 @Composable
-fun BoxScope.StatsLayer(panelOpen: Boolean, stats: PlaybackStats?, indicatorOn: Boolean, barShown: Boolean, guideOpen: Boolean) {
+fun BoxScope.StatsLayer(
+    panelOpen: Boolean, stats: PlaybackStats?, indicatorOn: Boolean, barShown: Boolean, guideOpen: Boolean,
+    /** „gedrosselt auf X Mbit/s“ bei aktiver Obergrenze, sonst null. */
+    throttle: String? = null,
+) {
     if (panelOpen && !guideOpen) StatsPanel(stats, Modifier.align(Alignment.TopStart).padding(start = 56.dp, top = StatsPanelTop))
     if (indicatorOn && !barShown) {
         ConnectionIndicator(stats?.quality ?: ConnectionQuality.UNKNOWN, Modifier.align(Alignment.TopEnd).padding(top = 40.dp, end = 56.dp))
