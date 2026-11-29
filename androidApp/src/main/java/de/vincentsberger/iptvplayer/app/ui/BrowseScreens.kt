@@ -367,6 +367,7 @@ fun SettingsScreen(vm: AppState) {
         ProfileSettings(vm)
         ColorThemeSettings(vm)
         ComfortSettings(vm)
+        RemoteKeysSettings()
         UpdateSettings(vm)
         val context = LocalContext.current
         val version = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty() }
