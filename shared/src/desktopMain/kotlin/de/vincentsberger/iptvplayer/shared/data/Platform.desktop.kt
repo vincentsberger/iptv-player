@@ -24,7 +24,14 @@ val httpClient: OkHttpClient = OkHttpClient.Builder()
 
 actual suspend fun httpGetText(url: String): String = httpReadLines(url) { it.joinToString("\n") }
 
-actual suspend fun <T> httpReadLines(url: String, block: (Sequence<String>) -> T): T = withContext(Dispatchers.IO) {
+actual suspend fun <T> httpReadLines(url: String, block: (Sequence<String>) -> T): T =
+    httpReadBody(url) { body -> body.charStream().buffered().use { block(it.lineSequence()) } }
+
+actual suspend fun <T> httpReadChars(url: String, block: (CharReader) -> T): T =
+    httpReadBody(url) { body -> body.charStream().use { r -> block(CharReader { buf -> r.read(buf) }) } }
+
+/** GET mit einheitlicher Fehlerbehandlung; [block] liest den Body (zeilenweise oder als Zeichenstrom). */
+private suspend fun <T> httpReadBody(url: String, block: (okhttp3.ResponseBody) -> T): T = withContext(Dispatchers.IO) {
     val request = try {
         Request.Builder().url(url).build()
     } catch (e: IllegalArgumentException) {
@@ -38,7 +45,7 @@ actual suspend fun <T> httpReadLines(url: String, block: (Sequence<String>) -> T
     response.use { r ->
         if (!r.isSuccessful) throw TvException(HttpErrors.status(r.code))
         val body = r.body ?: throw TvException(HttpErrors.EMPTY)
-        body.charStream().buffered().use { block(it.lineSequence()) }
+        block(body)
     }
 }
 
@@ -181,25 +188,29 @@ class FilePlaylistCache(
         return r
     }
 
+    override fun <T> readChars(key: String, block: (CharReader) -> T): T? = open(key) { r -> block(CharReader { buf -> r.read(buf) }) }
+
+    override fun <T> teeChars(key: String, reader: CharReader, parse: (CharReader) -> T, keep: (T) -> Boolean): T {
+        var result: Result<T>? = null
+        // Beim Lesen gepackt mitschreiben (klein) – die Liste liegt nie vollständig als Text im Speicher.
+        val zipped = zip { w -> result = runCatching { parse(CharReader { buf -> reader.read(buf).also { n -> if (n > 0) w.write(buf, 0, n) } }) } }
+        val r = result!!.getOrThrow()
+        if (keep(r)) runCatching { commit(key, zipped) } // Speicherfehler: frisch geladen gilt trotzdem
+        return r
+    }
+
     override fun clear() {
         dir.deleteRecursively()
     }
 
-    private fun file(key: String) = File(dir, "$key.gz")
-
     /** Entpackt direkt in einen Reader – ohne die Datei erst als Byte-Array zu verdoppeln. */
     private fun <T> open(key: String, block: (java.io.BufferedReader) -> T): T? = try {
-        val f = file(key)
+        val f = gzFile(dir, key)
         if (!f.exists()) null
         else java.util.zip.GZIPInputStream(protector.unprotect(f.readBytes()).inputStream()).bufferedReader().use(block)
     } catch (e: Exception) {
         null // beschädigt, abgeschnitten oder von einem anderen Benutzer verschlüsselt: neu laden
     }
-
-    private fun zip(body: (java.io.Writer) -> Unit): ByteArray =
-        java.io.ByteArrayOutputStream().also { bytes ->
-            java.util.zip.GZIPOutputStream(bytes).bufferedWriter().use(body)
-        }.toByteArray()
 
     private fun commit(key: String, zipped: ByteArray) {
         dir.mkdirs()
@@ -207,7 +218,7 @@ class FilePlaylistCache(
         val tmp = File(dir, "$key.gz.tmp")
         tmp.writeBytes(protector.protect(zipped))
         FileKeyValueStore.restrictToOwner(tmp, directory = false)
-        val target = file(key)
+        val target = gzFile(dir, key)
         if (!tmp.renameTo(target)) { target.delete(); tmp.renameTo(target) }
     }
 
@@ -217,3 +228,11 @@ class FilePlaylistCache(
             FilePlaylistCache(File(File(FileKeyValueStore.defaultDir(), "cache"), safePathSegment(accountId).ifEmpty { "_" }))
     }
 }
+
+private fun gzFile(dir: File, key: String) = File(dir, "$key.gz")
+
+/** Packt, was [body] schreibt, im Speicher (gepackt also klein). */
+private fun zip(body: (java.io.Writer) -> Unit): ByteArray =
+    java.io.ByteArrayOutputStream().also { bytes ->
+        java.util.zip.GZIPOutputStream(bytes).bufferedWriter().use(body)
+    }.toByteArray()

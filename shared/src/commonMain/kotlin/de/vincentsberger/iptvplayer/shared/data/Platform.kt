@@ -6,6 +6,9 @@ const val USER_AGENT = "FreeIPTVPlayer/1.2"
 /** Lädt eine Adresse als Text. */
 expect suspend fun httpGetText(url: String): String
 
+/** Lädt eine Adresse als Zeichenstrom (große JSON-Listen, ohne den ganzen Text im Speicher). */
+expect suspend fun <T> httpReadChars(url: String, block: (CharReader) -> T): T
+
 /** Lädt eine Adresse zeilenweise (für sehr große M3U-Listen). */
 expect suspend fun <T> httpReadLines(url: String, block: (Sequence<String>) -> T): T
 
@@ -23,6 +26,9 @@ interface HttpSource {
     suspend fun getText(url: String): String
     suspend fun <T> readLines(url: String, block: (Sequence<String>) -> T): T
 
+    /** Antwort als Zeichenstrom (große JSON-Listen). Standard: über den ganzen Text – für Attrappen und iOS. */
+    suspend fun <T> readChars(url: String, block: (CharReader) -> T): T = block(StringCharReader(getText(url)))
+
     /** JSON-POST (z. B. Kopplung mit dem IPTV Manager). Attrappen ohne POST brauchen das nicht zu kennen. */
     suspend fun postJson(url: String, json: String): HttpReply = throw UnsupportedOperationException("POST nicht unterstützt")
 }
@@ -31,6 +37,7 @@ interface HttpSource {
 object PlatformHttp : HttpSource {
     override suspend fun getText(url: String): String = httpGetText(url)
     override suspend fun <T> readLines(url: String, block: (Sequence<String>) -> T): T = httpReadLines(url, block)
+    override suspend fun <T> readChars(url: String, block: (CharReader) -> T): T = httpReadChars(url, block)
     override suspend fun postJson(url: String, json: String): HttpReply = httpPostJson(url, json)
 }
 

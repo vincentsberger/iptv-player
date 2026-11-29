@@ -76,4 +76,23 @@ class FilePlaylistCacheTest {
         cache.teeLines("p", sequenceOf("a", "b"), parse = { it.toList() }, keep = { true })
         assertEquals(listOf("a", "b"), cache.readLines("p") { it.toList() })
     }
+
+    private fun readAll(r: CharReader): String = r.readAllText()
+
+    @Test
+    fun streamedTeeRoundTrip() {
+        val cache = FilePlaylistCache(dir, OwnerOnlyFile)
+        val text = (0 until 50_000).joinToString(",", "[", "]") { "{\"i\":$it}" }
+        assertEquals(text, cache.teeChars("big.json", StringCharReader(text, 1000), ::readAll) { true })
+        assertEquals(text, cache.readChars("big.json", ::readAll))
+    }
+
+    @Test
+    fun failedTeeKeepsOldCache() {
+        val cache = FilePlaylistCache(dir, OwnerOnlyFile)
+        cache.writeText("k.json", "alt")
+        runCatching { cache.teeChars("k.json", StringCharReader("neu"), { readAll(it); throw TvException("kaputt") }) { true } }
+        assertEquals("alt", cache.readText("k.json"))
+        assertEquals(emptyList(), dir.listFiles().orEmpty().filter { it.name.endsWith(".tmp") })
+    }
 }

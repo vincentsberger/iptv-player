@@ -2,6 +2,7 @@ package de.vincentsberger.iptvplayer.shared.data
 
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 
@@ -16,5 +17,22 @@ class PlatformHttpTest {
         val msg = e.message.orEmpty()
         assertFalse("geheim" in msg, msg)
         assertFalse("username" in msg, msg)
+    }
+
+    @Test
+    fun readCharsStreamsBody() = runTest {
+        val body = "x".repeat(2_000_000)
+        val server = com.sun.net.httpserver.HttpServer.create(java.net.InetSocketAddress("127.0.0.1", 0), 0).apply {
+            createContext("/ok") { ex -> ex.sendResponseHeaders(200, 0); ex.responseBody.use { it.write(body.toByteArray()) } }
+            createContext("/err") { ex -> ex.sendResponseHeaders(503, -1); ex.close() }
+            start()
+        }
+        try {
+            val base = "http://127.0.0.1:${server.address.port}"
+            assertEquals(2_000_000, PlatformHttp.readChars("$base/ok") { it.readAllText() }.length)
+            assertFailsWith<TvException> { PlatformHttp.readChars("$base/err") { } }
+        } finally {
+            server.stop(0)
+        }
     }
 }
