@@ -95,6 +95,7 @@ bewusst weggelassen, wird es ➖ mit Grund.
 | Beschleunigtes Spulen | ✅ | ✅ | ❌ | iPhone: feste 10/30 s |
 | Info-Abzeichen (Auflösung, Ton, Sprache, UT) | ✅ | ✅ | 🟡 | iPhone: nur HD/4K aus dem Namen |
 | Verbindungsanzeige + Statistik | ✅ | ✅ | ✅ | |
+| Statistik: liefernder Server nach Weiterleitung | ✅ | ✅ | ❌ | iPhone: ginge über das AVPlayer-Zugriffsprotokoll |
 | Schlaf-Timer | ✅ | ✅ | ✅ | |
 | Bandbreite begrenzen, sparsames Puffern | ✅ | ✅ | ➖ | Filme, Serien, Downloads (Aus/10/20/30 Mbit/s, je Gerät); Live nie · iPhone: AVPlayer regelt selbst |
 | „endet um“ | ✅ | ✅ | ❌ | iPhone: nur Restzeit |

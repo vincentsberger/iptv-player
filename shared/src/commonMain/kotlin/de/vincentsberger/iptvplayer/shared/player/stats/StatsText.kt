@@ -101,6 +101,3 @@ fun audioLine(s: EngineStats): String {
 
 /** Statistik-Zeile bei aktiver Obergrenze („gedrosselt auf 10 Mbit/s“); null, wenn aus oder Live (nie gedrosselt). */
 fun throttleLine(limitMbps: Int, live: Boolean): String? = if (limitMbps > 0 && !live) "gedrosselt auf $limitMbps Mbit/s" else null
-
-/** Zweite Zeile unter „Server“, wenn der Anbieter weitergeleitet hat: „weitergeleitet von portal.tv:8080“. */
-fun redirectNote(s: PlaybackStats): String? = s.redirectedFrom?.let { "weitergeleitet von $it" }

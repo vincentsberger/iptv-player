@@ -1,6 +1,6 @@
 # Statistik: tatsächlicher Stream-Server – Design
 
-**Stand:** 2026-11-29 · klein · freigegeben
+**Stand:** 2026-11-29 · klein · umgesetzt
 **Plattformen:** TV ✅ · PC ✅ · iPhone ➖ (ginge über das AVPlayer-Zugriffsprotokoll – eigener Schritt)
 
 ## Warum

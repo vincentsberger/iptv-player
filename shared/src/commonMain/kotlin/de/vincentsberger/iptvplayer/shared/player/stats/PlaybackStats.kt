@@ -21,6 +21,9 @@ data class PlaybackStats(
 /** „HLS (m3u8) · Quelle 1/1“ – Art des Streams und welche Quelle spielt. */
 fun streamLine(s: PlaybackStats): String = "${s.streamKind} · Quelle ${s.source}"
 
+/** Zweite Zeile unter „Server“, wenn der Anbieter weitergeleitet hat: „weitergeleitet von portal.tv:8080“. */
+fun redirectNote(s: PlaybackStats): String? = s.redirectedFrom?.let { "weitergeleitet von $it" }
+
 /** Stand von Titel/Quelle beim Messen; Eingaben für [StatsSampler.sample]. */
 data class StatsContext(
     val url: String,
