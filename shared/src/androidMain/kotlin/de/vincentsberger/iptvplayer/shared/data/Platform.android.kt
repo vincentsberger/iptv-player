@@ -19,7 +19,14 @@ val httpClient: OkHttpClient = OkHttpClient.Builder()
 
 actual suspend fun httpGetText(url: String): String = httpReadLines(url) { it.joinToString("\n") }
 
-actual suspend fun <T> httpReadLines(url: String, block: (Sequence<String>) -> T): T = withContext(Dispatchers.IO) {
+actual suspend fun <T> httpReadLines(url: String, block: (Sequence<String>) -> T): T =
+    httpReadBody(url) { body -> body.charStream().buffered().use { block(it.lineSequence()) } }
+
+actual suspend fun <T> httpReadChars(url: String, block: (CharReader) -> T): T =
+    httpReadBody(url) { body -> body.charStream().use { r -> block(CharReader { buf -> r.read(buf) }) } }
+
+/** GET mit einheitlicher Fehlerbehandlung; [block] liest den Body (zeilenweise oder als Zeichenstrom). */
+private suspend fun <T> httpReadBody(url: String, block: (okhttp3.ResponseBody) -> T): T = withContext(Dispatchers.IO) {
     val request = try {
         Request.Builder().url(url).build()
     } catch (e: IllegalArgumentException) {
@@ -33,7 +40,7 @@ actual suspend fun <T> httpReadLines(url: String, block: (Sequence<String>) -> T
     response.use { r ->
         if (!r.isSuccessful) throw TvException(HttpErrors.status(r.code))
         val body = r.body ?: throw TvException(HttpErrors.EMPTY)
-        body.charStream().buffered().use { block(it.lineSequence()) }
+        block(body)
     }
 }
 
@@ -106,6 +113,21 @@ class AndroidPlaylistCache(private val dir: java.io.File) : PlaylistCacheStore {
             }
         }
         return result?.getOrThrow() ?: parse(lines)
+    }
+
+    override fun <T> readChars(key: String, block: (CharReader) -> T): T? = open(key) { r -> block(CharReader { buf -> r.read(buf) }) }
+
+    override fun <T> teeChars(key: String, reader: CharReader, parse: (CharReader) -> T, keep: (T) -> Boolean): T {
+        var result: Result<T>? = null
+        var writeFailed = false
+        // Wie teeLines: Speicherfehler brechen das Lesen nie ab, dann wird nur nicht gespeichert.
+        fun safe(block: () -> Unit) { if (!writeFailed) try { block() } catch (e: java.io.IOException) { writeFailed = true } }
+        runCatching {
+            write(key, keep = { !writeFailed && result?.getOrNull()?.let(keep) == true }) { w ->
+                result = runCatching { parse(CharReader { buf -> reader.read(buf).also { n -> if (n > 0) safe { w.write(buf, 0, n) } } }) }
+            }
+        }
+        return result?.getOrThrow() ?: parse(reader)
     }
 
     override fun clear() {

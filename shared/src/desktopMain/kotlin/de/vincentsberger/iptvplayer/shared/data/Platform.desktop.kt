@@ -24,7 +24,14 @@ val httpClient: OkHttpClient = OkHttpClient.Builder()
 
 actual suspend fun httpGetText(url: String): String = httpReadLines(url) { it.joinToString("\n") }
 
-actual suspend fun <T> httpReadLines(url: String, block: (Sequence<String>) -> T): T = withContext(Dispatchers.IO) {
+actual suspend fun <T> httpReadLines(url: String, block: (Sequence<String>) -> T): T =
+    httpReadBody(url) { body -> body.charStream().buffered().use { block(it.lineSequence()) } }
+
+actual suspend fun <T> httpReadChars(url: String, block: (CharReader) -> T): T =
+    httpReadBody(url) { body -> body.charStream().use { r -> block(CharReader { buf -> r.read(buf) }) } }
+
+/** GET mit einheitlicher Fehlerbehandlung; [block] liest den Body (zeilenweise oder als Zeichenstrom). */
+private suspend fun <T> httpReadBody(url: String, block: (okhttp3.ResponseBody) -> T): T = withContext(Dispatchers.IO) {
     val request = try {
         Request.Builder().url(url).build()
     } catch (e: IllegalArgumentException) {
@@ -38,7 +45,7 @@ actual suspend fun <T> httpReadLines(url: String, block: (Sequence<String>) -> T
     response.use { r ->
         if (!r.isSuccessful) throw TvException(HttpErrors.status(r.code))
         val body = r.body ?: throw TvException(HttpErrors.EMPTY)
-        body.charStream().buffered().use { block(it.lineSequence()) }
+        block(body)
     }
 }
 
@@ -176,6 +183,17 @@ class FilePlaylistCache(
         var result: Result<T>? = null
         // Beim Parsen mitschreiben (komprimiert, also klein) – die Liste liegt nie vollständig als Text im Speicher.
         val zipped = zip { w -> result = runCatching { parse(lines.onEach { w.write(it); w.write("\n") }) } }
+        val r = result!!.getOrThrow()
+        if (keep(r)) runCatching { commit(key, zipped) } // Speicherfehler: frisch geladen gilt trotzdem
+        return r
+    }
+
+    override fun <T> readChars(key: String, block: (CharReader) -> T): T? = open(key) { r -> block(CharReader { buf -> r.read(buf) }) }
+
+    override fun <T> teeChars(key: String, reader: CharReader, parse: (CharReader) -> T, keep: (T) -> Boolean): T {
+        var result: Result<T>? = null
+        // Beim Lesen gepackt mitschreiben (klein) – die Liste liegt nie vollständig als Text im Speicher.
+        val zipped = zip { w -> result = runCatching { parse(CharReader { buf -> reader.read(buf).also { n -> if (n > 0) w.write(buf, 0, n) } }) } }
         val r = result!!.getOrThrow()
         if (keep(r)) runCatching { commit(key, zipped) } // Speicherfehler: frisch geladen gilt trotzdem
         return r

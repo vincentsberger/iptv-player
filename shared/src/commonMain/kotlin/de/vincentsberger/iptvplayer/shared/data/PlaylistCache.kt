@@ -17,6 +17,21 @@ interface PlaylistCacheStore {
      * Speicherfehler (z. B. voller Speicher) verschluckt die Implementierung: Sie dürfen das Parsen nie abbrechen.
      */
     fun <T> teeLines(key: String, lines: Sequence<String>, parse: (Sequence<String>) -> T, keep: (T) -> Boolean): T
+    /** Liest einen Eintrag als Zeichenstrom; null, wenn es ihn nicht gibt. Standard über den ganzen Text (Attrappen, iOS). */
+    fun <T> readChars(key: String, block: (CharReader) -> T): T? = readText(key)?.let { block(StringCharReader(it)) }
+
+    /**
+     * Zeichen beim Lesen mitschreiben (große JSON-Listen aus dem Netz): [parse] verarbeitet [reader]; gespeichert wird nur,
+     * wenn [parse] ohne Ausnahme endet und [keep] zustimmt – sonst bleibt der alte Eintrag. Ausnahmen aus [parse] kommen
+     * beim Aufrufer an; Speicherfehler verschluckt die Umsetzung. Standard sammelt den Text (Attrappen, iOS).
+     */
+    fun <T> teeChars(key: String, reader: CharReader, parse: (CharReader) -> T, keep: (T) -> Boolean): T {
+        val copy = StringBuilder()
+        val result = parse(CharReader { buf -> reader.read(buf).also { n -> if (n > 0) copy.appendRange(buf, 0, n) } })
+        if (keep(result)) runCatching { writeText(key, copy.toString()) }
+        return result
+    }
+
     /** Löscht den ganzen Zwischenspeicher dieses Anbieters. */
     fun clear()
 }
@@ -28,5 +43,6 @@ object NoPlaylistCache : PlaylistCacheStore {
     override fun <T> readLines(key: String, block: (Sequence<String>) -> T): T? = null
     override fun writeLines(key: String, lines: Sequence<String>) = Unit
     override fun <T> teeLines(key: String, lines: Sequence<String>, parse: (Sequence<String>) -> T, keep: (T) -> Boolean): T = parse(lines)
+    override fun <T> teeChars(key: String, reader: CharReader, parse: (CharReader) -> T, keep: (T) -> Boolean): T = parse(reader)
     override fun clear() = Unit
 }

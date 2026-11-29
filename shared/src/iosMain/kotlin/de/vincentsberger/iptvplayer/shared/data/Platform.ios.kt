@@ -34,6 +34,9 @@ actual fun currentTimeMillis(): Long = (NSDate().timeIntervalSince1970 * 1000).t
 
 actual suspend fun httpGetText(url: String): String = httpReadLines(url) { it.joinToString("\n") }
 
+/** iOS vorerst über den ganzen Text (iOS-Apps haben deutlich mehr Speicher; eigener Datenstrom später). */
+actual suspend fun <T> httpReadChars(url: String, block: (CharReader) -> T): T = block(StringCharReader(httpGetText(url)))
+
 actual suspend fun <T> httpReadLines(url: String, block: (Sequence<String>) -> T): T =
     fetchLines(url, setOf("http", "https"), block)
 
