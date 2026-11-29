@@ -109,7 +109,8 @@ fun main() {
             // Fenster selbst dunkel statt Weiß: Beim Überblenden, Starten und Vergrößern blitzt sonst kurz Weiß durch.
             // Fenstergrund folgt dem Farbthema (auch beim Wechsel in den Einstellungen).
             val palette = remember(app.colorTheme) { desktopPalette(app.colorTheme.palette) }
-            LaunchedEffect(palette) { java.awt.Color(palette.bg.toArgb()).let { window.background = it; window.contentPane.background = it } }
+            // Direkt beim Komponieren statt im Effekt: ein Effekt käme erst nach dem ersten Bild – genau dann blitzte es.
+            java.awt.Color(palette.bg.toArgb()).let { window.background = it; window.contentPane.background = it }
             // Fenster verlässt den Vordergrund (z. B. Strg+Alt+…): Das Loslassen von Strg kommt hier nie an.
             val active = LocalWindowInfo.current.isWindowFocused
             LaunchedEffect(active) { if (!active) keyboard.ctrlHeld = false }
