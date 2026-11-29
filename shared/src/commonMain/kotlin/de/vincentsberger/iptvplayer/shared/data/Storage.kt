@@ -138,10 +138,11 @@ class Storage(private val kv: KeyValueStore) {
 
     /**
      * Bis Version 2.4 gab es keine Profile – einmalig ein Profil anlegen und Favoriten, Verlauf und Suchen jedes
-     * Anbieters dorthin umziehen. Läuft nur, solange die Profilliste fehlt; ein zweiter Start ändert nichts.
+     * Anbieters dorthin umziehen. Läuft nur, solange die Profilliste fehlt (oder leer/kaputt ist – dann wird sie
+     * repariert statt beim Start abzustürzen); ein zweiter Start ändert nichts.
      */
     private fun migrateProfiles() {
-        if (kv.getString("profiles") != null) return
+        if (profiles().isNotEmpty()) return
         val first = Profile("1", DEFAULT_PROFILE_NAME)
         writeProfiles(listOf(first))
         kv.putString("activeProfile", first.id)

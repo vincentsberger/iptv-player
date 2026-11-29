@@ -76,8 +76,9 @@ class MainActivity : ComponentActivity() {
         val link = pendingLink ?: return
         pendingLink = null
         val vm = ViewModelProvider(this)[AppHolder::class.java].state
-        vm.skipProfileChoice() // Link vom Startbildschirm: Folge des aktiven Profils, nicht erst fragen, wer schaut
-        vm.resumeFromHistory { WatchNext.id(vm.activeAccountId, it.item) == link }
+        // Link vom Startbildschirm: Folge des aktiven Profils, nicht erst fragen, wer schaut. Erst abspielen, dann die
+        // Auswahl schließen – so startet der letzte Sender nicht davor; ohne Treffer bleibt die Frage offen.
+        if (vm.resumeFromHistory { WatchNext.id(vm.activeAccountId, it.item) == link }) vm.skipProfileChoice()
     }
 
     // Läuft die App schon, landet der Link hier (singleTask) statt in einer zweiten Instanz.

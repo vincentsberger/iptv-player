@@ -65,9 +65,11 @@ class ProfileStore(
         profileChoicePending = false
     }
 
-    /** Nach langer Pause sitzt vielleicht jemand anderes vor dem Fernseher – dann erneut fragen. */
-    internal fun onAppResumed(backgroundMillis: Long) {
-        if (profiles.size >= 2 && backgroundMillis > PROFILE_ASK_MS) profileChoicePending = true
+    /** Nach langer Pause sitzt vielleicht jemand anderes vor dem Fernseher – dann erneut fragen. true = fragt. */
+    internal fun onAppResumed(backgroundMillis: Long): Boolean {
+        if (profiles.size < 2 || backgroundMillis <= PROFILE_ASK_MS) return false
+        profileChoicePending = true
+        return true
     }
 
     private fun refresh() {

@@ -1,12 +1,16 @@
 package de.vincentsberger.iptvplayer.shared
 
+import de.vincentsberger.iptvplayer.shared.data.HistoryEntry
+import de.vincentsberger.iptvplayer.shared.data.Item
 import de.vincentsberger.iptvplayer.shared.data.Section
 import de.vincentsberger.iptvplayer.shared.data.Storage
 import de.vincentsberger.iptvplayer.shared.testing.InMemoryKeyValueStore
+import de.vincentsberger.iptvplayer.shared.testing.SampleData
 import de.vincentsberger.iptvplayer.shared.testing.testAppState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /** Profile: eigener Verlauf je Person, gemeinsame Filter – und wann die App fragt, wer schaut. */
@@ -115,5 +119,43 @@ class ProfileSwitchTest {
         val app = testAppState()
         app.onAppResumed(120 * minute)
         assertFalse(app.profileChoicePending)
+    }
+
+    /** Profil 1 hat ZDF zuletzt gesehen, Profil 2 nichts; „mit letztem Sender starten“ ist an. */
+    private fun kvWithLastChannelInProfile1(): InMemoryKeyValueStore {
+        val kv = InMemoryKeyValueStore()
+        val storage = Storage(kv)
+        storage.saveAccount(SampleData.account)
+        val zdf = Item("2", "ZDF", null, "1", "http://tv.example/live/user/pass/2.ts", Section.LIVE)
+        storage.saveHistory(listOf(HistoryEntry(zdf, 0, 0, 1)))
+        storage.startWithLastChannel = true
+        storage.addProfile("Anna")
+        return kv
+    }
+
+    @Test
+    fun askingAfterPauseClosesThePlayer() {
+        val app = twoProfiles()
+        app.play(app.section(Section.MOVIES).items, 0)
+        assertIs<Screen.Player>(app.screen)
+        app.onAppResumed(31 * minute)
+        assertEquals(Screen.Home, app.screen, "sonst liefe nach der Wahl der Film der vorigen Person weiter")
+    }
+
+    @Test
+    fun lastChannelWaitsForProfileChoiceAndUsesTheChosenProfile() {
+        val app = testAppState(kv = kvWithLastChannelInProfile1())
+        assertTrue(app.profileChoicePending)
+        assertEquals(Screen.Home, app.screen, "kein Sender hinter der Auswahl")
+        app.switchProfile("2")
+        assertEquals(Screen.Home, app.screen, "Anna hat noch keinen Sender gesehen")
+    }
+
+    @Test
+    fun lastChannelStartsAfterKeepingTheProfile() {
+        val app = testAppState(kv = kvWithLastChannelInProfile1())
+        app.skipProfileChoice()
+        val player = assertIs<Screen.Player>(app.screen)
+        assertEquals("ZDF", player.items[player.index].name)
     }
 }

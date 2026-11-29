@@ -122,4 +122,14 @@ class ProfileStorageTest {
         storage.removeAccount(a)
         assertTrue(kv.values.keys.none { it.startsWith("a:$a:") })
     }
+
+    @Test
+    fun emptyOrBrokenProfileListIsRepairedInsteadOfCrashing() {
+        listOf("[]", "{kaputt").forEach { broken ->
+            kv.putString("profiles", broken)
+            val repaired = Storage(kv)
+            assertEquals(listOf(Profile("1", "Ich")), repaired.profiles())
+            assertEquals("1", repaired.activeProfileId)
+        }
+    }
 }

@@ -153,6 +153,16 @@ class AppState(
     private val catalog: CatalogStore = CatalogStore(store, library, favs, dashboard),
 ) : Settings by settings, Library by library, Epg by epg, MediaDetails by media, Favorites by favs,
     Dashboard by dashboard, Catalog by catalog, Profiles by profileStore {
+    override fun switchProfile(id: String) {
+        profileStore.switchProfile(id)
+        startLastChannelIfWanted()
+    }
+
+    override fun skipProfileChoice() {
+        profileStore.skipProfileChoice()
+        startLastChannelIfWanted()
+    }
+
     private fun repoFor(account: Account) = newRepository(account, playlistCache(accountId(account)))
 
     /** Aktiver Anbieter – liegt in [Session], damit die Stores ihn ohne AppState kennen. */
@@ -183,7 +193,8 @@ class AppState(
 
     /** Nach dem Laden von Live TV: zuletzt gesehenen Sender starten (Liste = alle Sender, damit Zappen geht). */
     private fun startLastChannelIfWanted() {
-        if (!startChannelPending) return
+        // Erst wenn feststeht, wer schaut – der Sender gehört zum Verlauf des gewählten Profils.
+        if (!startChannelPending || profileChoicePending) return
         startChannelPending = false
         val last = history.firstOrNull { it.item.section == Section.LIVE }?.item ?: return
         val all = section(Section.LIVE).items
@@ -373,7 +384,8 @@ class AppState(
 
     /** Rückkehr in die App (Android TV): nach mehr als einer Stunde im Hintergrund wie ein neuer Start behandeln. */
     fun onAppResumed(backgroundMillis: Long) {
-        profileStore.onAppResumed(backgroundMillis)
+        // Fragt die App, wer schaut, schließt sie den Player – sonst liefe danach der Film der vorigen Person weiter.
+        if (profileStore.onAppResumed(backgroundMillis) && repo != null) { stack.clear(); stack.add(Screen.Home) }
         if (backgroundMillis <= RESUME_RESTART_MS || repo == null) return
         stack.clear(); stack.add(Screen.Home)
         startChannelPending = store.startWithLastChannel
