@@ -123,6 +123,8 @@ class Repository(
         val itemKey = "$itemAction.json"
         if (fromCache) readXtreamCache(client, section)?.let { return it }
         val catText = client.fetch(catAction)
+        // Kategorien zuerst prüfen: kaputt → Fehler, bevor irgendetwas geschrieben wird (alter Stand bleibt Rückfall).
+        val categories = client.parseCategories(catText)
         // Einträge stückweise lesen und dabei gepackt mitschreiben – große Listen nie ganz als Text im Speicher.
         // Abgeschnittene Antwort → TvException, der alte Zwischenspeicher bleibt.
         val items = client.readList(itemAction) { reader ->
@@ -130,7 +132,7 @@ class Repository(
         }
         // Kategorien nur zusammen mit den Einträgen speichern. Speicherfehler: frisch geladen gilt trotzdem.
         if (items.isNotEmpty()) runCatching { playlistCache.writeText(catKey, catText) }
-        return SectionLoad(client.parseCategories(catText), items)
+        return SectionLoad(categories, items)
     }
 
     private fun readXtreamCache(client: XtreamClient, section: Section): SectionLoad? {

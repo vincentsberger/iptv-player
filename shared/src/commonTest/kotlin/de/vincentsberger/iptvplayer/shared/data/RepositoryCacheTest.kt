@@ -52,6 +52,19 @@ class RepositoryCacheTest {
         assertEquals(before, cache.entries.getValue("get_live_streams.json"))
     }
 
+    /** Kaputte Kategorien: Fehler, bevor etwas geschrieben wird – der alte Stand bleibt als Rückfall lesbar. */
+    @Test
+    fun brokenCategoriesKeepCache() = runTest {
+        repo().load(Section.LIVE)
+        val before = cache.entries.toMap()
+        val http = SampleData.http(mapOf(
+            "get_live_categories" to """[{"category_id":"1","category_name":"Nachr""",
+            "get_live_streams" to """[{"stream_id":9,"name":"Neu","category_id":"1"}]""",
+        ))
+        assertFailsWith<TvException> { repo(http).load(Section.LIVE) }
+        assertEquals(before, cache.entries.toMap())
+    }
+
     @Test
     fun emptyItemsWriteNothing() = runTest {
         repo(SampleData.http(mapOf("get_live_streams" to "[]"))).load(Section.LIVE)
