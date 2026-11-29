@@ -3,7 +3,7 @@
 Welche Oberfläche was kann. Die drei Oberflächen teilen nur die Logik (`shared`), nicht die UI – eine Funktion gilt
 erst als vorhanden, wenn die jeweilige Oberfläche sie anbietet.
 
-**Stand:** 28.11.2026, `master` nach #46 (aus dem Code erhoben). Offene PRs stehen unter [In Arbeit](#in-arbeit).
+**Stand:** 29.11.2026, `master` nach #46 + #56 TV-Angleichung (aus dem Code erhoben). Offene PRs stehen unter [In Arbeit](#in-arbeit).
 
 ✅ vorhanden · 🟡 teilweise (Notiz) · ❌ fehlt · ➖ bewusst nicht / passt nicht zur Plattform
 
@@ -53,7 +53,7 @@ bewusst weggelassen, wird es ➖ mit Grund.
 | Kategorien inkl. Zuletzt gesehen / Favoriten / Alle | ✅ | ✅ | ✅ | |
 | Landesflaggen | ✅ | ✅ | ✅ | |
 | Jetzt/Danach + Fortschritt | ✅ | ✅ | ✅ | iPhone: in der Liste nur „Jetzt“ |
-| Filterfeld über der Senderliste | ❌ | ✅ | ✅ | |
+| Filterfeld über der Senderliste | ✅ | ✅ | ✅ | sucht in der gewählten Kategorie |
 | Länderfilter | ✅ | ✅ | ✅ | |
 | Programm des Senders, „Sendung verpasst“ | ✅ | ✅ | ✅ | |
 | Programm für M3U-Playlisten (XMLTV) | ❌ | ❌ | ❌ | nur Xtream liefert EPG; `tvg-id`/`url-tvg` werden nicht gelesen |
@@ -98,7 +98,7 @@ bewusst weggelassen, wird es ➖ mit Grund.
 | Schlaf-Timer | ✅ | ✅ | ✅ | |
 | „endet um“ | ✅ | ✅ | ❌ | iPhone: nur Restzeit |
 | Lautstärke in der App | ➖ | ✅ | ✅ | TV regelt die Fernbedienung · iPhone: Wischen rechts |
-| Ton-Verzögerung | ❌ | ✅ | ❌ | |
+| Ton-Verzögerung | ➖ | ✅ | ❌ | TV: ExoPlayer ohne fertige Funktion, kein Bedarf |
 | Vollbild umschalten | ➖ | ✅ | ✅ | |
 | Touch-Gesten | ➖ | ➖ | ✅ | |
 | Hoch-/Querformat | ➖ | ➖ | ✅ | |
@@ -120,10 +120,10 @@ bewusst weggelassen, wird es ➖ mit Grund.
 | Funktion | TV | PC | iPhone | Notiz |
 |---|:-:|:-:|:-:|---|
 | Updates aus der App | ✅ | 🟡 | ➖ | PC: prüft und öffnet die Download-Seite, Store-Fassung über den Store · iPhone: Sideloading |
-| Tastenkürzel sichtbar | 🟡 | ✅ | ➖ | TV: Tastenleiste je Element, keine Gesamtübersicht |
+| Tastenkürzel sichtbar | ✅ | ✅ | ➖ | TV: Tastenleiste je Element + Abschnitt „Fernbedienung“ in den Einstellungen |
 | Einstellungen in Abschnitten | ✅ | ✅ | ✅ | PC mit Inhaltsverzeichnis |
 | Farbthemen (4, je Profil) | ✅ | ✅ | ❌ | iPhone bleibt vorerst bei Anthrazit & Bernstein (Farben dort noch fest verdrahtet); Themes und Auswahl liegen in shared |
-| Verlauf löschen: Rückfrage + Rückgängig | ❌ | ✅ | 🟡 | TV löscht sofort · iPhone: Rückfrage, kein Rückgängig (`restoreHistory` liegt in shared) |
+| Verlauf löschen: Rückfrage + Rückgängig | ✅ | ✅ | 🟡 | TV: zweiter Druck statt Dialog · iPhone: Rückfrage, kein Rückgängig (`restoreHistory` liegt in shared) |
 | App-Logo mit Einschalt-Animation | ✅ | ✅ | ✅ | |
 | Diagnose kopieren | ❌ | ❌ | ❌ | geplant, siehe [ROADMAP.md](ROADMAP.md) |
 

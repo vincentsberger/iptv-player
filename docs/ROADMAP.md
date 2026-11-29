@@ -47,6 +47,9 @@ Noch nicht entschieden. Größere Vorhaben warten auf Bedarf (Rückmeldung gern 
 - **Aufnahme** (TV · PC) – Sendungen aus dem Programm aufnehmen und später ansehen.
 - **Mehrere Sender gleichzeitig** (TV · PC) – z. B. vier Spiele nebeneinander; hängt an der Verbindungszahl des Anbieters.
 - **AirPlay** (iPhone) – Wiedergabe auf Apple TV oder AirPlay-Fernseher.
+- **„Verbindung prüfen“** (TV · PC) – im Statistik-Panel: Leitung (Vergleich mit neutralem CDN, nur auf Knopfdruck),
+  Durchsatz gegen Bitrate des Senders und Xtream-Verbindungslimit (`active_cons`/`max_connections`) → ein Satz, ob es
+  an der eigenen Leitung oder am Anbieter liegt.
 
 - **Bereich „Verpasst“** (TV · PC · iPhone) – Sendungen der letzten Tage gesammelt an einer Stelle statt nur im
   Programm einzelner Sender. → [Idee](ideen/2026-11-27-catch-up-bereich.md)
