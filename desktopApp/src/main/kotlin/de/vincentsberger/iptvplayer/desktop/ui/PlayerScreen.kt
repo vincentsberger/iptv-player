@@ -74,6 +74,10 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.foundation.TooltipPlacement
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -555,7 +559,7 @@ fun PlayerScreen(
         if (canvas != null) {
             SwingPanel(background = Color.Black, factory = { canvas }, modifier = Modifier.fillMaxSize())
             PlayerOverlayWindow(canvas, visible = app.screen is Screen.Player) {
-                Box(Modifier.fillMaxSize().then(pointerHandling)) { overlays() }
+                Box(Modifier.fillMaxSize().then(pointerHandling)) { CompositionLocalProvider(LocalCtrlTooltips provides !tracksOpen) { overlays() } }
             }
         } else {
             player.frame?.let { img ->
@@ -563,7 +567,7 @@ fun PlayerScreen(
                 SideEffect { player.markShown(img) }
                 Image(img, null, contentScale = contentScaleOf(videoFit), modifier = Modifier.fillMaxSize())
             }
-            overlays()
+            CompositionLocalProvider(LocalCtrlTooltips provides !tracksOpen) { overlays() }
         }
     }
 }
@@ -613,21 +617,31 @@ private fun TrackMenu(
     }
 }
 
+/** Tooltips der Player-Knöpfe an? Aus, solange ein Menü (Ton & Untertitel) offen ist – sonst legen sie sich darüber. */
+internal val LocalCtrlTooltips = staticCompositionLocalOf { true }
+
+private const val CTRL_TOOLTIP_DELAY_MS = 1_000
+
 @Composable
 @OptIn(ExperimentalFoundationApi::class)
-private fun CtrlButton(icon: ImageVector, label: String, shortcut: String? = null, big: Boolean = false, onClick: () -> Unit) {
-    // Tooltip mit Tastenkürzel: so lernt man die Tastatur beim Klicken nebenbei.
+internal fun CtrlButton(icon: ImageVector, label: String, shortcut: String? = null, big: Boolean = false, onClick: () -> Unit) {
+    val button = @Composable {
+        IconButton(onClick, Modifier.size(if (big) 56.dp else 44.dp).handCursor()) {
+            Icon(icon, label, tint = Color.White, modifier = Modifier.size(if (big) 40.dp else 28.dp))
+        }
+    }
+    if (!LocalCtrlTooltips.current) return button()
+    // Tooltip mit Tastenkürzel: so lernt man die Tastatur beim Klicken nebenbei. Ruhig: fest über dem Knopf statt am
+    // Mauszeiger, und erst nach einer Sekunde Verweilen – beim bloßen Überfahren der Leiste erscheint nichts.
     TooltipArea(
         tooltip = {
             Text(ctrlTooltip(label, shortcut), color = TextColor, fontSize = 13.sp,
                 modifier = Modifier.background(Surface2, Corner).padding(horizontal = 10.dp, vertical = 5.dp))
         },
-        delayMillis = 500,
-    ) {
-        IconButton(onClick, Modifier.size(if (big) 56.dp else 44.dp).handCursor()) {
-            Icon(icon, label, tint = Color.White, modifier = Modifier.size(if (big) 40.dp else 28.dp))
-        }
-    }
+        delayMillis = CTRL_TOOLTIP_DELAY_MS,
+        tooltipPlacement = TooltipPlacement.ComponentRect(Alignment.TopCenter, Alignment.TopCenter, DpOffset(0.dp, (-8).dp)),
+        content = button,
+    )
 }
 
 
