@@ -8,7 +8,15 @@ Gilt für TV-, PC- und iPhone-App. Quelle der Werte: `shared/src/commonMain/kotl
 nur Auswahl-Markierung, „Live“, Hauptaktion, Fortschritt. Fokus warmweiß statt reinweiß – aus 3 m Abstand das
 deutlichste Signal, blendet abends aber weniger.
 
-## Farben (WCAG geprüft, siehe PaletteTest)
+## Farbthemen (seit 2026-11-29)
+Anthrazit & Bernstein ist Standard, Marke (App-Icon, Logo-Animation, Android-Startfenster) und gilt auf dem iPhone.
+Wählbar je Profil auf TV und PC, gleiche Rollen und Kontrastregeln (Werte in `Palette.kt`):
+- **Schiefer & Eisblau** – heller, blaugrau, Akzent Eisblau `#7CC4FA`; Danger heller (`#FF9488`), weil Rot auf den helleren Flächen sonst < 4,5:1.
+- **Nachtblau & Petrol** – dunkel und kühl, Akzent Petrol `#2EC4B6`.
+- **OLED-Schwarz** – Grund reines Schwarz, Bernstein bleibt Akzent.
+`Shade` (Abdunkelung über Video) bleibt am TV in jedem Thema gleich.
+
+## Farben des Standards (WCAG geprüft, siehe PaletteTest)
 | Rolle | Hex |
 |---|---|
 | bg-deep | #141210 |
@@ -43,4 +51,5 @@ deutlichste Signal, blendet abends aber weniger.
 - Indigo/Blau-Verlauf (ursprünglich), „Programmheft“ (Bernstein + Instrument Serif – die Serife, nicht das
   Bernstein), Nachtblau/Koralle, Tiefgrün/Messing, Hell.
 - „Graphit + Signalrot“ (v2.0): Signalrot schaffte auf Karten nur 4,6:1, auf surface2 3,95:1; Fokus in Reinweiß blendete.
-- Weitere Alternativen (2026-11-24): Nachtblau & Petrol, OLED-Schwarz & Eisblau, Aubergine & Koralle.
+- Weitere Alternativen (2026-11-24): Aubergine & Koralle, OLED-Schwarz & Eisblau (Nachtblau & Petrol und OLED-Schwarz mit
+  Bernstein kamen 2026-11-29 als wählbare Themes zurück, siehe oben).

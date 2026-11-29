@@ -170,6 +170,16 @@ class Storage(private val kv: KeyValueStore) {
         }
         set(v) = kv.putString("activeProfile", v)
 
+    /**
+     * Farbthema des aktiven Profils (Enum-Name, null = Standard). Gehört zur Person, nicht zum Anbieter – deshalb
+     * „p:<profil>:theme“ statt der anbieterbezogenen [PER_PROFILE_KEYS].
+     */
+    var colorTheme: String?
+        get() = kv.getString(themeKey(activeProfileId))
+        set(v) = kv.putString(themeKey(activeProfileId), v)
+
+    private fun themeKey(profileId: String) = "p:$profileId:theme"
+
     /** Neues Profil anlegen; null bei leerem Namen. Die Kennung ist die höchste bisherige plus eins. */
     fun addProfile(name: String): Profile? {
         val clean = profileName(name) ?: return null
@@ -193,6 +203,7 @@ class Storage(private val kv: KeyValueStore) {
         if (all.size <= 1 || all.none { it.id == id }) return false
         val wasActive = activeProfileId == id
         accounts().forEach { acc -> PER_PROFILE_KEYS.forEach { kv.putString(profileKey(acc.id, id, it), null) } }
+        kv.putString(themeKey(id), null) // die Kennung wird wiederverwendet – ein neues Profil soll nichts erben
         val rest = all.filterNot { it.id == id }
         writeProfiles(rest)
         if (wasActive) activeProfileId = rest.first().id

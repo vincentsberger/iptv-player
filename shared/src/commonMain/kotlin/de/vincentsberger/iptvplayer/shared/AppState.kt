@@ -148,7 +148,7 @@ class AppState(
     private val epg: EpgStore = EpgStore(session, scope, clock, localTime),
     private val media: MediaInfoStore = MediaInfoStore(session, library, scope),
     private val favs: HistoryStore = HistoryStore(store, library, clock),
-    private val profileStore: ProfileStore = ProfileStore(store, favs),
+    private val profileStore: ProfileStore = ProfileStore(store, favs, settings),
     private val dashboard: DashboardStore = DashboardStore(session, store, library, clock, scope),
     private val catalog: CatalogStore = CatalogStore(store, library, favs, dashboard),
 ) : Settings by settings, Library by library, Epg by epg, MediaDetails by media, Favorites by favs,

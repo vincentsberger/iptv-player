@@ -161,21 +161,27 @@ import de.vincentsberger.iptvplayer.shared.brand.loadStep
  * Bernstein nur als Signal (Auswahl, Live, Hauptaktion). Schrift Archivo, Ziffern in IBM Plex Mono.
  * Farbwerte und Kontrastprüfung (WCAG ≥ 4,5:1 auf allen Flächen): shared/Palette.kt und PaletteTest.
  */
-class Palette(
-    val bg: Color, val surface1: Color, val surface2: Color, val line: Color,
-    val text: Color, val muted: Color, val signal: Color, val onSignal: Color, val danger: Color,
+data class Palette(
+    val bgDeep: Color, val bg: Color, val surface1: Color, val surface2: Color, val line: Color,
+    val text: Color, val textSoft: Color, val muted: Color, val signal: Color, val onSignal: Color, val danger: Color, val focusBg: Color,
     val font: FontFamily, val mono: FontFamily,
 )
 
 private fun archivo(w: Int, weight: FontWeight) = Font("font/Archivo-$w.ttf", weight)
 
-val Anthrazit = Palette(
-    // Farben aus der gemeinsamen Palette (shared/Palette.kt, Kontraste dort per Test geprüft) – wie TV und iPhone.
-    bg = Color(Tokens.Bg), surface1 = Color(Tokens.Surface1), surface2 = Color(Tokens.Surface2), line = Color(Tokens.Line),
-    text = Color(Tokens.Text), muted = Color(Tokens.Muted), signal = Color(Tokens.Signal), onSignal = Color(Tokens.OnSignal), danger = Color(Tokens.Danger),
-    font = FontFamily(archivo(400, FontWeight.Normal), archivo(500, FontWeight.Medium), archivo(600, FontWeight.SemiBold), archivo(700, FontWeight.Bold)),
-    mono = FontFamily(Font("font/IBMPlexMono-400.ttf", FontWeight.Normal)),
+private val ArchivoFamily = FontFamily(
+    archivo(400, FontWeight.Normal), archivo(500, FontWeight.Medium), archivo(600, FontWeight.SemiBold), archivo(700, FontWeight.Bold),
 )
+private val MonoFamily = FontFamily(Font("font/IBMPlexMono-400.ttf", FontWeight.Normal))
+
+/** PC-Palette aus einem Farbthema (shared/Palette.kt, Kontraste dort per Test geprüft) – wie am TV; Schrift in jedem Thema gleich. */
+fun desktopPalette(p: Tokens): Palette = Palette(
+    bgDeep = Color(p.bgDeep), bg = Color(p.bg), surface1 = Color(p.surface1), surface2 = Color(p.surface2), line = Color(p.line),
+    text = Color(p.text), textSoft = Color(p.textSoft), muted = Color(p.muted), signal = Color(p.signal), onSignal = Color(p.onSignal),
+    danger = Color(p.danger), focusBg = Color(p.focusBg), font = ArchivoFamily, mono = MonoFamily,
+)
+
+val Anthrazit = desktopPalette(Tokens.Anthrazit)
 
 val LocalPalette = staticCompositionLocalOf { Anthrazit }
 
@@ -201,11 +207,13 @@ fun Modifier.panel(): Modifier = composed {
 
 // Kurzzugriffe auf die aktive Palette. Bg/Surface1/Surface2 unterscheiden sich kaum –
 // Auswahl deshalb nie nur über die Fläche, immer zusätzlich mit Signal-Markierung.
+val BgDeep: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.bgDeep
 val Bg: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.bg
 val Surface1: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.surface1
 val Surface2: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.surface2
 val Line: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.line
 val TextColor: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.text
+val TextSoft: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.textSoft
 val Muted: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.muted
 val Signal: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.signal
 val OnSignal: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.onSignal
@@ -294,8 +302,8 @@ fun Masthead(size: TextUnit = 21.sp, modifier: Modifier = Modifier) {
     }
 }
 
-/** Fokusrahmen: warmweiß wie der Fokus der TV-App (Style-Lock `focus-bg`). */
-val FocusRing = Color(Tokens.FocusBg)
+/** Fokusrahmen: hell wie der Fokus der TV-App (Style-Lock `focus-bg` des aktiven Themas). */
+val FocusRing: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.focusBg
 
 /**
  * Rahmen um das fokussierte Element – nur nach Tastaturbedienung ([KeyboardState.keyboardMode]), nicht nach Klicks

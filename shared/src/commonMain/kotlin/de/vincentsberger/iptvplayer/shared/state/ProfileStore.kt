@@ -31,6 +31,7 @@ interface Profiles {
 class ProfileStore(
     private val store: Storage,
     private val favs: HistoryStore,
+    private val settings: SettingsStore,
 ) : Profiles {
 
     override var profiles by mutableStateOf(store.profiles()); private set
@@ -42,6 +43,7 @@ class ProfileStore(
         store.activeProfileId = id
         refresh()
         favs.reloadForAccount()
+        settings.reloadColorTheme()
         profileChoicePending = false
     }
 
@@ -53,7 +55,7 @@ class ProfileStore(
         val wasActive = activeProfile.id == id
         if (!store.removeProfile(id)) return false
         refresh()
-        if (wasActive) favs.reloadForAccount()
+        if (wasActive) { favs.reloadForAccount(); settings.reloadColorTheme() }
         return true
     }
 

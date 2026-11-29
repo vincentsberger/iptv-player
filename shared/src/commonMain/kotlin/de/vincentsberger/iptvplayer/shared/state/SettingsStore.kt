@@ -3,6 +3,7 @@ package de.vincentsberger.iptvplayer.shared.state
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import de.vincentsberger.iptvplayer.shared.ColorTheme
 import de.vincentsberger.iptvplayer.shared.HomeRow
 import de.vincentsberger.iptvplayer.shared.LatestRelease
 import de.vincentsberger.iptvplayer.shared.UpdatePlatform
@@ -17,6 +18,8 @@ import de.vincentsberger.iptvplayer.shared.orderedHomeRows
 /** Geräteweite Einstellungen: Komfort, Wiedergabe, Startseiten-Reihen, Updates, Schlaf-Timer. */
 interface Settings {
     var sortAz: Boolean
+    /** Farbthema des aktiven Profils; wechselt mit dem Profil. */
+    var colorTheme: ColorTheme
     var sortByYear: Boolean
     var playerLandscape: Boolean
     var startWithLastChannel: Boolean
@@ -54,6 +57,12 @@ class SettingsStore(private val store: Storage, private val clock: () -> Long) :
 
     private var sortAzState by mutableStateOf(store.sortAz)
     override var sortAz: Boolean get() = sortAzState; set(v) { sortAzState = v; store.sortAz = v }
+
+    private var colorThemeState by mutableStateOf(ColorTheme.fromName(store.colorTheme))
+    override var colorTheme: ColorTheme get() = colorThemeState; set(v) { colorThemeState = v; store.colorTheme = v.name }
+
+    /** Nach einem Profilwechsel: Thema der nun aktiven Person lesen. */
+    fun reloadColorTheme() { colorThemeState = ColorTheme.fromName(store.colorTheme) }
 
     // ---------- Startseite: Reihenfolge und Sichtbarkeit der Reihen ----------
 

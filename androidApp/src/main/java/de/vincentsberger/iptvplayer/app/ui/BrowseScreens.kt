@@ -1,5 +1,9 @@
 package de.vincentsberger.iptvplayer.app.ui
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import de.vincentsberger.iptvplayer.shared.Palette
+import de.vincentsberger.iptvplayer.shared.ColorTheme
 import de.vincentsberger.iptvplayer.shared.dashboardNeedsToggle
 import de.vincentsberger.iptvplayer.shared.dashboardOptionsShown
 import androidx.compose.material.icons.rounded.Theaters
@@ -341,6 +345,7 @@ fun SettingsScreen(vm: AppState) {
             TvButton("Anbieter hinzufügen", Modifier.testTag("account:add"), icon = Icons.Rounded.Add) { vm.addAccount() }
         }
         ProfileSettings(vm)
+        ColorThemeSettings(vm)
         ComfortSettings(vm)
         UpdateSettings(vm)
         val context = LocalContext.current
@@ -417,6 +422,33 @@ private fun CountrySettings(vm: AppState, s: Section) {
             val label = listOfNotNull("✓".takeIf { on }, flagOf(option.tag), option.tag, option.count.toString()).joinToString(" ")
             TvButton(label, Modifier.testTag("$tagPrefix${option.tag}"), selected = on) { vm.toggleCountry(s, option.tag) }
         }
+    }
+}
+
+/** Farbthema des aktiven Profils: wirkt sofort; die Farbprobe zeigt Grund und Akzent des Themas. */
+@Composable
+private fun ColorThemeSettings(vm: AppState) {
+    SettingsPanel("Farben") {
+        Text("Gilt für das aktive Profil.", color = Muted, fontSize = 15.sp)
+        ColorTheme.entries.forEach { theme ->
+            val on = theme == vm.colorTheme
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                ThemeSwatch(theme.palette)
+                // ✓ im Text: im Fokus sind alle Knöpfe hell, die Auswahl muss trotzdem erkennbar bleiben.
+                TvButton(listOfNotNull("✓".takeIf { on }, theme.label).joinToString(" "), Modifier.testTag("setting:theme:${theme.name}"), selected = on) {
+                    vm.colorTheme = theme
+                }
+            }
+        }
+    }
+}
+
+/** Kleine Probe eines Themas: Grundfläche mit Akzentstreifen, gerahmt in der Linienfarbe des aktiven Themas. */
+@Composable
+private fun ThemeSwatch(palette: Palette) {
+    Row(Modifier.size(width = 44.dp, height = 28.dp).border(1.dp, Line, SmallCorner).clip(SmallCorner)) {
+        Box(Modifier.weight(2f).fillMaxHeight().background(Color(palette.bg)))
+        Box(Modifier.weight(1f).fillMaxHeight().background(Color(palette.signal)))
     }
 }
 

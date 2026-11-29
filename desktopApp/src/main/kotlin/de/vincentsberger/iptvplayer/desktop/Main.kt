@@ -24,7 +24,7 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import de.vincentsberger.iptvplayer.desktop.ui.AppTheme
-import de.vincentsberger.iptvplayer.desktop.ui.Anthrazit
+import de.vincentsberger.iptvplayer.desktop.ui.desktopPalette
 import de.vincentsberger.iptvplayer.desktop.ui.PlayerScreen
 import de.vincentsberger.iptvplayer.shared.AppState
 import de.vincentsberger.iptvplayer.shared.data.FileKeyValueStore
@@ -107,13 +107,16 @@ fun main() {
             fullscreen.window = window
             minimumSize(memory.work).let { (w, h) -> window.minimumSize = Dimension(w, h) }
             // Fenster selbst dunkel statt Weiß: Beim Überblenden, Starten und Vergrößern blitzt sonst kurz Weiß durch.
-            java.awt.Color(Anthrazit.bg.toArgb()).let { window.background = it; window.contentPane.background = it }
+            // Fenstergrund folgt dem Farbthema (auch beim Wechsel in den Einstellungen).
+            val palette = remember(app.colorTheme) { desktopPalette(app.colorTheme.palette) }
+            // Direkt beim Komponieren statt im Effekt: ein Effekt käme erst nach dem ersten Bild – genau dann blitzte es.
+            java.awt.Color(palette.bg.toArgb()).let { window.background = it; window.contentPane.background = it }
             // Fenster verlässt den Vordergrund (z. B. Strg+Alt+…): Das Loslassen von Strg kommt hier nie an.
             val active = LocalWindowInfo.current.isWindowFocused
             LaunchedEffect(active) { if (!active) keyboard.ctrlHeld = false }
             CompositionLocalProvider(
                 LocalKeyboard provides keyboard, LocalMainWindow provides window, LocalWindowRebuild provides fullscreen.beforeRebuild,
-            ) { AppTheme {
+            ) { AppTheme(palette) {
                 Box(
                     Modifier.fillMaxSize()
                         // Klick → Mausbedienung (Fokusrahmen aus); Zurück-Taste der Maus schließt das Detail-Fenster wie Esc.

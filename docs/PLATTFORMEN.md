@@ -122,6 +122,7 @@ bewusst weggelassen, wird es ➖ mit Grund.
 | Updates aus der App | ✅ | 🟡 | ➖ | PC: prüft und öffnet die Download-Seite, Store-Fassung über den Store · iPhone: Sideloading |
 | Tastenkürzel sichtbar | 🟡 | ✅ | ➖ | TV: Tastenleiste je Element, keine Gesamtübersicht |
 | Einstellungen in Abschnitten | ✅ | ✅ | ✅ | PC mit Inhaltsverzeichnis |
+| Farbthemen (4, je Profil) | ✅ | ✅ | ❌ | iPhone bleibt vorerst bei Anthrazit & Bernstein (Farben dort noch fest verdrahtet); Themes und Auswahl liegen in shared |
 | Verlauf löschen: Rückfrage + Rückgängig | ❌ | ✅ | 🟡 | TV löscht sofort · iPhone: Rückfrage, kein Rückgängig (`restoreHistory` liegt in shared) |
 | App-Logo mit Einschalt-Animation | ✅ | ✅ | ✅ | |
 | Diagnose kopieren | ❌ | ❌ | ❌ | geplant, siehe [ROADMAP.md](ROADMAP.md) |

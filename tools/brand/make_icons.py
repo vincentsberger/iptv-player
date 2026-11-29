@@ -15,10 +15,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 
 
 def palette():
-    """Farben aus shared/Palette.kt – dieselbe Quelle wie alle Oberflächen (`const val Name = 0xAARRGGBB`)."""
+    """Farben des Standard-Themes aus shared/Palette.kt (`val Anthrazit = Palette(name = 0xAARRGGBB, …)`) – dieselbe
+    Quelle wie alle Oberflächen. Die Schlüssel beginnen groß wie früher (`bgDeep` → `BgDeep`)."""
     import re
     src = open(os.path.join(ROOT, "shared/src/commonMain/kotlin/de/vincentsberger/iptvplayer/shared/Palette.kt")).read()
-    return {n: "#" + v for n, v in re.findall(r"const val (\w+) = 0x[0-9A-Fa-f]{2}([0-9A-Fa-f]{6})", src)}
+    block = re.search(r"val Anthrazit = Palette\((.*?)\n\s*\)", src, re.S).group(1)
+    return {n[0].upper() + n[1:]: "#" + v for n, v in re.findall(r"(\w+) = 0x[0-9A-Fa-f]{2}([0-9A-Fa-f]{6})", block)}
 
 
 _P = palette()
