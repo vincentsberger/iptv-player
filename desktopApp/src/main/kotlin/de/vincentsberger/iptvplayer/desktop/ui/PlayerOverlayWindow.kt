@@ -63,9 +63,15 @@ internal fun PlayerOverlayWindow(target: Component, visible: Boolean, content: @
             // trotzdem nicht, weil es nur bei aktivem Hauptfenster sichtbar ist (OverlayFollower).
             type = Window.Type.POPUP
             setContent {
+                // Eigene Angaben dieses Fensters (Zeichenfläche, Fenster, Dichte …) – nur diese stellt das Overlay selbst bereit.
+                val own = currentCompositionLocalContext
                 CompositionLocalProvider(currentLocals) {
-                    // Fast unsichtbarer Grund: Unter Windows lassen Pixel mit Alpha 0 Klicks zum Fenster darunter durch.
-                    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = OVERLAY_HIT_ALPHA))) { currentContent() }
+                    // Die eigenen wieder darüber: Sonst hängen sich Popups (Tonspur-Menü) über `LocalComposeSceneContext` an die
+                    // Zeichenfläche des Hauptfensters und liegen unsichtbar unter dem nativen Video.
+                    CompositionLocalProvider(own) {
+                        // Fast unsichtbarer Grund: Unter Windows lassen Pixel mit Alpha 0 Klicks zum Fenster darunter durch.
+                        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = OVERLAY_HIT_ALPHA))) { currentContent() }
+                    }
                 }
             }
         }
