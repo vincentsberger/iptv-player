@@ -57,4 +57,11 @@ class TransferCounterTest {
         c.reset()
         assertEquals(null, c.lastUri)
     }
+
+    @Test fun playlistReloadsDoNotReplaceTheSegmentServer() {
+        val c = TransferCounter()
+        c.onTransferStart(OpenedAt("http://edge7.cdn.net/seg/2.ts"), spec, true)
+        c.onTransferStart(OpenedAt("http://portal.tv:8080/live/u/p/1.m3u8?token=x"), spec, true) // Live-Playlist neu geladen
+        assertEquals("http://edge7.cdn.net/seg/2.ts", c.lastUri)
+    }
 }

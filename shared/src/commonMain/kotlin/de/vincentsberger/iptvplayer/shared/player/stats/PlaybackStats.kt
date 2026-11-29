@@ -80,8 +80,8 @@ class StatsSampler {
         lastTimeMs = pulse.timeMs
         meter.sample(raw, progressed, ctx.shouldPlay, ctx.reconnects)
         val history = meter.history
-        val providerHost = hostAndPort(ctx.url)
-        val server = raw.deliveredUrl?.let(::hostAndPort)?.takeIf { it != STATS_DASH } ?: providerHost
+        val providerHost = comparableHost(ctx.url)
+        val server = raw.deliveredUrl?.let(::comparableHost)?.takeIf { it != STATS_DASH } ?: providerHost
         return PlaybackStats(
             quality = connectionQuality(history, ctx.reconnecting, ctx.connectionLost, ctx.isLive, ctx.nearEnd),
             history = history,
@@ -96,3 +96,16 @@ class StatsSampler {
         )
     }
 }
+
+/**
+ * [hostAndPort] in Normalform – Host klein, Standard-Port (http 80, https 443) weggelassen. So meldet OkHttp die gelieferte
+ * Adresse; ohne Angleichen erschiene bei `http://prov.example:80` fälschlich „weitergeleitet von prov.example:80“.
+ */
+private fun comparableHost(url: String): String {
+    val hp = hostAndPort(url)
+    val scheme = url.substringBefore("://").lowercase()
+    if (hp == STATS_DASH || scheme !in DEFAULT_PORTS) return hp
+    return hp.lowercase().removeSuffix(":${DEFAULT_PORTS.getValue(scheme)}")
+}
+
+private val DEFAULT_PORTS = mapOf("http" to 80, "https" to 443)

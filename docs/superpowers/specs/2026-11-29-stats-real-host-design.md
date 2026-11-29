@@ -1,7 +1,7 @@
 # Statistik: tatsächlicher Stream-Server – Design
 
 **Stand:** 2026-11-29 · klein · umgesetzt
-**Plattformen:** TV ✅ · PC ✅ · iPhone ➖ (ginge über das AVPlayer-Zugriffsprotokoll – eigener Schritt)
+**Plattformen:** TV ✅ · PC 🟡 (nur echte HTTP-Weiterleitungen beim Öffnen, siehe Grenzen) · iPhone ❌ (ginge über das AVPlayer-Zugriffsprotokoll – eigener Schritt)
 
 ## Warum
 
@@ -36,3 +36,11 @@ Rucklern ist das die interessante Angabe.
 - shared: Statistik mit/ohne Weiterleitung, gleicher Host → keine Weiterleitungszeile, Zugangsdaten nie im Text.
 - PC: Auslesen der Protokollzeile (nur `redirecting to:`, sonst nichts).
 - TV: `TransferCounter` merkt sich die letzte Netzwerk-Adresse, Cache-Lesen zählt nicht, `reset` leert sie.
+
+## Grenzen (nach Review)
+
+- PC: VLC protokolliert nur echte HTTP-Weiterleitungen, und mitgehört wird nur beim Öffnen. HLS mit Segmenten auf einem
+  CDN ohne Weiterleitung, Weiterleitungen einzelner Segmente und gedrosselte Filme (laufen über den lokalen Proxy) zeigen
+  den Anbieter-Host. Bewusst so gelassen – ein dauerhaftes Debug-Protokoll wäre unnötige Last.
+- TV: neu geladene HLS-Playlists zählen nicht, damit die Anzeige bei Live-HLS nicht zwischen Playlist- und Segment-Server springt.
+

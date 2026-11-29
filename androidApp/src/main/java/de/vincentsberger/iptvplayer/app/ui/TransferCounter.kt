@@ -35,7 +35,9 @@ class TransferCounter : TransferListener {
 
     override fun onTransferInitializing(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) = Unit
     override fun onTransferStart(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) {
-        if (isNetwork) source.uri?.let { lastUri = it.toString() }
+        // Neu geladene HLS-Playlists zählen nicht: sonst spränge die Anzeige bei Live-HLS zwischen Playlist- und Segment-Server.
+        val uri = source.uri?.takeIf { isNetwork && !it.path.orEmpty().endsWith(".m3u8", ignoreCase = true) } ?: return
+        lastUri = uri.toString()
     }
     override fun onBytesTransferred(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean, bytesTransferred: Int) {
         if (active && isNetwork) counted.addAndGet(bytesTransferred.toLong())

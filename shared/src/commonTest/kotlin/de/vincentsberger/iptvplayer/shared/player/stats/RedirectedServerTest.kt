@@ -42,4 +42,14 @@ class RedirectedServerTest {
         assertEquals("Datei auf dem Gerät", s.server)
         assertNull(s.redirectedFrom)
     }
+
+    @Test
+    fun defaultPortAndCaseAreNoRedirect() {
+        // OkHttp meldet die Adresse in Normalform (Host klein, ohne Standard-Port) – das ist keine Weiterleitung.
+        val s = sample("http://Portal.TV:80/live/u/p/1.ts", "http://portal.tv/live/u/p/1.ts")
+        assertEquals("portal.tv", s.server)
+        assertNull(s.redirectedFrom)
+        assertNull(sample("https://cdn.example:443/a.ts", "https://CDN.example/a.ts").redirectedFrom)
+        assertEquals("portal.tv:8080", sample("http://portal.tv:8080/x.ts", "http://portal.tv:8080/y.ts").server, "Nicht-Standard-Port bleibt")
+    }
 }
