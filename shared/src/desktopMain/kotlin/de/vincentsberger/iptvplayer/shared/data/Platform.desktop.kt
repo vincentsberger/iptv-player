@@ -203,21 +203,14 @@ class FilePlaylistCache(
         dir.deleteRecursively()
     }
 
-    private fun file(key: String) = File(dir, "$key.gz")
-
     /** Entpackt direkt in einen Reader – ohne die Datei erst als Byte-Array zu verdoppeln. */
     private fun <T> open(key: String, block: (java.io.BufferedReader) -> T): T? = try {
-        val f = file(key)
+        val f = gzFile(dir, key)
         if (!f.exists()) null
         else java.util.zip.GZIPInputStream(protector.unprotect(f.readBytes()).inputStream()).bufferedReader().use(block)
     } catch (e: Exception) {
         null // beschädigt, abgeschnitten oder von einem anderen Benutzer verschlüsselt: neu laden
     }
-
-    private fun zip(body: (java.io.Writer) -> Unit): ByteArray =
-        java.io.ByteArrayOutputStream().also { bytes ->
-            java.util.zip.GZIPOutputStream(bytes).bufferedWriter().use(body)
-        }.toByteArray()
 
     private fun commit(key: String, zipped: ByteArray) {
         dir.mkdirs()
@@ -225,7 +218,7 @@ class FilePlaylistCache(
         val tmp = File(dir, "$key.gz.tmp")
         tmp.writeBytes(protector.protect(zipped))
         FileKeyValueStore.restrictToOwner(tmp, directory = false)
-        val target = file(key)
+        val target = gzFile(dir, key)
         if (!tmp.renameTo(target)) { target.delete(); tmp.renameTo(target) }
     }
 
@@ -235,3 +228,11 @@ class FilePlaylistCache(
             FilePlaylistCache(File(File(FileKeyValueStore.defaultDir(), "cache"), safePathSegment(accountId).ifEmpty { "_" }))
     }
 }
+
+private fun gzFile(dir: File, key: String) = File(dir, "$key.gz")
+
+/** Packt, was [body] schreibt, im Speicher (gepackt also klein). */
+private fun zip(body: (java.io.Writer) -> Unit): ByteArray =
+    java.io.ByteArrayOutputStream().also { bytes ->
+        java.util.zip.GZIPOutputStream(bytes).bufferedWriter().use(body)
+    }.toByteArray()

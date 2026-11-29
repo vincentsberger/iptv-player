@@ -29,9 +29,7 @@ class PlatformHttpTest {
         }
         try {
             val base = "http://127.0.0.1:${server.address.port}"
-            var count = 0L
-            PlatformHttp.readChars("$base/ok") { r -> val b = CharArray(8192); while (true) { val n = r.read(b); if (n < 0) break; count += n } }
-            assertEquals(2_000_000L, count)
+            assertEquals(2_000_000, PlatformHttp.readChars("$base/ok") { it.readAllText() }.length)
             assertFailsWith<TvException> { PlatformHttp.readChars("$base/err") { } }
         } finally {
             server.stop(0)

@@ -8,6 +8,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import de.vincentsberger.iptvplayer.shared.testing.SampleData
 
 class XtreamClientTest {
 
@@ -329,5 +330,19 @@ class XtreamClientTest {
         val paired = XtreamClient(Account.Xtream("https://tv.example.de", "abcdefghjkmn", "pqrstuvwxyz2", paired = true), http)
         assertEquals(REVOKED, assertFailsWith<TvException> { paired.login() }.message)
         assertEquals(REVOKED, assertFailsWith<TvException> { paired.fetchAccountInfo() }.message)
+    }
+
+    /** Stückweise (kleine Blöcke) geparst ergibt dieselben Einträge wie am Stück. */
+    @Test
+    fun streamedParsingGivesSameItems() {
+        val client = XtreamClient(SampleData.account, SampleData.http())
+        for (section in Section.entries) {
+            val text = SampleData.xtreamResponses.getValue(client.listActions(section).second)
+            val whole = client.parseItems(section, text)
+            assertTrue(whole.isNotEmpty(), "$section")
+            assertEquals(whole, client.parseItems(section, StringCharReader(text, chunk = 7)))
+            val cats = SampleData.xtreamResponses.getValue(client.listActions(section).first)
+            assertEquals(client.parseCategories(cats), client.parseCategories(StringCharReader(cats, chunk = 7)))
+        }
     }
 }

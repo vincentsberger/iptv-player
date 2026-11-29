@@ -123,25 +123,22 @@ class Repository(
         val itemKey = "$itemAction.json"
         if (fromCache) readXtreamCache(client, section)?.let { return it }
         val catText = client.fetch(catAction)
-        val itemText = client.fetch(itemAction)
-        val result = SectionLoad(client.parseCategories(catText), client.parseItems(section, itemText))
-        if (result.items.isNotEmpty()) {
-            // Der Zwischenspeicher ist nur eine Abkürzung: Scheitert das Schreiben (Speicher voll, gesperrte Datei),
-            // gelten die frisch geladenen Daten trotzdem.
-            runCatching {
-                playlistCache.writeText(catKey, catText)
-                playlistCache.writeText(itemKey, itemText)
-            }
+        // Einträge stückweise lesen und dabei gepackt mitschreiben – große Listen nie ganz als Text im Speicher.
+        // Abgeschnittene Antwort → TvException, der alte Zwischenspeicher bleibt.
+        val items = client.readList(itemAction) { reader ->
+            playlistCache.teeChars(itemKey, reader, { client.parseItems(section, it) }) { it.isNotEmpty() }
         }
-        return result
+        // Kategorien nur zusammen mit den Einträgen speichern. Speicherfehler: frisch geladen gilt trotzdem.
+        if (items.isNotEmpty()) runCatching { playlistCache.writeText(catKey, catText) }
+        return SectionLoad(client.parseCategories(catText), items)
     }
 
     private fun readXtreamCache(client: XtreamClient, section: Section): SectionLoad? {
         val (catAction, itemAction) = client.listActions(section)
         val cats = playlistCache.readText("$catAction.json") ?: return null
-        val items = playlistCache.readText("$itemAction.json") ?: return null
         return try {
-            SectionLoad(client.parseCategories(cats), client.parseItems(section, items), fromCache = true)
+            val items = playlistCache.readChars("$itemAction.json") { client.parseItems(section, it) } ?: return null
+            SectionLoad(client.parseCategories(cats), items, fromCache = true)
         } catch (e: Exception) {
             null // unlesbarer Stand
         }

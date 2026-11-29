@@ -134,11 +134,9 @@ class AndroidPlaylistCache(private val dir: java.io.File) : PlaylistCacheStore {
         dir.deleteRecursively()
     }
 
-    private fun file(key: String) = java.io.File(dir, "$key.gz")
-
     /** Entpackt direkt in einen Reader – ohne Byte-Kopie der ganzen Datei (TV-Boxen haben wenig Speicher). */
     private fun <T> open(key: String, block: (java.io.BufferedReader) -> T): T? = try {
-        val f = file(key)
+        val f = cacheFile(dir, key)
         if (!f.exists()) null else java.util.zip.GZIPInputStream(f.inputStream().buffered()).bufferedReader().use(block)
     } catch (e: Exception) {
         null // beschädigt oder abgeschnitten: neu laden
@@ -151,7 +149,7 @@ class AndroidPlaylistCache(private val dir: java.io.File) : PlaylistCacheStore {
         try {
             java.util.zip.GZIPOutputStream(tmp.outputStream().buffered()).bufferedWriter().use(body)
             if (keep()) {
-                val target = file(key)
+                val target = cacheFile(dir, key)
                 if (!tmp.renameTo(target)) { target.delete(); tmp.renameTo(target) }
             }
         } finally {
@@ -164,3 +162,5 @@ class AndroidPlaylistCache(private val dir: java.io.File) : PlaylistCacheStore {
             AndroidPlaylistCache(java.io.File(java.io.File(context.filesDir, "playlist-cache"), safePathSegment(accountId).ifEmpty { "_" }))
     }
 }
+
+private fun cacheFile(dir: java.io.File, key: String) = java.io.File(dir, "$key.gz")

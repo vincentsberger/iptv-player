@@ -89,33 +89,52 @@ class XtreamClient(account: Account.Xtream, private val http: HttpSource = Platf
 
     suspend fun fetch(action: String): String = http.getText(api(action))
 
-    fun parseCategories(text: String): List<Category> =
-        parseJson(text).objects().map { Category(it.str("category_id"), it.str("category_name")) }
+    /** Antwort einer Liste als Zeichenstrom – große Film-/Serienlisten nie ganz als Text im Speicher. */
+    suspend fun <T> readList(action: String, block: (CharReader) -> T): T = http.readChars(api(action), block)
 
-    fun parseItems(section: Section, text: String): List<Item> = when (section) {
-        Section.LIVE -> parseJson(text).objects().mapNotNull {
-            val id = safePathSegment(it.str("stream_id")).ifEmpty { return@mapNotNull null }
-            Item(id, it.str("name"), it.str("stream_icon").ifBlank { null }, it.str("category_id"),
-                "$base/live/$u/$p/$id.$liveExt", Section.LIVE, number = it.str("num").toIntOrNull()?.takeIf { n -> n > 0 },
-                hasEpg = it.str("epg_channel_id").isNotBlank(),
-                archiveDays = if (it.str("tv_archive") == "1") it.str("tv_archive_duration").toIntOrNull() ?: 0 else 0)
+    fun parseCategories(text: String): List<Category> = parseCategories(StringCharReader(text))
+
+    fun parseItems(section: Section, text: String): List<Item> = parseItems(section, StringCharReader(text))
+
+    /** Kategorien stückweise; abgeschnittene/kaputte Antwort → [TvException] ([JsonArrayScanner]). */
+    fun parseCategories(reader: CharReader): List<Category> =
+        mutableListOf<Category>().also { out ->
+            JsonArrayScanner.forEachObject(reader) { out += Category(it.str("category_id"), it.str("category_name")) }
         }
-        Section.MOVIES -> parseJson(text).objects().mapNotNull {
-            val id = safePathSegment(it.str("stream_id")).ifEmpty { return@mapNotNull null }
-            val ext = safeExtension(it.str("container_extension"), "mp4")
-            Item(id, it.str("name"), it.str("stream_icon").ifBlank { null }, it.str("category_id"),
-                "$base/movie/$u/$p/$id.$ext", Section.MOVIES, epochMillis(it.str("added")), it.str("is_adult") == "1",
-                rating = listRating(it.str("rating")), genre = it.str("genre").ifBlank { null })
+
+    /** Einträge stückweise: je Objekt sofort ein [Item], der Rest wird verworfen ([JsonArrayScanner]). */
+    fun parseItems(section: Section, reader: CharReader): List<Item> {
+        val convert: (JsonObject) -> Item? = when (section) {
+            Section.LIVE -> ::liveItem
+            Section.MOVIES -> ::movieItem
+            Section.SERIES -> ::seriesItem
         }
-        Section.SERIES -> parseJson(text).objects().map {
+        return mutableListOf<Item>().also { out -> JsonArrayScanner.forEachObject(reader) { o -> convert(o)?.let(out::add) } }
+    }
+
+    private fun liveItem(it: JsonObject): Item? {
+        val id = safePathSegment(it.str("stream_id")).ifEmpty { return null }
+        return Item(id, it.str("name"), it.str("stream_icon").ifBlank { null }, it.str("category_id"),
+            "$base/live/$u/$p/$id.$liveExt", Section.LIVE, number = it.str("num").toIntOrNull()?.takeIf { n -> n > 0 },
+            hasEpg = it.str("epg_channel_id").isNotBlank(),
+            archiveDays = if (it.str("tv_archive") == "1") it.str("tv_archive_duration").toIntOrNull() ?: 0 else 0)
+    }
+
+    private fun movieItem(it: JsonObject): Item? {
+        val id = safePathSegment(it.str("stream_id")).ifEmpty { return null }
+        val ext = safeExtension(it.str("container_extension"), "mp4")
+        return Item(id, it.str("name"), it.str("stream_icon").ifBlank { null }, it.str("category_id"),
+            "$base/movie/$u/$p/$id.$ext", Section.MOVIES, epochMillis(it.str("added")), it.str("is_adult") == "1",
+            rating = listRating(it.str("rating")), genre = it.str("genre").ifBlank { null })
+    }
+
+    private fun seriesItem(it: JsonObject): Item =
             Item(it.str("series_id"), it.str("name"), it.str("cover").ifBlank { null }, it.str("category_id"), "", Section.SERIES,
                 epochMillis(it.str("last_modified")), it.str("is_adult") == "1", rating = listRating(it.str("rating")),
                 genre = it.str("genre").ifBlank { null },
                 // Sparsam (Fire TV): nur das erste Hintergrundbild und der Trailer, nicht die ganze Liste.
                 backdrop = firstHttpUrl(it["backdrop_path"]), trailer = it.str("youtube_trailer").trim().ifBlank { null },
                 plot = it.str("plot").trim().ifBlank { null })
-        }
-    }
 
     /** Erste http(s)-Adresse aus `backdrop_path` (Liste oder einzelner Wert), sonst null. */
     private fun firstHttpUrl(value: kotlinx.serialization.json.JsonElement?): String? = when (value) {

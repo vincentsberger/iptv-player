@@ -77,7 +77,7 @@ class FilePlaylistCacheTest {
         assertEquals(listOf("a", "b"), cache.readLines("p") { it.toList() })
     }
 
-    private fun readAll(r: CharReader): String = buildString { val b = CharArray(4096); while (true) { val n = r.read(b); if (n < 0) break; appendRange(b, 0, n) } }
+    private fun readAll(r: CharReader): String = r.readAllText()
 
     @Test
     fun streamedTeeRoundTrip() {

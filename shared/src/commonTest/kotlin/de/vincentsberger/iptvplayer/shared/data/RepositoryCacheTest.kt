@@ -6,6 +6,7 @@ import de.vincentsberger.iptvplayer.shared.testing.SampleData
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -40,6 +41,29 @@ class RepositoryCacheTest {
         val loaded = repo().load(Section.LIVE, fromCache = true)
         assertEquals(3, loaded.items.size)
         assertFalse(loaded.fromCache)
+    }
+
+    @Test
+    fun truncatedItemsThrowAndKeepCache() = runTest {
+        repo().load(Section.LIVE)
+        val before = cache.entries.getValue("get_live_streams.json")
+        val truncated = SampleData.http(mapOf("get_live_streams" to """[{"stream_id":1,"name":"A","category_id":"1"},{"str"""))
+        assertFailsWith<TvException> { repo(truncated).load(Section.LIVE) }
+        assertEquals(before, cache.entries.getValue("get_live_streams.json"))
+    }
+
+    @Test
+    fun emptyItemsWriteNothing() = runTest {
+        repo(SampleData.http(mapOf("get_live_streams" to "[]"))).load(Section.LIVE)
+        assertFalse("get_live_streams.json" in cache.entries)
+        assertFalse("get_live_categories.json" in cache.entries)
+    }
+
+    @Test
+    fun streamedLoadWritesBoth() = runTest {
+        val first = repo().load(Section.MOVIES)
+        assertTrue("get_vod_categories.json" in cache.entries && "get_vod_streams.json" in cache.entries)
+        assertEquals(first.items, repo(SampleData.http()).load(Section.MOVIES, fromCache = true).items)
     }
 
     @Test

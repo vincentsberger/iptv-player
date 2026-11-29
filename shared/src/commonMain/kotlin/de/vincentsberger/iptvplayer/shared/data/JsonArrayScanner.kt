@@ -40,34 +40,13 @@ object JsonArrayScanner {
         var c = input.next()
         while (c >= 0 && c.toChar().isWhitespace()) c = input.next()
         if (c != '['.code) return
-        val element = StringBuilder()
-        var depth = 0
-        var inString = false
-        var escaped = false
+        val splitter = Splitter()
         while (true) {
             c = input.next()
             if (c < 0) throw TvException(HttpErrors.INVALID_DATA)
-            val ch = c.toChar()
-            if (inString) {
-                element.append(ch)
-                when {
-                    escaped -> escaped = false
-                    ch == '\\' -> escaped = true
-                    ch == '"' -> inString = false
-                }
-                continue
-            }
-            when {
-                ch == '"' -> { inString = true; element.append(ch) }
-                ch == '{' || ch == '[' -> { depth++; element.append(ch) }
-                depth == 0 && ch == ']' -> { emit(element, onObject); return }
-                depth == 0 && ch == ',' -> emit(element, onObject)
-                ch == '}' || ch == ']' -> {
-                    if (depth == 0) throw TvException(HttpErrors.INVALID_DATA)
-                    depth--
-                    element.append(ch)
-                }
-                else -> element.append(ch)
+            when (splitter.feed(c.toChar())) {
+                Splitter.ELEMENT_END -> emit(splitter.element, onObject)
+                Splitter.ARRAY_END -> { emit(splitter.element, onObject); return }
             }
         }
     }
@@ -82,6 +61,45 @@ object JsonArrayScanner {
             throw TvException(HttpErrors.INVALID_DATA)
         }
         if (parsed is JsonObject) onObject(parsed)
+    }
+
+    /** Zerlegt die Liste in Elemente: zählt Klammertiefe außerhalb von Zeichenketten, Escapes auch über Blockgrenzen. */
+    private class Splitter {
+        val element = StringBuilder()
+        private var depth = 0
+        private var inString = false
+        private var escaped = false
+
+        fun feed(ch: Char): Int {
+            if (inString) {
+                element.append(ch)
+                when {
+                    escaped -> escaped = false
+                    ch == '\\' -> escaped = true
+                    ch == '"' -> inString = false
+                }
+                return CONTINUE
+            }
+            if (depth == 0 && ch == ']') return ARRAY_END
+            if (depth == 0 && ch == ',') return ELEMENT_END
+            track(ch)
+            element.append(ch)
+            return CONTINUE
+        }
+
+        private fun track(ch: Char) {
+            when (ch) {
+                '"' -> inString = true
+                '{', '[' -> depth++
+                '}', ']' -> if (depth == 0) throw TvException(HttpErrors.INVALID_DATA) else depth--
+            }
+        }
+
+        companion object {
+            const val CONTINUE = 0
+            const val ELEMENT_END = 1
+            const val ARRAY_END = 2
+        }
     }
 
     /** Zeichenweiser Zugriff über Blöcke des [CharReader]. */

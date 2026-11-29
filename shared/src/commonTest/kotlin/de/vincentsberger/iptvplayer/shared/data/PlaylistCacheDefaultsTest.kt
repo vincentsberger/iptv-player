@@ -8,7 +8,7 @@ import kotlin.test.assertFailsWith
 /** Mitschreiben beim Lesen über die Standard-Umsetzung (Attrappen, iOS). */
 class PlaylistCacheDefaultsTest {
 
-    private fun readAll(r: CharReader): String = buildString { val b = CharArray(3); while (true) { val n = r.read(b); if (n < 0) break; appendRange(b, 0, n) } }
+    private fun readAll(r: CharReader): String = r.readAllText()
 
     @Test fun teeKeepsWhenAccepted() {
         val cache = InMemoryPlaylistCache()
