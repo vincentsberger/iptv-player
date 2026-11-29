@@ -36,6 +36,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -125,6 +126,9 @@ fun MediaCard(
     val anchor = LocalDetailAnchor.current
     var coords by remember { mutableStateOf<LayoutCoordinates?>(null) }
     val focus = remember { FocusRequester() }
+    // Verschwindet die Kachel (Player statt Startseite, Reihe scrollt weg), darf der Anker nicht auf ihren toten
+    // Requester zeigen – sonst ginge die Fokus-Rückgabe beim Schließen ins Leere (Compose warnt nur noch).
+    DisposableEffect(anchor, focus) { onDispose { if (anchor.tileFocus === focus) anchor.tileFocus = null } }
     val open = {
         coords?.takeIf { it.isAttached }?.let { anchor.tileCenter = it.boundsInWindow().center }
         anchor.tileFocus = focus

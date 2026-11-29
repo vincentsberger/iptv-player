@@ -1,5 +1,10 @@
 package de.vincentsberger.iptvplayer.desktop.ui
 
+import de.vincentsberger.iptvplayer.shared.Tab
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.material3.Text
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -39,5 +44,28 @@ class InitialFocusTest {
         }
         assertEquals(0, warnings, "FocusRequester-Warnungen")
         rule.onNodeWithContentDescription("Schließen").assertIsFocused()
+    }
+
+    /**
+     * Kachel → Detail → Abspielen → zurück → schließen: Die Startseite war zwischendurch weg, die Kachel ist neu
+     * komponiert. Der Fokus soll trotzdem zurückkehren – ohne Warnung für den Requester der alten Kachel.
+     */
+    @Test
+    fun closingDetailAfterPlayingReturnsFocusWithoutWarning() {
+        val app = testAppState().also { it.selectTab(Tab.MOVIES) }
+        rule.setContent { AppTheme { ScreenLayers(app) { Text("player") } } }
+        rule.waitForIdle()
+        val warnings = focusWarnings {
+            rule.onAllNodes(hasText("Dune") and hasClickAction()).onFirst().performClick()
+            rule.waitForIdle()
+            rule.onNode(hasText("Abspielen") and hasClickAction()).performClick()
+            rule.mainClock.advanceTimeBy(600)
+            app.back()
+            rule.mainClock.advanceTimeBy(600)
+            app.back()
+            rule.mainClock.advanceTimeBy(600)
+            rule.waitForIdle()
+        }
+        assertEquals(0, warnings, "FocusRequester-Warnungen")
     }
 }

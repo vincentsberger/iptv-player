@@ -121,7 +121,7 @@ fun DetailLayer(app: AppState) {
     val closeFocus = remember { FocusRequester() }
     // Geschlossen und zurück auf der Startseite: Fokus zurück auf die Kachel, von der aus geöffnet wurde.
     LaunchedEffect(current == null) {
-        if (current == null && app.screen == Screen.Home) anchor.tileFocus?.let { runCatching { it.requestFocus() } }
+        if (current == null && app.screen == Screen.Home) anchor.tileFocus?.requestFocus()
     }
     AnimatedVisibility(
         current != null,
