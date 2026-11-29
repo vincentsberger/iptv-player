@@ -1,6 +1,6 @@
 # Ladebildschirm mit Zwischenständen, Texte unter allen Spinnern – Design
 
-**Stand:** 2026-11-29 · mittel · freigegeben
+**Stand:** 2026-11-29 · mittel · umgesetzt
 **Plattformen:** TV ✅ · PC ✅ · iPhone ➖ (eigener Ladebildschirm „2a“ vorhanden; kann die Zwischenstände aus `shared` später übernehmen)
 
 ## Warum

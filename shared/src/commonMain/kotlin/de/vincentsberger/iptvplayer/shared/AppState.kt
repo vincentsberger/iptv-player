@@ -535,8 +535,8 @@ class AppState(
         val gate = ProgressGate(PROGRESS_INTERVAL_MS)
         return { phase ->
             if (gate.pass(clock(), phase)) scope.launch {
-                val now = sections[s]
-                if (repo === r && now != null && now.loading && now.progress != LoadPhase.Preparing) sections[s] = now.copy(progress = phase)
+                val open = sections[s]?.takeIf { it.loading && it.progress != LoadPhase.Preparing }
+                if (repo === r && open != null) sections[s] = open.copy(progress = phase)
             }
         }
     }
