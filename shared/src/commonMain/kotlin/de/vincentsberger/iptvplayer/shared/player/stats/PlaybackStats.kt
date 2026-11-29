@@ -12,12 +12,17 @@ data class PlaybackStats(
     val streamKind: String,
     /** „2/3“ = zweite von drei Quellen. */
     val source: String,
-    /** Nur `host:port`. */
+    /** Nur `host:port` – der Server, der den Stream nach Weiterleitungen wirklich liefert. */
     val server: String,
+    /** Host der Anbieter-Adresse, wenn der Anbieter auf einen anderen [server] weitergeleitet hat; sonst null. */
+    val redirectedFrom: String? = null,
 )
 
 /** „HLS (m3u8) · Quelle 1/1“ – Art des Streams und welche Quelle spielt. */
 fun streamLine(s: PlaybackStats): String = "${s.streamKind} · Quelle ${s.source}"
+
+/** Zweite Zeile unter „Server“, wenn der Anbieter weitergeleitet hat: „weitergeleitet von portal.tv:8080“. */
+fun redirectNote(s: PlaybackStats): String? = s.redirectedFrom?.let { "weitergeleitet von $it" }
 
 /** Stand von Titel/Quelle beim Messen; Eingaben für [StatsSampler.sample]. */
 data class StatsContext(
@@ -75,6 +80,8 @@ class StatsSampler {
         lastTimeMs = pulse.timeMs
         meter.sample(raw, progressed, ctx.shouldPlay, ctx.reconnects)
         val history = meter.history
+        val providerHost = comparableHost(ctx.url)
+        val server = raw.deliveredUrl?.let(::comparableHost)?.takeIf { it != STATS_DASH } ?: providerHost
         return PlaybackStats(
             quality = connectionQuality(history, ctx.reconnecting, ctx.connectionLost, ctx.isLive, ctx.nearEnd),
             history = history,
@@ -84,7 +91,21 @@ class StatsSampler {
             engine = raw,
             streamKind = streamKind(ctx.url),
             source = ctx.sourceLabel,
-            server = hostAndPort(ctx.url),
+            server = server,
+            redirectedFrom = providerHost.takeIf { it != server && it != STATS_DASH && server != STATS_DASH },
         )
     }
 }
+
+/**
+ * [hostAndPort] in Normalform – Host klein, Standard-Port (http 80, https 443) weggelassen. So meldet OkHttp die gelieferte
+ * Adresse; ohne Angleichen erschiene bei `http://prov.example:80` fälschlich „weitergeleitet von prov.example:80“.
+ */
+private fun comparableHost(url: String): String {
+    val hp = hostAndPort(url)
+    val scheme = url.substringBefore("://").lowercase()
+    if (hp == STATS_DASH || scheme !in DEFAULT_PORTS) return hp
+    return hp.lowercase().removeSuffix(":${DEFAULT_PORTS.getValue(scheme)}")
+}
+
+private val DEFAULT_PORTS = mapOf("http" to 80, "https" to 443)

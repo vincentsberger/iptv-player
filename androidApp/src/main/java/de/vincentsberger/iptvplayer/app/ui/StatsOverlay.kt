@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
+import de.vincentsberger.iptvplayer.shared.player.stats.redirectNote
 import de.vincentsberger.iptvplayer.shared.player.stats.ConnectionQuality
 import de.vincentsberger.iptvplayer.shared.player.stats.PlaybackStats
 import de.vincentsberger.iptvplayer.shared.player.stats.STATS_DASH
@@ -109,7 +110,13 @@ fun StatsPanel(s: PlaybackStats?, modifier: Modifier = Modifier, throttle: Strin
         StatsRow("Video") { Value(s?.let { videoLine(it.engine) } ?: STATS_DASH) }
         StatsRow("Audio") { Value(s?.let { audioLine(it.engine) } ?: STATS_DASH) }
         StatsRow("Stream") { Value(s?.let { streamLine(it) } ?: STATS_DASH) }
-        StatsRow("Server") { Value(s?.server ?: STATS_DASH) }
+        StatsRow("Server") {
+            // Der liefernde Server; nach einer Weiterleitung darunter, von welcher Anbieter-Adresse sie kam.
+            Column {
+                Value(s?.server ?: STATS_DASH)
+                s?.let(::redirectNote)?.let { Text(it, color = Muted, fontSize = 14.sp) }
+            }
+        }
     }
 }
 

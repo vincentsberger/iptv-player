@@ -12,4 +12,6 @@ data class EngineStats(
     val audioCodec: String? = null,
     val audioChannels: Int? = null,
     val audioLanguage: String? = null,
+    /** Adresse, die den Stream nach allen Weiterleitungen wirklich liefert; null = unbekannt. Nur für die Anzeige von Host und Port. */
+    val deliveredUrl: String? = null,
 )

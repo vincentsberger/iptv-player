@@ -85,6 +85,7 @@ class ExoPlaybackEngine(
             audioCodec = a?.let { it.codecs ?: it.sampleMimeType },
             audioChannels = a?.channelCount?.takeIf { it != Format.NO_VALUE },
             audioLanguage = a?.language?.takeIf { it != C.LANGUAGE_UNDETERMINED },
+            deliveredUrl = bytes.lastUri,
         )
     }
 
