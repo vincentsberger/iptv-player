@@ -21,7 +21,9 @@ import java.util.concurrent.Executors
  * Schließt VLC die Verbindung (Spulen, Stopp), endet auch der Abruf beim Anbieter.
  */
 class ThrottlingProxy(private val userAgent: String, private val await: (Int) -> Unit) {
-    private val client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build()
+    // HTTP/1.1: kein „Upgrade: h2c“-Angebot an den Anbieter – manche IPTV-Panels reagieren darauf schlecht.
+    private val client = HttpClient.newBuilder().followRedirects(REDIRECTS).version(HttpClient.Version.HTTP_1_1)
+        .connectTimeout(CONNECT_TIMEOUT).build()
     private var server: HttpServer? = null
 
     /** Startet auf einem freien Port und gibt ihn zurück. */
@@ -76,7 +78,10 @@ class ThrottlingProxy(private val userAgent: String, private val await: (Int) ->
         }
     }
 
-    private companion object {
+    internal companion object {
+        /** Weiterleitungen immer folgen – auch HTTPS-Anbieter, die auf ein HTTP-CDN weiterleiten (VLC direkt täte das auch). */
+        val REDIRECTS: HttpClient.Redirect = HttpClient.Redirect.ALWAYS
+        val CONNECT_TIMEOUT: java.time.Duration = java.time.Duration.ofSeconds(10)
         const val CHUNK = 16 * 1024
         const val HTTP_BAD_REQUEST = 400
         const val HTTP_BAD_GATEWAY = 502
@@ -92,7 +97,10 @@ private const val NETWORK_CACHING_MS = 1500
 private const val VOD_PREFETCH_KIB = 4096
 private const val MS_PER_S = 1000
 
-internal fun vlcSource(url: String, section: Section, limitMbps: Int, startMs: Long, viaProxy: (String) -> String): Pair<String, List<String>> {
+/** Quelle für VLC: [url] (direkt oder über den Zwischenserver), Optionen und ob der Zwischenserver drosselt. */
+internal data class VlcSource(val url: String, val options: List<String>, val viaProxy: Boolean)
+
+internal fun vlcSource(url: String, section: Section, limitMbps: Int, startMs: Long, viaProxy: (String) -> String): VlcSource {
     val vod = section != Section.LIVE
     val options = buildList {
         add(":http-user-agent=${de.vincentsberger.iptvplayer.shared.data.USER_AGENT}")
@@ -102,5 +110,6 @@ internal fun vlcSource(url: String, section: Section, limitMbps: Int, startMs: L
         if (vod) add(":prefetch-buffer-size=$VOD_PREFETCH_KIB")
         if (startMs > 0) add(":start-time=${startMs / MS_PER_S}")
     }
-    return (if (vod && limitMbps > 0) viaProxy(url) else url) to options
+    val throttled = vod && limitMbps > 0
+    return VlcSource(if (throttled) viaProxy(url) else url, options, throttled)
 }

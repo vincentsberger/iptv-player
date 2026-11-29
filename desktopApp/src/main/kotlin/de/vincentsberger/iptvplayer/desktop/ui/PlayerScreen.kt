@@ -504,7 +504,7 @@ fun PlayerScreen(
         StatsLayer(
             panelOpen = statsOpen, stats = c.stats, indicatorOn = app.showConnectionIndicator, barShown = showUi && c.seek.state == null,
             onOpen = { statsOpen = true }, onClose = { statsOpen = false },
-            throttle = throttleLine(app.bandwidthLimitMbps, live = item.section == Section.LIVE),
+            throttle = throttleLine(if (player.throttled) app.bandwidthLimitMbps else 0, live = item.section == Section.LIVE),
         )
     }
 

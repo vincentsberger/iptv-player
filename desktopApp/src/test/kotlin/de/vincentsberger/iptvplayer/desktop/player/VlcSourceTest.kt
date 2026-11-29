@@ -25,6 +25,13 @@ class VlcSourceTest {
         assertTrue(":network-caching=1500" in opts && ":http-reconnect" in opts)
     }
 
+    /** Die Statistik zeigt „gedrosselt“ nur, wenn VLC wirklich über den Zwischenserver liest. */
+    @Test fun reportsWhetherProxyIsUsed() {
+        assertTrue(vlcSource(url, Section.MOVIES, limitMbps = 10, startMs = 0, viaProxy = proxy).viaProxy)
+        assertFalse(vlcSource(url, Section.MOVIES, limitMbps = 0, startMs = 0, viaProxy = proxy).viaProxy)
+        assertFalse(vlcSource(url, Section.LIVE, limitMbps = 10, startMs = 0, viaProxy = proxy).viaProxy)
+    }
+
     @Test fun movieWithoutLimitIsDirectButSmallPrefetch() {
         val (u, opts) = vlcSource(url, Section.SERIES, limitMbps = 0, startMs = 0, viaProxy = proxy)
         assertEquals(url, u)

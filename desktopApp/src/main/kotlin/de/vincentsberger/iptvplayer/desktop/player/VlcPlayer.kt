@@ -304,6 +304,10 @@ class VlcPlayer(val native: Boolean = false) : PlaybackEngine {
     private var preferencesPending = false
 
     /** Schnittstelle der [PlaybackEngine]: spielt [url] (die Quelle des Titels). */
+    /** Liest VLC den laufenden Titel über den drosselnden Zwischenserver? (Statistik zeigt nur dann „gedrosselt“.) */
+    var throttled by mutableStateOf(false)
+        private set
+
     /** Bereich des laufenden Titels: entscheidet über Vorlesepuffer und Zwischenserver (nie bei Live). */
     private var section: Section = Section.LIVE
 
@@ -331,7 +335,8 @@ class VlcPlayer(val native: Boolean = false) : PlaybackEngine {
     }
 
     private fun startMedia(original: String, startMs: Long) {
-        val (url, options) = vlcSource(original, section, Bandwidth.limitMbps, startMs, Bandwidth::proxyUrl)
+        val (url, options, viaProxy) = vlcSource(original, section, Bandwidth.limitMbps, startMs, Bandwidth::proxyUrl)
+        throttled = viaProxy
         player.media().play(url, *options.toTypedArray())
     }
 

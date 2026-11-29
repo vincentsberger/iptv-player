@@ -19,6 +19,7 @@ class ThrottlingProxyTest {
 
     private val data = ByteArray(2_000_000) { (it % 251).toByte() }
     private val aborted = CountDownLatch(1)
+    @Volatile private var upgradeHeader: String? = "nicht gesehen"
     private val origin = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
         // Endloser Strom: nur so merkt der Ursprung einen Abbruch (2 MB passten ganz in die Puffer der lokalen Verbindung).
         createContext("/endless") { ex ->
@@ -26,6 +27,7 @@ class ThrottlingProxyTest {
             try { while (true) ex.responseBody.write(data, 0, 16_384) } catch (_: IOException) { aborted.countDown() }
             ex.close()
         }
+        createContext("/headers") { ex -> upgradeHeader = ex.requestHeaders.getFirst("Upgrade"); ex.sendResponseHeaders(204, -1); ex.close() }
         createContext("/redirect") { ex -> ex.responseHeaders.add("Location", "/file"); ex.sendResponseHeaders(302, -1); ex.close() }
         createContext("/file") { ex ->
             val range = ex.requestHeaders.getFirst("Range")?.let { Regex("bytes=(\\d+)-(\\d+)").find(it) }
@@ -66,6 +68,16 @@ class ThrottlingProxyTest {
         val p = proxied()
         assertEquals(data.size, open(p.urlFor("$base/redirect")).inputStream.readBytes().size)
     }
+
+    /** Kein HTTP/2-Upgrade-Angebot an den Anbieter – manche Panels reagieren darauf schlecht. */
+    @Test fun sendsPlainHttp11() {
+        val p = proxied()
+        open(p.urlFor("$base/headers")).responseCode
+        assertEquals(null, upgradeHeader)
+    }
+
+    /** HTTPS-Anbieter, die auf ein HTTP-CDN weiterleiten, müssen auch über den Zwischenserver laufen. */
+    @Test fun followsRedirectsAcrossSchemes() = assertEquals(java.net.http.HttpClient.Redirect.ALWAYS, ThrottlingProxy.REDIRECTS)
 
     @Test fun throttles() {
         val bucket = TokenBucket().apply { limitBps = 8_000_000 }
