@@ -161,7 +161,7 @@ import de.vincentsberger.iptvplayer.shared.brand.loadStep
  * Bernstein nur als Signal (Auswahl, Live, Hauptaktion). Schrift Archivo, Ziffern in IBM Plex Mono.
  * Farbwerte und Kontrastprüfung (WCAG ≥ 4,5:1 auf allen Flächen): shared/Palette.kt und PaletteTest.
  */
-class Palette(
+data class Palette(
     val bgDeep: Color, val bg: Color, val surface1: Color, val surface2: Color, val line: Color,
     val text: Color, val textSoft: Color, val muted: Color, val signal: Color, val onSignal: Color, val danger: Color, val focusBg: Color,
     val font: FontFamily, val mono: FontFamily,
@@ -169,10 +169,12 @@ class Palette(
 
 private fun archivo(w: Int, weight: FontWeight) = Font("font/Archivo-$w.ttf", weight)
 
-private val ArchivoFamily = FontFamily(archivo(400, FontWeight.Normal), archivo(500, FontWeight.Medium), archivo(600, FontWeight.SemiBold), archivo(700, FontWeight.Bold))
+private val ArchivoFamily = FontFamily(
+    archivo(400, FontWeight.Normal), archivo(500, FontWeight.Medium), archivo(600, FontWeight.SemiBold), archivo(700, FontWeight.Bold),
+)
 private val MonoFamily = FontFamily(Font("font/IBMPlexMono-400.ttf", FontWeight.Normal))
 
-/** PC-Palette aus einem Farbthema (shared/Palette.kt, Kontraste dort per Test geprüft) – wie TV und iPhone; Schrift in jedem Thema gleich. */
+/** PC-Palette aus einem Farbthema (shared/Palette.kt, Kontraste dort per Test geprüft) – wie am TV; Schrift in jedem Thema gleich. */
 fun desktopPalette(p: Tokens): Palette = Palette(
     bgDeep = Color(p.bgDeep), bg = Color(p.bg), surface1 = Color(p.surface1), surface2 = Color(p.surface2), line = Color(p.line),
     text = Color(p.text), textSoft = Color(p.textSoft), muted = Color(p.muted), signal = Color(p.signal), onSignal = Color(p.onSignal),
