@@ -5,7 +5,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import de.vincentsberger.iptvplayer.shared.BrowseOptions
 import de.vincentsberger.iptvplayer.shared.data.Item
-import de.vincentsberger.iptvplayer.shared.splitGenres
 import de.vincentsberger.iptvplayer.shared.data.Section
 import de.vincentsberger.iptvplayer.shared.data.Storage
 
@@ -15,9 +14,11 @@ interface BrowseFilters {
     fun setBrowseOptions(s: Section, o: BrowseOptions)
     /** Genres eines Titels (aus der Liste des Anbieters, zerlegt); null = keine. */
     fun genresOf(item: Item): List<String>?
+    /** Früheren Schalter „neueste zuerst“ übernehmen – TV/PC einmal beim Start (das iPhone hat die Leiste noch nicht). */
+    fun adoptNewestFirst()
 }
 
-class BrowseFiltersStore(private val store: Storage) : BrowseFilters {
+class BrowseFiltersStore(private val store: Storage, private val settings: Settings, private val catalog: CatalogStore) : BrowseFilters {
     /** Zählt hoch, wenn sich Sortierung/Filter ändern – wer [browseOptions] liest, zeichnet dann neu. */
     private var version by mutableIntStateOf(0)
 
@@ -31,5 +32,13 @@ class BrowseFiltersStore(private val store: Storage) : BrowseFilters {
         version++
     }
 
-    override fun genresOf(item: Item): List<String>? = item.genre?.let(::splitGenres)?.takeIf { it.isNotEmpty() }
+    /** Aus dem Genre-Zwischenspeicher des Katalogs – nicht bei jedem Zeichnen neu zerlegen (30 000 Titel). */
+    override fun genresOf(item: Item): List<String>? = catalog.cachedGenres(item)
+
+    override fun adoptNewestFirst() {
+        if (!settings.sortByYear) return
+        store.adoptNewestFirst()
+        settings.sortByYear = false // auch im laufenden Zustand – sonst sortierte die Bibliothek bis zum Neustart weiter nach Jahr
+        version++
+    }
 }

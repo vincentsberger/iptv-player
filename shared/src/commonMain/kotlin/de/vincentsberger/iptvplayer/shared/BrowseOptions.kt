@@ -66,6 +66,15 @@ fun applyBrowseOptions(items: List<Item>, o: BrowseOptions, genresOf: (Item) -> 
     }
 }
 
+/**
+ * Was wirklich gilt und angezeigt wird: ein gemerktes Genre nur, wenn die Leiste es anbietet ([genres]); bei [keepOrder]
+ * (Weiterschauen) bleibt die Verlaufsreihenfolge.
+ */
+fun effectiveBrowseOptions(o: BrowseOptions, genres: List<Pair<String, Int>>, keepOrder: Boolean): BrowseOptions = o.copy(
+    sort = if (keepOrder) BrowseSort.DEFAULT else o.sort,
+    genre = o.genre?.takeIf { g -> genres.any { it.first == g } },
+)
+
 /** Mindestanteil an Titeln mit Genre, ab dem die Leiste einen Genre-Filter anbietet (Filme haben oft keins). */
 private const val GENRE_MIN_SHARE = 0.2
 

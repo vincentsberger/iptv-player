@@ -176,6 +176,7 @@ import androidx.compose.ui.unit.sp
 import de.vincentsberger.iptvplayer.shared.AppState
 import de.vincentsberger.iptvplayer.shared.genreChoices
 import de.vincentsberger.iptvplayer.shared.applyBrowseOptions
+import de.vincentsberger.iptvplayer.shared.effectiveBrowseOptions
 import de.vincentsberger.iptvplayer.shared.Tab
 import de.vincentsberger.iptvplayer.shared.data.Category
 import de.vincentsberger.iptvplayer.shared.data.EpgEntry
@@ -826,8 +827,10 @@ private fun BrowseScreen(app: AppState, section: Section) {
                 val all = app.browseItems(section, selected)
                 if (filter.isBlank()) all else all.filter { it.name.contains(filter.trim(), ignoreCase = true) }
             }
-            val options = app.browseOptions(section)
+            val stored = app.browseOptions(section)
             val genres = remember(base) { genreChoices(base, app::genresOf) }
+            val keepOrder = selected == AppState.BROWSE_CONTINUE // Weiterschauen: Verlaufsreihenfolge
+            val options = effectiveBrowseOptions(stored, genres, keepOrder)
             val items = remember(base, options) { applyBrowseOptions(base, options, app::genresOf) }
             Row(Modifier.fillMaxSize().padding(start = 32.dp, top = 28.dp, bottom = 24.dp)) {
                 CategoryList(section.title, sectionIcon(section), "${state.items.size} Titel", cats, selected, onHide = { app.toggleHidden(section, it) }) { selected = it }
@@ -847,7 +850,10 @@ private fun BrowseScreen(app: AppState, section: Section) {
                             modifier = Modifier.width(300.dp).testTag("browse-filter"),
                         )
                     }
-                    BrowseOptionsBar(options, genres, { app.setBrowseOptions(section, it) }, Modifier.padding(start = 16.dp, end = 28.dp, bottom = 4.dp))
+                    BrowseOptionsBar(
+                        options, genres, { app.setBrowseOptions(section, if (keepOrder) it.copy(sort = stored.sort) else it) },
+                        Modifier.padding(start = 16.dp, end = 28.dp, bottom = 4.dp), showSort = !keepOrder,
+                    )
                     if (items.isEmpty()) {
                         EmptyView("Nichts gefunden", icon = Icons.Rounded.SearchOff, text = if (selected == AppState.BROWSE_FAV) "Klicke auf den Stern bei einem Titel, um ihn hier zu speichern." else "Hier gibt es keine passenden Titel.")
                     } else {

@@ -78,11 +78,45 @@ class BrowseOptionsTest {
     }
 
     @Test
-    fun formerNewestFirstSwitchBecomesYearSort() {
+    fun formerNewestFirstSwitchBecomesYearSortForEveryProfile() {
         val store = Storage(InMemoryKeyValueStore())
+        val first = store.addProfile("Eins")!!
+        val second = store.addProfile("Zwei")!!
+        store.activeProfileId = first.id
         store.sortByYear = true
-        assertEquals(BrowseSort.YEAR, store.browseOptions(Section.MOVIES).sort)
+        assertEquals(BrowseSort.DEFAULT, store.browseOptions(Section.MOVIES).sort, "Lesen allein übernimmt nichts")
+        store.adoptNewestFirst()
         assertFalse(store.sortByYear, "Schalter ist übernommen und aus")
         assertEquals(BrowseSort.YEAR, store.browseOptions(Section.SERIES).sort)
+        store.activeProfileId = second.id
+        assertEquals(BrowseSort.YEAR, store.browseOptions(Section.MOVIES).sort, "auch das andere Profil")
+    }
+
+    @Test
+    fun optionsAreSeparatePerProfile() {
+        val store = Storage(InMemoryKeyValueStore())
+        val first = store.addProfile("Eins")!!
+        val second = store.addProfile("Zwei")!!
+        store.activeProfileId = first.id
+        store.saveBrowseOptions(Section.MOVIES, BrowseOptions(minRating = 8))
+        store.activeProfileId = second.id
+        assertEquals(BrowseOptions(), store.browseOptions(Section.MOVIES))
+    }
+
+    @Test
+    fun appStateAdoptsTheSwitchAndTurnsItOff() {
+        val app = de.vincentsberger.iptvplayer.shared.testing.testAppState()
+        app.sortByYear = true
+        app.adoptNewestFirst()
+        assertFalse(app.sortByYear, "auch im laufenden Zustand aus – sonst sortierte die Bibliothek weiter nach Jahr")
+        assertEquals(BrowseSort.YEAR, app.browseOptions(Section.MOVIES).sort)
+    }
+
+    @Test
+    fun effectiveOptionsDropUnknownGenreAndKeepHistoryOrder() {
+        val o = BrowseOptions(sort = BrowseSort.YEAR, genre = "Western", minRating = 7)
+        assertEquals(BrowseOptions(sort = BrowseSort.YEAR, minRating = 7), effectiveBrowseOptions(o, listOf("Drama" to 3), keepOrder = false))
+        assertEquals(BrowseOptions(genre = "Drama"), effectiveBrowseOptions(BrowseOptions(BrowseSort.AZ, "Drama"), listOf("Drama" to 3), keepOrder = true),
+            "Weiterschauen behält die Verlaufsreihenfolge")
     }
 }

@@ -37,9 +37,11 @@ import de.vincentsberger.iptvplayer.shared.sortButtonLabel
  * Mindestbewertung, „✕ zurücksetzen“ sobald etwas abweicht.
  */
 @Composable
-fun BrowseOptionsBar(options: BrowseOptions, genres: List<Pair<String, Int>>, onChange: (BrowseOptions) -> Unit, modifier: Modifier = Modifier) {
+fun BrowseOptionsBar(
+    options: BrowseOptions, genres: List<Pair<String, Int>>, onChange: (BrowseOptions) -> Unit, modifier: Modifier = Modifier, showSort: Boolean = true,
+) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        OptionChip(sortButtonLabel(options.sort), options.sort != BrowseSort.DEFAULT,
+        if (showSort) OptionChip(sortButtonLabel(options.sort), options.sort != BrowseSort.DEFAULT,
             BrowseSort.entries.map { Choice(it.label, it == options.sort) { onChange(options.copy(sort = it)) } })
         if (genres.isNotEmpty()) {
             OptionChip(genreButtonLabel(options.genre), options.genre != null,

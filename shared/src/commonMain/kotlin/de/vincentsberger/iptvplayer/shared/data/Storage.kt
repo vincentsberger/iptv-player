@@ -185,22 +185,26 @@ class Storage(private val kv: KeyValueStore) {
 
     private fun themeKey(profileId: String) = "p:$profileId:theme"
 
+    /** Sortierung und Filter in Filmen/Serien je Profil und Bereich. */
+    fun browseOptions(s: Section): BrowseOptions = decodeBrowseOptions(kv.getString(browseKey(activeProfileId, s)))
+
+    fun saveBrowseOptions(s: Section, o: BrowseOptions) = kv.putString(browseKey(activeProfileId, s), encodeBrowseOptions(o))
+
     /**
-     * Sortierung und Filter in Filmen/Serien je Profil und Bereich. War der frühere Schalter „neueste zuerst“ an, wird er
-     * beim ersten Lesen übernommen (beide Bereiche „Sortieren: Jahr“) und ausgeschaltet.
+     * Früheren Schalter „neueste zuerst“ übernehmen (TV/PC, einmal beim Start): Filme und Serien aller Profile beginnen mit
+     * „Sortieren: Jahr“, sofern dort noch nichts gewählt ist; danach ist der Schalter aus.
      */
-    fun browseOptions(s: Section): BrowseOptions {
-        if (sortByYear) {
-            listOf(Section.MOVIES, Section.SERIES).filter { kv.getString(browseKey(it)) == null }
-                .forEach { saveBrowseOptions(it, BrowseOptions(sort = BrowseSort.YEAR)) }
-            sortByYear = false
+    fun adoptNewestFirst() {
+        if (!sortByYear) return
+        val ids = profiles().map { it.id }.ifEmpty { listOf(activeProfileId) }
+        for (id in ids) for (s in listOf(Section.MOVIES, Section.SERIES)) {
+            val k = browseKey(id, s)
+            if (kv.getString(k) == null) kv.putString(k, encodeBrowseOptions(BrowseOptions(sort = BrowseSort.YEAR)))
         }
-        return decodeBrowseOptions(kv.getString(browseKey(s)))
+        sortByYear = false
     }
 
-    fun saveBrowseOptions(s: Section, o: BrowseOptions) = kv.putString(browseKey(s), encodeBrowseOptions(o))
-
-    private fun browseKey(s: Section) = "p:$activeProfileId:browse:${s.name}"
+    private fun browseKey(profileId: String, s: Section) = "p:$profileId:browse:${s.name}"
 
     /** Neues Profil anlegen; null bei leerem Namen. Die Kennung ist die höchste bisherige plus eins. */
     fun addProfile(name: String): Profile? {

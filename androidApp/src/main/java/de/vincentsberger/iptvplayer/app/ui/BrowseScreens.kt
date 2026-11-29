@@ -94,6 +94,7 @@ import androidx.tv.material3.Text
 import de.vincentsberger.iptvplayer.shared.AppState
 import de.vincentsberger.iptvplayer.shared.genreChoices
 import de.vincentsberger.iptvplayer.shared.applyBrowseOptions
+import de.vincentsberger.iptvplayer.shared.effectiveBrowseOptions
 import de.vincentsberger.iptvplayer.shared.data.HistoryEntry
 import de.vincentsberger.iptvplayer.shared.data.Item
 import de.vincentsberger.iptvplayer.shared.data.Section
@@ -168,8 +169,10 @@ fun BrowseScreen(vm: AppState, section: Section) {
                 else -> if (selected.startsWith(AppState.BROWSE_GENRE)) vm.browseItems(section, selected)
                 else state.byCategory[selected.removePrefix("cat:")].orEmpty()
             }
-            val options = vm.browseOptions(section)
+            val stored = vm.browseOptions(section)
             val genres = remember(base) { genreChoices(base, vm::genresOf) }
+            val keepOrder = selected == KEY_CONTINUE // Weiterschauen: Verlaufsreihenfolge
+            val options = effectiveBrowseOptions(stored, genres, keepOrder)
             val items = remember(base, options) { applyBrowseOptions(base, options, vm::genresOf) }
             Row(Modifier.fillMaxSize().padding(start = 24.dp, top = 27.dp, end = 48.dp)) {
                 Column(Modifier.width(CategoryColumn).fillMaxHeight()) {
@@ -191,7 +194,10 @@ fun BrowseScreen(vm: AppState, section: Section) {
                         "${items.size} Titel",
                         color = Muted, fontSize = 16.sp, modifier = Modifier.padding(bottom = 8.dp),
                     )
-                    BrowseOptionsBar(options, genres, { vm.setBrowseOptions(section, it) }, Modifier.padding(bottom = 8.dp))
+                    BrowseOptionsBar(
+                        options, genres, { vm.setBrowseOptions(section, if (keepOrder) it.copy(sort = stored.sort) else it) },
+                        Modifier.padding(bottom = 8.dp), showSort = !keepOrder,
+                    )
                     if (items.isEmpty()) {
                         EmptyView(
                             if (selected == KEY_FAV) "Noch keine Favoriten" else "Nichts gefunden",

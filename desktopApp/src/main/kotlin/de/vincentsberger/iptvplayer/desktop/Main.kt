@@ -89,7 +89,10 @@ fun main() {
         val kv = remember { FileKeyValueStore() }
         val memory = remember { screenMemory(WindowPrefs(kv)) }
         val windowState = rememberWindowState(memory.start)
-        val app = remember { AppState(Storage(kv), playlistCache = FilePlaylistCache::forAccount, prewarm = Dispatchers.Default) }
+        val app = remember {
+            // Früheren Schalter „neueste zuerst“ in die Leiste über Filmen/Serien übernehmen.
+            AppState(Storage(kv), playlistCache = FilePlaylistCache::forAccount, prewarm = Dispatchers.Default).also { it.adoptNewestFirst() }
+        }
         val fullscreen = remember { FullscreenController(windowState) }
         val keyboard = remember { KeyboardState() }
         var playing by remember { mutableStateOf<String?>(null) }

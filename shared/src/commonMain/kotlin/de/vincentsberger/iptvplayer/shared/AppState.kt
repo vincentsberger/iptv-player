@@ -153,7 +153,7 @@ class AppState(
     private val profileStore: ProfileStore = ProfileStore(store, favs, settings),
     private val dashboard: DashboardStore = DashboardStore(session, store, library, clock, scope),
     private val catalog: CatalogStore = CatalogStore(store, library, favs, dashboard),
-    private val browseFilters: BrowseFiltersStore = BrowseFiltersStore(store),
+    private val browseFilters: BrowseFiltersStore = BrowseFiltersStore(store, settings, catalog),
 ) : Settings by settings, Library by library, Epg by epg, MediaDetails by media, Favorites by favs,
     Dashboard by dashboard, Catalog by catalog, BrowseFilters by browseFilters, Profiles by profileStore {
     override fun switchProfile(id: String) {

@@ -1,6 +1,9 @@
 package de.vincentsberger.iptvplayer.app
 
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -47,9 +50,10 @@ class BrowseOptionsBarTest {
         rule.onNodeWithText("ab 7").select()
         rule.settle()
         assertEquals(1, count("2 Titel"))
-        rule.onNode(hasText("✕ zurücksetzen") and hasClickAction()).select()
+        rule.onNode(hasText("✕ zurücksetzen") and hasClickAction()).requestFocus().select()
         rule.settle()
         assertEquals(0, count("2 Titel"))
+        rule.onNode(isFocused()).assert(hasText("Sortieren: Standard")) // Fokus geht nicht verloren, wenn der Knopf verschwindet
     }
 
     @Test fun noGenreButtonWithoutGenres() {
