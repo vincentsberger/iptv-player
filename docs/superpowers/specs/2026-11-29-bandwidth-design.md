@@ -1,6 +1,6 @@
 # Sparsames Laden bei Filmen und Serien – Design
 
-**Stand:** 2026-11-29 · Projekt · freigegeben
+**Stand:** 2026-11-29 · Projekt · umgesetzt
 **Plattformen:** TV ✅ · PC ✅ · iPhone ➖ (wird separat angeglichen; AVPlayer regelt seinen Puffer selbst)
 
 ## Warum

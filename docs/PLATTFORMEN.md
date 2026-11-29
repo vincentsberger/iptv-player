@@ -96,6 +96,7 @@ bewusst weggelassen, wird es ➖ mit Grund.
 | Info-Abzeichen (Auflösung, Ton, Sprache, UT) | ✅ | ✅ | 🟡 | iPhone: nur HD/4K aus dem Namen |
 | Verbindungsanzeige + Statistik | ✅ | ✅ | ✅ | |
 | Schlaf-Timer | ✅ | ✅ | ✅ | |
+| Bandbreite begrenzen, sparsames Puffern | ✅ | ✅ | ➖ | Filme, Serien, Downloads (Aus/10/20/30 Mbit/s, je Gerät); Live nie · iPhone: AVPlayer regelt selbst |
 | „endet um“ | ✅ | ✅ | ❌ | iPhone: nur Restzeit |
 | Lautstärke in der App | ➖ | ✅ | ✅ | TV regelt die Fernbedienung · iPhone: Wischen rechts |
 | Ton-Verzögerung | ➖ | ✅ | ❌ | TV: ExoPlayer ohne fertige Funktion, kein Bedarf |
