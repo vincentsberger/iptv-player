@@ -25,6 +25,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.vincentsberger.iptvplayer.app.ui.AppTheme
 import de.vincentsberger.iptvplayer.app.ui.TvChrome
+import de.vincentsberger.iptvplayer.app.ui.ProfilePickerScreen
 import de.vincentsberger.iptvplayer.app.ui.Feedback
 import de.vincentsberger.iptvplayer.app.update.Updater
 import androidx.compose.ui.platform.LocalContext
@@ -75,6 +76,7 @@ class MainActivity : ComponentActivity() {
         val link = pendingLink ?: return
         pendingLink = null
         val vm = ViewModelProvider(this)[AppHolder::class.java].state
+        vm.skipProfileChoice() // Link vom Startbildschirm: Folge des aktiven Profils, nicht erst fragen, wer schaut
         vm.resumeFromHistory { WatchNext.id(vm.activeAccountId, it.item) == link }
     }
 
@@ -110,7 +112,8 @@ class MainActivity : ComponentActivity() {
                 }
                 // Merkt sich Scroll-Positionen und Auswahl, wenn man aus dem Player zurückkommt.
                 val holder = rememberSaveableStateHolder()
-                AnimatedContent(
+                if (vm.profileChoicePending && vm.screen != Screen.Login) ProfilePickerScreen(vm)
+                else AnimatedContent(
                     targetState = vm.screen,
                     // Bildschirmtastatur: Inhalt endet über der Tastatur, statt von ihr verdeckt zu werden.
                     modifier = Modifier.imePadding(),
