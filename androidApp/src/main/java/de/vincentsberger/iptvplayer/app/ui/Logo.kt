@@ -1,5 +1,6 @@
 package de.vincentsberger.iptvplayer.app.ui
 
+import de.vincentsberger.iptvplayer.shared.Palette
 import android.provider.Settings
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -56,6 +57,9 @@ private fun animationsDisabled(): Boolean {
 
 private val CAP_BODY = StrokeCap.Round
 
+/** Das Logo ist Marke und bleibt in jedem Farbthema Anthrazit & Bernstein (wie das App-Icon). */
+private val Brand = Palette.Anthrazit
+
 /** Zeichnet das Logo im ViewBox 240 × 200 für ein Bild der Animation. */
 private fun DrawScope.drawBrandMark(f: BrandMarkFrame) {
     val s = size.width / BrandMark.VIEW_W
@@ -65,14 +69,14 @@ private fun DrawScope.drawBrandMark(f: BrandMarkFrame) {
     val cy = (BrandMark.SCREEN_TOP + BrandMark.SCREEN_BOTTOM) / 2 * s
     val w = (BrandMark.SCREEN_RIGHT - BrandMark.SCREEN_LEFT) * s * f.screenScaleX
     val h = (BrandMark.SCREEN_BOTTOM - BrandMark.SCREEN_TOP) * s * f.screenScaleY
-    if (f.screenAlpha > 0f) drawRect(FocusBg.copy(alpha = f.screenAlpha), Offset(cx - w / 2, cy - h / 2), Size(w, h))
+    if (f.screenAlpha > 0f) drawRect(Color(Brand.focusBg).copy(alpha = f.screenAlpha), Offset(cx - w / 2, cy - h / 2), Size(w, h))
     // Balken: Rest Surface2, die ersten 60 % Signal.
     if (f.barAlpha > 0f) {
         val bw = (BrandMark.BAR_RIGHT - BrandMark.BAR_LEFT) * s
         val top = Offset(BrandMark.BAR_LEFT * s, BrandMark.BAR_TOP * s)
         val bh = (BrandMark.BAR_BOTTOM - BrandMark.BAR_TOP) * s
-        drawRect(Surface2.copy(alpha = f.barAlpha), top, Size(bw, bh))
-        drawRect(Signal.copy(alpha = f.barAlpha), top, Size(bw * BrandMark.BAR_FILL, bh))
+        drawRect(Color(Brand.surface2).copy(alpha = f.barAlpha), top, Size(bw, bh))
+        drawRect(Color(Brand.signal).copy(alpha = f.barAlpha), top, Size(bw * BrandMark.BAR_FILL, bh))
     }
     // Umrisse: Antenne und Gehäuse, bis zum gezeichneten Anteil.
     val antenna = Path().apply {
@@ -91,12 +95,12 @@ private fun DrawScope.drawBrandMark(f: BrandMarkFrame) {
     }
     for (p in listOf(antenna, body)) {
         if (f.drawn >= 1f) {
-            drawPath(p, TextColor, style = stroke)
+            drawPath(p, Color(Brand.text), style = stroke)
         } else if (f.drawn > 0f) {
             val m = PathMeasure().apply { setPath(p, false) }
             val part = Path()
             m.getSegment(0f, m.length * f.drawn, part, true)
-            drawPath(part, TextColor, style = stroke)
+            drawPath(part, Color(Brand.text), style = stroke)
         }
     }
 }

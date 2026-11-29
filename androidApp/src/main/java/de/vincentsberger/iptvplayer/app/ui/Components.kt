@@ -69,6 +69,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.composed
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.WindowInsets
@@ -152,21 +154,26 @@ import de.vincentsberger.iptvplayer.shared.standLabel
 import de.vincentsberger.iptvplayer.shared.countLabel
 import de.vincentsberger.iptvplayer.shared.Palette
 
-// ---------- Gestaltung: Farben aus der gemeinsamen Palette (shared/Palette.kt, Kontraste dort per Test geprüft) ----------
-val BgDeep = Color(Palette.Anthrazit.bgDeep)
-val Bg = Color(Palette.Anthrazit.bg)
-val Surface0 = Color(Palette.Anthrazit.surface0)
-val Surface1 = Color(Palette.Anthrazit.surface1)
-val Surface2 = Color(Palette.Anthrazit.surface2)
-val Line = Color(Palette.Anthrazit.line)
-val TextColor = Color(Palette.Anthrazit.text)
-val TextSoft = Color(Palette.Anthrazit.textSoft)
-val Muted = Color(Palette.Anthrazit.muted)
-val Signal = Color(Palette.Anthrazit.signal)
-val OnSignal = Color(Palette.Anthrazit.onSignal)
-val Danger = Color(Palette.Anthrazit.danger)
-val FocusBg = Color(Palette.Anthrazit.focusBg)
-val FocusFg = Color(Palette.Anthrazit.focusFg)
+// ---------- Gestaltung: Farben aus dem gewählten Farbthema (shared/Palette.kt, Kontraste dort per Test geprüft) ----------
+
+/** Aktive Palette; [AppTheme] setzt sie aus dem Farbthema des Profils. Statisch: wechselt selten, dann zeichnet alles neu. */
+val LocalPalette = staticCompositionLocalOf { Palette.Anthrazit }
+
+val BgDeep: Color @Composable @ReadOnlyComposable get() = Color(LocalPalette.current.bgDeep)
+val Bg: Color @Composable @ReadOnlyComposable get() = Color(LocalPalette.current.bg)
+val Surface0: Color @Composable @ReadOnlyComposable get() = Color(LocalPalette.current.surface0)
+val Surface1: Color @Composable @ReadOnlyComposable get() = Color(LocalPalette.current.surface1)
+val Surface2: Color @Composable @ReadOnlyComposable get() = Color(LocalPalette.current.surface2)
+val Line: Color @Composable @ReadOnlyComposable get() = Color(LocalPalette.current.line)
+val TextColor: Color @Composable @ReadOnlyComposable get() = Color(LocalPalette.current.text)
+val TextSoft: Color @Composable @ReadOnlyComposable get() = Color(LocalPalette.current.textSoft)
+val Muted: Color @Composable @ReadOnlyComposable get() = Color(LocalPalette.current.muted)
+val Signal: Color @Composable @ReadOnlyComposable get() = Color(LocalPalette.current.signal)
+val OnSignal: Color @Composable @ReadOnlyComposable get() = Color(LocalPalette.current.onSignal)
+val Danger: Color @Composable @ReadOnlyComposable get() = Color(LocalPalette.current.danger)
+val FocusBg: Color @Composable @ReadOnlyComposable get() = Color(LocalPalette.current.focusBg)
+val FocusFg: Color @Composable @ReadOnlyComposable get() = Color(LocalPalette.current.focusFg)
+/** Abdunkelung über Bild und Video – bleibt in jedem Thema gleich, damit das Bild keinen Farbstich bekommt. */
 val Shade = Color(Palette.Anthrazit.shade)
 
 
@@ -183,9 +190,10 @@ fun DepthBackground(modifier: Modifier = Modifier) {
 }
 
 /** Fläche für Info-Spalten und Formulare: schwebt mit weichem Schatten über dem Hintergrund. */
-fun Modifier.panel(): Modifier = this
-    .shadow(18.dp, Corner, ambientColor = Color.Black, spotColor = Color.Black)
-    .background(Surface1.copy(alpha = 0.88f), Corner)
+fun Modifier.panel(): Modifier = composed {
+    shadow(18.dp, Corner, ambientColor = Color.Black, spotColor = Color.Black)
+        .background(Surface1.copy(alpha = 0.88f), Corner)
+}
 
 /** Ecken: knapp – Kästen statt Kapseln. */
 val Corner = RoundedCornerShape(4.dp)
@@ -210,7 +218,7 @@ private val AppTypography = Typography().let { t ->
 }
 
 @Composable
-fun AppTheme(content: @Composable () -> Unit) {
+fun AppTheme(palette: Palette = Palette.Anthrazit, content: @Composable () -> Unit) = CompositionLocalProvider(LocalPalette provides palette) {
     MaterialTheme(
         colorScheme = darkColorScheme(
             primary = Signal, onPrimary = OnSignal, background = Bg, surface = Bg,
@@ -425,9 +433,10 @@ fun Shimmer(modifier: Modifier) {
 fun Spinner(size: Dp = 52.dp) {
     val t = rememberInfiniteTransition(label = "spinner")
     val angle by t.animateFloat(0f, 360f, infiniteRepeatable(tween(900, easing = LinearEasing)), label = "angle")
+    val color = Signal // im Canvas-Lambda nicht lesbar (kein Composable)
     Canvas(Modifier.size(size)) {
         drawArc(
-            color = Signal,
+            color = color,
             startAngle = angle, sweepAngle = 270f, useCenter = false,
             style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Butt),
         )

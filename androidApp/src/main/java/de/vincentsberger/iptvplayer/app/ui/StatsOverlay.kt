@@ -1,5 +1,6 @@
 package de.vincentsberger.iptvplayer.app.ui
 
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -40,6 +41,8 @@ private val LabelWidth = 120.dp
 private val CurveWidth = 160.dp
 
 /** Farbe der Punkte: schlecht klar rot, unbekannt gedämpft, sonst Textfarbe (Bernstein bleibt der Auswahl vorbehalten). */
+@Composable
+@ReadOnlyComposable
 private fun qualityColor(q: ConnectionQuality): Color = when (q) {
     ConnectionQuality.POOR -> Danger
     ConnectionQuality.UNKNOWN -> Muted
@@ -121,6 +124,7 @@ private fun Value(text: String, modifier: Modifier = Modifier) {
 /** Verlauf der letzten 60 Sekunden als Linie; fehlende Werte unterbrechen sie, nichts wird geschätzt. */
 @Composable
 private fun Curve(values: List<Float?>) {
+    val color = Signal // im Canvas-Lambda nicht lesbar (kein Composable)
     Canvas(Modifier.width(CurveWidth).height(22.dp)) {
         val max = values.filterNotNull().maxOrNull()?.takeIf { it > 0f } ?: return@Canvas
         val stepX = if (values.size > 1) size.width / (values.size - 1) else 0f
@@ -132,6 +136,6 @@ private fun Curve(values: List<Float?>) {
             if (open) path.lineTo(p.x, p.y) else path.moveTo(p.x, p.y)
             open = true
         }
-        drawPath(path, Signal, style = Stroke(width = 2.dp.toPx()))
+        drawPath(path, color, style = Stroke(width = 2.dp.toPx()))
     }
 }

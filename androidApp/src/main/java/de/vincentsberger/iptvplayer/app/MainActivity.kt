@@ -96,8 +96,8 @@ class MainActivity : ComponentActivity() {
         // Auf dem TV gibt es keine Systemleisten, optisch ändert sich dadurch nichts.
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContent {
-            AppTheme { TvChrome {
-                val vm = viewModel<AppHolder>().state
+            val vm = viewModel<AppHolder>().state
+            AppTheme(vm.colorTheme.palette) { TvChrome {
                 // Einmal am Tag im Hintergrund nach Updates suchen (nur selbst installierte Versionen).
                 val context = LocalContext.current
                 LaunchedEffect(Unit) {
