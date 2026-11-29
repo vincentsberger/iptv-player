@@ -113,7 +113,7 @@ fun LogoMark(size: Dp, modifier: Modifier = Modifier) {
 
 /** Logo mit laufender Einschalt-Animation (Zyklus [BrandMark.CYCLE_MS]) und optionaler Beschriftung; bei „Animationen aus“ statisch. */
 @Composable
-fun LogoLoader(size: Dp, label: String? = null, modifier: Modifier = Modifier) {
+fun LogoLoader(size: Dp, label: String?, modifier: Modifier = Modifier) {
     val still = animationsDisabled()
     val t = if (still) null else rememberInfiniteTransition(label = "logo").animateFloat(
         0f, 1f, infiniteRepeatable(tween(BrandMark.CYCLE_MS, easing = LinearEasing), RepeatMode.Restart), label = "t",
@@ -143,7 +143,7 @@ fun LoadCheck(step: LoadStep) {
             when (it) {
                 LoadStep.DONE -> Icon(Icons.Rounded.Check, tint = Signal, size = 22.dp)
                 LoadStep.FAILED -> Icon(Icons.Rounded.Close, tint = Danger, size = 20.dp)
-                else -> Spinner(18.dp)
+                else -> Spinner(null, 18.dp)
             }
         }
     }

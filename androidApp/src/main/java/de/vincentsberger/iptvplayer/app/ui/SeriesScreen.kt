@@ -101,7 +101,7 @@ fun SeriesScreen(vm: AppState, series: Item) {
             Spacer(Modifier.height(20.dp))
 
             when {
-                vm.seasonsLoading -> Box(Modifier.padding(64.dp)) { Spinner() }
+                vm.seasonsLoading -> Box(Modifier.padding(64.dp)) { Spinner("Folgen werden geladen …") }
                 vm.seasonsError != null -> Text(vm.seasonsError.orEmpty(), color = Danger, fontSize = 18.sp, modifier = Modifier.padding(64.dp))
                 else -> {
                     LazyRow(

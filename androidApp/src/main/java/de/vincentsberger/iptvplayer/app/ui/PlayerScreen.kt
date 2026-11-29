@@ -393,16 +393,7 @@ fun PlayerScreen(vm: AppState, items: List<Item>, startIndex: Int, startPosition
         )
 
         if ((engine.buffering && engine.error == null || c.reconnecting) && !c.connectionLost) {
-            Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-                // Logo nur bis zum ersten Bild des Titels, danach (Nachpuffern) der kleine Spinner.
-                if (firstFrameSeen) Spinner(64.dp) else LogoLoader(96.dp)
-                if (c.reconnecting) {
-                    Text(
-                        "Verbindung wird wiederhergestellt …", color = Color.White, fontSize = 16.sp,
-                        modifier = Modifier.padding(top = 16.dp).background(Color(0x99000000), Corner).padding(horizontal = 16.dp, vertical = 6.dp),
-                    )
-                }
-            }
+            PlayerLoadingIndicator(firstFrameSeen, c.reconnecting, Modifier.align(Alignment.Center))
         }
 
         // Spulen mit Ziel (eigener Balken mit Markierung; die Info-Leiste bleibt solange weg)
@@ -686,4 +677,24 @@ internal fun digitOf(key: Key): Int? = when (key) {
     Key.Four, Key.NumPad4 -> 4; Key.Five, Key.NumPad5 -> 5; Key.Six, Key.NumPad6 -> 6; Key.Seven, Key.NumPad7 -> 7
     Key.Eight, Key.NumPad8 -> 8; Key.Nine, Key.NumPad9 -> 9
     else -> null
+}
+
+/**
+ * Ladeanzeige im Player: das Logo bis zum ersten Bild des Titels („Stream wird geladen …“), danach beim Nachpuffern der
+ * kleine Spinner („Puffert …“). Der Text steht auf dunklem Grund, damit er auf hellen Bildern lesbar bleibt.
+ */
+@Composable
+internal fun PlayerLoadingIndicator(firstFrameSeen: Boolean, reconnecting: Boolean, modifier: Modifier = Modifier) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        if (firstFrameSeen) Spinner(null, 64.dp) else LogoLoader(96.dp, label = null)
+        val text = when {
+            reconnecting -> "Verbindung wird wiederhergestellt …"
+            firstFrameSeen -> "Puffert …"
+            else -> "Stream wird geladen …"
+        }
+        Text(
+            text, color = Color.White, fontSize = 16.sp,
+            modifier = Modifier.padding(top = 16.dp).background(Color(0x99000000), Corner).padding(horizontal = 16.dp, vertical = 6.dp),
+        )
+    }
 }
