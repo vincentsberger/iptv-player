@@ -84,6 +84,18 @@ class LiveFilterTest {
     }
 
     @Test
+    fun leftFromFilterKeepsCategory() {
+        show()
+        filter("zdf")
+        rule.onNodeWithTag("live-filter").requestFocus()
+        rule.settle()
+        rule.onNodeWithTag("live-filter").performKeyInput { pressKey(Key.DirectionLeft) }
+        rule.settle()
+        assertTrue(vm.liveCategory == AppState.LIVE_ALL)
+        rule.onNodeWithTag("channel:0").assertTextContains("ZDF", substring = true)
+    }
+
+    @Test
     fun noMatchShowsEmptyView() {
         show()
         filter("xyz")

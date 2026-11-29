@@ -65,6 +65,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
@@ -187,6 +188,8 @@ private fun LiveContent(vm: AppState, categories: List<Category>) {
                 TvTextField(
                     filter, { filter = it }, "Sender suchen",
                     Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 12.dp)
+                        // ◀ führt zur gewählten Kategorie, nicht geometrisch zur obersten (Fokus wählt dort die Kategorie).
+                        .focusProperties { left = categoryFocus }
                         .onFocusChanged { filterFocused = it.isFocused }.testTag("live-filter"),
                     leading = Icons.Rounded.Search, keyboardType = KeyboardType.Text, imeAction = ImeAction.Done,
                 )

@@ -315,8 +315,9 @@ fun SearchScreen(vm: AppState) {
 fun SettingsScreen(vm: AppState) {
     var confirmLogout by remember { mutableStateOf(false) }
     // Verlauf löschen wie „Anbieter entfernen“: zweiter Druck statt Dialog; danach „Rückgängig“ bis zum Verlassen der Seite.
-    var confirmHistory by remember { mutableStateOf(false) }
-    var undoHistory by remember { mutableStateOf<List<HistoryEntry>?>(null) }
+    // Je Profil: nach einem Profilwechsel auf dieser Seite darf „Rückgängig“ nicht den Verlauf des anderen Profils einsetzen.
+    var confirmHistory by remember(vm.activeProfile.id) { mutableStateOf(false) }
+    var undoHistory by remember(vm.activeProfile.id) { mutableStateOf<List<HistoryEntry>?>(null) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         PageHeader("Einstellungen", null, Icons.Rounded.Settings)
         Column(

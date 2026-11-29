@@ -82,6 +82,18 @@ class HistorySettingsTest {
     }
 
     @Test
+    fun undoDoesNotCrossProfiles() {
+        show()
+        press(); press()
+        val other = vm.addProfile("Anna")!!
+        vm.switchProfile(other.id)
+        rule.settle()
+        rule.onNodeWithTag("settings:history").assertTextContains("Verlauf löschen", substring = true)
+        press(); press(); press()
+        assertTrue(vm.history.isEmpty())
+    }
+
+    @Test
     fun undoOnEmptyHistoryIsHarmless() {
         show(withHistory = false)
         press(); press(); press()
