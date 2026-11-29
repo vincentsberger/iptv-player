@@ -23,6 +23,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -31,12 +32,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.CalendarViewWeek
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
@@ -162,6 +165,26 @@ fun PlayerScreen(
     val focus = remember { FocusRequester() }
     var tracksOpen by remember { mutableStateOf(false) }
     var statsOpen by remember { mutableStateOf(false) }
+    // Programm-Raster (nur Live TV); Tasten steuert der Handler unten, weil das Overlay-Fenster keinen Tastaturfokus bekommt.
+    var guide by remember { mutableStateOf<PlayerGuideState?>(null) }
+    LaunchedEffect(isLive) { if (!isLive) guide = null }
+    // Umschalten auf anderem Weg (Ziffern, L) schließt das Raster ebenfalls – wie nach Enter im Raster.
+    LaunchedEffect(item.url) { guide = null }
+    // Esc soll bei offenem Raster/Statistik auch im Vollbild hier ankommen (das Fenster fängt Esc sonst vorher ab).
+    val keyboard = LocalKeyboard.current
+    val overlayOpen = guide != null || statsOpen
+    DisposableEffect(overlayOpen) {
+        keyboard.playerOverlayOpen = overlayOpen
+        onDispose { keyboard.playerOverlayOpen = false }
+    }
+    fun toggleGuide() { guide = if (guide == null && isLive) PlayerGuideState(app, item, app.liveCategory) else null }
+    fun guideEffect(effect: GuideEffect) {
+        when (effect) {
+            is GuideEffect.Switch -> { guide = null; if (effect.list == c.items) c.switchTo(effect.index) else c.openList(effect.list, effect.index) }
+            is GuideEffect.CatchUp -> { guide = null; app.playCatchup(effect.channel, effect.entry) }
+            GuideEffect.Close -> guide = null
+        }
+    }
     // Abtastung nur, solange Anzeige oder Fenster sichtbar sind – sonst keine Abfrage.
     LaunchedEffect(app.showConnectionIndicator || statsOpen, c.items, c.index) { if (app.showConnectionIndicator || statsOpen) c.runStats() }
     // Nach dem Wechsel Vollbild ↔ Fenster den Tastaturfokus zurückholen, sonst reagiert der Player nicht mehr auf Tasten.
@@ -262,11 +285,12 @@ fun PlayerScreen(
         .onPointerEvent(PointerEventType.Move) { poke() }
         // Mausrad: Lautstärke (mit kurzer Anzeige), auch wenn die Leiste ausgeblendet ist.
         .onPointerEvent(PointerEventType.Scroll) { ev ->
+            if (ev.changes.any { it.isConsumed }) return@onPointerEvent // Raster blättert selbst
             val dy = ev.changes.firstOrNull()?.scrollDelta?.y ?: 0f
             if (dy != 0f) changeVolume(wheelVolume(volume, dy))
         }
         // Zeiger verschwindet mit der Leiste (Bewegung zeigt beides wieder).
-        .pointerHoverIcon(if (showUi) PointerIcon.Default else HiddenCursor)
+        .pointerHoverIcon(if (showUi || guide != null) PointerIcon.Default else HiddenCursor)
         // Klick pausiert, Doppelklick schaltet Vollbild – wie bei VLC und YouTube.
         .combinedClickable(
             interactionSource = remember { MutableInteractionSource() }, indication = null,
@@ -292,7 +316,9 @@ fun PlayerScreen(
         c.seek.state?.let { SeekOverlay(it, durationMs = duration, positionMs = position) }
 
         // Pause-Info statt Pause-Symbol (nicht zusammen mit der Leiste)
-        if (pause.stage != PauseStage.NONE && !showUi && c.nextIn == null) {
+        // Ruhiges Bild: weder Leiste noch Raster – erst dann Pause-Info und Zapp-Karte.
+        val calm = !showUi && guide == null
+        if (pause.stage != PauseStage.NONE && calm && c.nextIn == null) {
             val (title, subtitle) = app.pauseTitles(item)
             PauseInfoView(
                 title = title, subtitle = subtitle,
@@ -303,7 +329,8 @@ fun PlayerScreen(
 
         // Zapp-Karte oben links (nur Live, nicht zusammen mit der Leiste)
         val zapItem = c.zap.channel
-        if (isLive && zapItem != null && !showUi && !c.connectionLost) {
+        val showZap = isLive && calm && !c.connectionLost
+        if (showZap && zapItem != null) {
             val now = c.epg.getOrNull(0)
             ZapCardView(
                 zapItem, channelNumberOf(zapItem, c.items), now, now?.let(::epgProgress) ?: 0f,
@@ -330,6 +357,19 @@ fun PlayerScreen(
             volumeToast?.let { VolumeToast(it) }
         }
 
+        // Programm-Raster über den unteren zwei Dritteln; Klick aufs freie Bild darüber schließt es.
+        guide?.let { g ->
+            Box(Modifier.matchParentSize().clickable(remember { MutableInteractionSource() }, indication = null) { guide = null })
+            PlayerGuide(
+                g, app, item, onEffect = ::guideEffect,
+                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(2f / 3f)
+                    .background(Color(0xE6000000))
+                    // Klicks und Mausrad auf dem Raster nicht an das Bild darunter weitergeben.
+                    .clickable(remember { MutableInteractionSource() }, indication = null) {}
+                    .onPointerEvent(PointerEventType.Scroll) { ev -> ev.changes.forEach { it.consume() } },
+            )
+        }
+
         // Countdown zur nächsten Folge
         c.nextIn?.let { secs ->
             val next = c.items.getOrNull(c.index + 1)
@@ -346,10 +386,10 @@ fun PlayerScreen(
         // Obere Leiste
         // Sind Leiste und Titel sichtbar, das ganze Bild leicht abdunkeln – Schrift und Knöpfe bleiben auch auf hellen
         // Szenen lesbar; die Verläufe oben und unten verstärken das an den Rändern.
-        AnimatedVisibility(showUi && c.seek.state == null, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.matchParentSize()) {
+        AnimatedVisibility(showUi && c.seek.state == null && guide == null, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.matchParentSize()) {
             Box(Modifier.fillMaxSize().background(Color(0x40000000)))
         }
-        AnimatedVisibility(showUi && c.seek.state == null, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.TopCenter)) {
+        AnimatedVisibility(showUi && c.seek.state == null && guide == null, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.TopCenter)) {
             Row(
                 Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xCC000000), Color.Transparent))).padding(horizontal = 20.dp, vertical = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -375,7 +415,7 @@ fun PlayerScreen(
         }
 
         // Untere Leiste
-        AnimatedVisibility(showUi && c.seek.state == null, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.BottomCenter)) {
+        AnimatedVisibility(showUi && c.seek.state == null && guide == null, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.BottomCenter)) {
             Column(
                 Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xEE000000)))).padding(start = 28.dp, end = 28.dp, top = 48.dp, bottom = 18.dp),
             ) {
@@ -438,6 +478,7 @@ fun PlayerScreen(
                             muted = !muted; player.volume = if (muted) 0 else volume.toInt()
                         }
                     }
+                    if (isLive) CtrlButton(Icons.Rounded.CalendarViewWeek, "Programm", "G") { toggleGuide() }
                     Box {
                         CtrlButton(Icons.Rounded.Subtitles, "Ton & Untertitel", "T") { tracksOpen = !tracksOpen }
                         TrackMenu(
@@ -474,6 +515,8 @@ fun PlayerScreen(
                 if (ev.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 // Esc schließt zuerst das Statistik-Fenster.
                 if (statsOpen && ev.key == Key.Escape) { statsOpen = false; return@onPreviewKeyEvent true }
+                // Offenes Raster bekommt seine Tasten zuerst; Ziffern, L, S, T, I, F, M gehen weiter an den Player.
+                guide?.let { g -> guideActionFor(ev.key)?.let { a -> g.onKey(a)?.let(::guideEffect); return@onPreviewKeyEvent true } }
                 val digit = digitOf(ev.key)
                 val action = if (digit != null) null else playerActionFor(ev.key, isLive, canSwitch = isLive || isEpisodes, fullscreen)
                 // Live-Zappen zeigt die Zapp-Karte – die Leiste würde sie verdecken.
@@ -497,6 +540,7 @@ fun PlayerScreen(
                     PlayerAction.SleepTimer -> app.cycleSleepTimer()
                     PlayerAction.Tracks -> tracksOpen = !tracksOpen
                     PlayerAction.Stats -> statsOpen = !statsOpen
+                    PlayerAction.Guide -> toggleGuide()
                     PlayerAction.Ignore -> Unit
                 }
                 true
@@ -620,7 +664,26 @@ private fun contentScaleOf(fit: String): ContentScale = when (fit) {
 
 internal enum class PlayerAction {
     TogglePause, SeekBack, SeekForward, Previous, Next, VolumeUp, VolumeDown,
-    ToggleFullscreen, ToggleMute, Back, LastChannel, SleepTimer, Tracks, Stats, Ignore,
+    ToggleFullscreen, ToggleMute, Back, LastChannel, SleepTimer, Tracks, Stats, Guide, Ignore,
+}
+
+/** Tasten bei offenem Programm-Raster (Live TV). */
+internal enum class GuideAction { Up, Down, Left, Right, PageUp, PageDown, Ok, Close }
+
+/**
+ * Tastenbelegung bei offenem Raster, vor [playerActionFor] gefragt. `null` = an den Player weiterreichen
+ * (Ziffern, L, S, T, I, F, M wirken auch bei offenem Raster).
+ */
+internal fun guideActionFor(key: Key): GuideAction? = when (key) {
+    Key.DirectionUp -> GuideAction.Up
+    Key.DirectionDown -> GuideAction.Down
+    Key.DirectionLeft -> GuideAction.Left
+    Key.DirectionRight -> GuideAction.Right
+    Key.PageUp -> GuideAction.PageUp
+    Key.PageDown -> GuideAction.PageDown
+    Key.Enter, Key.NumPadEnter -> GuideAction.Ok
+    Key.Escape, Key.Backspace, Key.G -> GuideAction.Close
+    else -> null
 }
 
 /**
@@ -629,7 +692,10 @@ internal enum class PlayerAction {
  * (z. B. Spulen bei Live TV).
  */
 internal fun playerActionFor(key: Key, isLive: Boolean, canSwitch: Boolean, fullscreen: Boolean): PlayerAction? = when (key) {
-    Key.Spacebar, Key.Enter, Key.MediaPlayPause -> if (isLive) PlayerAction.Ignore else PlayerAction.TogglePause
+    Key.Spacebar, Key.MediaPlayPause -> if (isLive) PlayerAction.Ignore else PlayerAction.TogglePause
+    // Live: Enter öffnet das Programm-Raster (wie OK am TV).
+    Key.Enter, Key.NumPadEnter -> if (isLive) PlayerAction.Guide else PlayerAction.TogglePause
+    Key.G -> if (isLive) PlayerAction.Guide else null
     Key.DirectionLeft -> if (isLive) PlayerAction.Ignore else PlayerAction.SeekBack
     Key.DirectionRight -> if (isLive) PlayerAction.Ignore else PlayerAction.SeekForward
     // Ohne Liste (einzelner Film) gibt es nichts umzuschalten → ↑↓ regelt die Lautstärke wie in VLC und YouTube.

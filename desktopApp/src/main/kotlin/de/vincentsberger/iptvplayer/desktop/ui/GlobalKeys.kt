@@ -26,8 +26,9 @@ internal val desktopTabs: List<Tab> = Tab.entries.filter { it != Tab.DOWNLOADS }
  * gehört den Bildschirmen. Detail-Fenster: Esc, Rücktaste und Alt+← schließen (dort gibt es keine Textfelder);
  * Startseite und Detail-Fenster: Strg 1–7 und Strg+F. Der Player regelt seine Tasten selbst.
  */
-internal fun globalActionFor(screen: Screen, key: Key, ctrl: Boolean, alt: Boolean, fullscreen: Boolean): GlobalAction? {
-    if (key == Key.Escape && fullscreen) return GlobalAction.ExitFullscreen
+internal fun globalActionFor(screen: Screen, key: Key, ctrl: Boolean, alt: Boolean, fullscreen: Boolean, playerOverlayOpen: Boolean = false): GlobalAction? {
+    // Offenes Raster/Statistik im Player: Esc schließt erst das, das nächste Esc verlässt das Vollbild.
+    if (key == Key.Escape && fullscreen && !playerOverlayOpen) return GlobalAction.ExitFullscreen
     return when (screen) {
         // Detail-Fenster: Zurück-Tasten schließen; Strg-Kürzel wirken wie auf der Startseite (Main.kt schließt vorher).
         is Screen.Movie, is Screen.Series -> if (isBackKey(key, alt)) GlobalAction.Back else ctrlActionFor(key, ctrl)
@@ -50,6 +51,9 @@ private fun isBackKey(key: Key, alt: Boolean): Boolean =
 class KeyboardState {
     /** Strg gedrückt → Tastenkappen der Seitenleiste zeigen. */
     var ctrlHeld by mutableStateOf(false)
+
+    /** Im Player ist ein Fenster offen, das Esc selbst schließt (Programm-Raster, Statistik). */
+    var playerOverlayOpen by mutableStateOf(false)
 
     /** Zuletzt mit der Tastatur bedient (nicht geklickt) → Fokusrahmen zeigen, wie `:focus-visible` im Web. */
     var keyboardMode by mutableStateOf(false)
@@ -78,7 +82,7 @@ internal val shortcutHelp = listOf(
         listOf(
             "Leertaste" to "Pause", "← →" to "spulen", "↑ ↓" to "Sender / Folge (einzelner Film: Lautstärke)", "+ −" to "Lautstärke",
             "M" to "Ton aus", "0–9" to "Sender wählen", "L" to "letzter Sender", "T" to "Ton & Untertitel", "I" to "Statistik",
-            "S" to "Schlaf-Timer", "F" to "Vollbild", "Esc" to "zurück",
+            "S" to "Schlaf-Timer", "F" to "Vollbild", "Enter / G" to "Programm (Live TV)", "Esc" to "zurück",
         ),
     ),
 )

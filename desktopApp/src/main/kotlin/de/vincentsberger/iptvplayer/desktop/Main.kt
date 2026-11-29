@@ -58,7 +58,7 @@ private fun handleWindowKey(ev: KeyEvent, app: AppState, fullscreen: FullscreenC
     keyboard.ctrlHeld = ev.isCtrlPressed
     if (ev.type != KeyEventType.KeyDown) return false
     keyboard.keyboardMode = true
-    when (val action = globalActionFor(app.screen, ev.key, ev.isCtrlPressed, ev.isAltPressed, fullscreen.isFullscreen)) {
+    when (val action = globalActionFor(app.screen, ev.key, ev.isCtrlPressed, ev.isAltPressed, fullscreen.isFullscreen, keyboard.playerOverlayOpen)) {
         null -> return false
         GlobalAction.ExitFullscreen -> fullscreen.set(false)
         GlobalAction.Back -> app.back()

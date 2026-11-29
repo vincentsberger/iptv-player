@@ -18,6 +18,14 @@ class GlobalKeysTest {
     private fun action(screen: Screen, key: Key, ctrl: Boolean = false, alt: Boolean = false, fullscreen: Boolean = false) =
         globalActionFor(screen, key, ctrl = ctrl, alt = alt, fullscreen = fullscreen)
 
+    /** Offenes Raster/Statistik im Player: Esc gehört dem Player (schließt das Fenster darin), nicht dem Vollbild. */
+    @Test
+    fun escapeInFullscreenGoesToOpenPlayerOverlay() {
+        val player = Screen.Player(listOf(movie), 0)
+        assertNull(globalActionFor(player, Key.Escape, ctrl = false, alt = false, fullscreen = true, playerOverlayOpen = true))
+        assertEquals(GlobalAction.ExitFullscreen, globalActionFor(player, Key.Escape, ctrl = false, alt = false, fullscreen = true, playerOverlayOpen = false))
+    }
+
     @Test
     fun escapeAndAltLeftLeaveDetailPages() {
         for (screen in listOf(Screen.Movie(movie), Screen.Series(series))) {

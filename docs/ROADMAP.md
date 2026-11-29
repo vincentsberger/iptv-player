@@ -15,8 +15,8 @@ Issue, ist Rückmeldung dort willkommen.
 
 Reihenfolge und Begründung: [Feature-Review](ideen/2026-11-28-feature-review.md).
 
-- **Programmführer als Raster für PC und iPhone** (PC · iPhone) – auf dem TV gibt es das Raster in der Senderliste im Player
-  schon; PC und iPhone bekommen es mit eigener Spec, die Logik in `shared` (`EpgGrid`) steht.
+- **Programmführer als Raster für das iPhone** (iPhone) – TV und PC haben das Raster im Player schon; das iPhone bekommt
+  es mit eigener Spec, Logik und Navigationszustand in `shared` (`EpgGrid`, `EpgGridCursor`) stehen.
 - **Erinnerungen an Sendungen** (TV · PC · iPhone) – aus dem Programm „Erinnern“ wählen, kurz vor Beginn ein Hinweis,
   auf Wunsch schaltet die App um.
 - **Gepufferter Bereich in der Zeitleiste** (TV · PC · iPhone) – bei Filmen und Serien zeigt ein heller Balken, wie weit
@@ -62,6 +62,7 @@ Noch nicht entschieden. Größere Vorhaben warten auf Bedarf (Rückmeldung gern 
 
 Aufräumen ohne sichtbare Wirkung, dazu der Umsetzungsweg für Punkte oben.
 
+- TV-Raster (`GuideGrid.kt`) auf den gemeinsamen Navigationszustand `EpgGridCursor` umstellen (PC nutzt ihn schon).
 - Weg zur englischen Oberfläche: `interface Strings` + `object De`/`En` in `shared/i18n`, Auswahl per
   `expect fun deviceLanguage()`; Stufen 1) shared + TV, 2) PC, 3) iPhone, 4) Englisch; ~490 Texte; Vergleiche mit Text
   (z. B. `title == "Weiterschauen"`) auf Schlüssel umstellen.

@@ -90,17 +90,17 @@ object EpgGrid {
     }
 
     /**
-     * Neuer Fensterbeginn, damit [cell] sichtbar ist – auf [SLOT_S] gerastert und auf `[left, right − VISIBLE_S]`
+     * Neuer Fensterbeginn, damit [cell] sichtbar ist – auf [SLOT_S] gerastert und auf `[left, right − span]`
      * begrenzt. Liegt die Zelle links vom Fenster, beginnt es an ihr; ragt sie rechts hinaus, rückt das Fenster so weit,
      * dass ihr Ende sichtbar wird, aber nie über ihren Beginn hinaus (lange Sendungen zeigen ihren Anfang).
      */
-    fun scrollTo(windowStart: Long, cell: GridCell, left: Long, right: Long): Long {
+    fun scrollTo(windowStart: Long, cell: GridCell, left: Long, right: Long, span: Long = VISIBLE_S): Long {
         val wanted = when {
             cell.start < windowStart -> floorSlot(cell.start)
-            cell.end > windowStart + VISIBLE_S -> minOf(ceilSlot(cell.end - VISIBLE_S), floorSlot(cell.start))
+            cell.end > windowStart + span -> minOf(ceilSlot(cell.end - span), floorSlot(cell.start))
             else -> return windowStart
         }
-        return wanted.coerceIn(left, maxOf(left, right - VISIBLE_S))
+        return wanted.coerceIn(left, maxOf(left, right - span))
     }
 
     /** Läuft [entry] zur Ortszeit [now], ist sie vorbei oder kommt sie noch? Unlesbare Zeiten gelten als künftig. */

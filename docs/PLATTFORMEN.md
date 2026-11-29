@@ -57,8 +57,8 @@ bewusst weggelassen, wird es ➖ mit Grund.
 | Länderfilter | ✅ | ✅ | ✅ | |
 | Programm des Senders, „Sendung verpasst“ | ✅ | ✅ | ✅ | |
 | Programm für M3U-Playlisten (XMLTV) | ❌ | ❌ | ❌ | nur Xtream liefert EPG; `tvg-id`/`url-tvg` werden nicht gelesen |
-| Programmführer als Raster | ✅ | ❌ | ❌ | TV: in der Senderliste im Player, Kategorie des laufenden Senders · PC/iPhone: nur je Sender als Liste |
-| Senderliste im Player | ✅ | ❌ | ✅ | |
+| Programmführer als Raster | ✅ | ✅ | ❌ | TV: in der Senderliste im Player (OK) · PC: im Player über dem unteren Bild (Enter/G, Maus) · iPhone: nur je Sender als Liste |
+| Senderliste im Player | ✅ | ✅ | ✅ | TV/PC: als Raster mit Kategorien |
 | Zappen | ✅ | ✅ | ✅ | TV/PC ▲▼, iPhone Wischen |
 | Senderwahl per Ziffern | ✅ | ✅ | 🟡 | iPhone: Nummern sichtbar, keine Eingabe |
 | Letzter Sender | ✅ | ✅ | ✅ | TV: nur per Taste, kein sichtbarer Knopf |
