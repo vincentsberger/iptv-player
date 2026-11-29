@@ -1,6 +1,6 @@
 # Große Anbieterlisten stückweise einlesen – Design
 
-**Stand:** 2026-11-29 · Projekt · freigegeben
+**Stand:** 2026-11-29 · Projekt · umgesetzt
 **Plattformen:** TV ✅ · PC ✅ · iPhone 🟡 (nutzt die gemeinsame Logik, liest aber vorerst weiter am Stück – iOS-Apps haben
 deutlich mehr Speicher; eigener Datenstrom später)
 
