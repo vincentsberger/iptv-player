@@ -58,7 +58,7 @@ private val PanelWidth = 360.dp
 private val LabelWidth = 84.dp
 private val CurveWidth = 96.dp
 
-/** Farbe der Punkte: schlecht klar rot, unbekannt gedämpft, sonst Textfarbe (Bernstein bleibt der Auswahl vorbehalten). */
+/** Farbe der Punkte: schlecht klar rot, unbekannt gedämpft, sonst Textfarbe (die Akzentfarbe bleibt der Auswahl vorbehalten). */
 private fun qualityColor(q: ConnectionQuality): Color = when (q) {
     ConnectionQuality.POOR -> Danger
     ConnectionQuality.UNKNOWN -> Muted

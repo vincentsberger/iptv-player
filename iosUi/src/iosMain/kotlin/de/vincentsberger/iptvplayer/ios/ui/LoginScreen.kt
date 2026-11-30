@@ -1,6 +1,5 @@
 package de.vincentsberger.iptvplayer.ios.ui
 
-import de.vincentsberger.iptvplayer.shared.brand.APP_NAME
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -45,7 +44,7 @@ import de.vincentsberger.iptvplayer.ios.ui.design.AppButton
 import de.vincentsberger.iptvplayer.ios.ui.design.AppTextField
 import de.vincentsberger.iptvplayer.ios.ui.design.ButtonSize
 import de.vincentsberger.iptvplayer.ios.ui.design.ButtonStyle
-import de.vincentsberger.iptvplayer.ios.ui.design.H1
+import de.vincentsberger.iptvplayer.ios.ui.design.Wordmark
 import de.vincentsberger.iptvplayer.ios.ui.design.LogoMark
 import de.vincentsberger.iptvplayer.ios.ui.design.Segmented
 import de.vincentsberger.iptvplayer.ios.ui.design.TinyText
@@ -116,7 +115,7 @@ fun LoginScreen(app: AppState) {
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             LogoMark(72.dp, Modifier.padding(bottom = 10.dp))
-            H1(APP_NAME)
+            Wordmark()
             Text("Melde dich bei deinem Anbieter an. Die Zugangsdaten bleiben auf diesem iPhone.", color = Muted, fontSize = 16.sp, lineHeight = 22.sp)
         }
 

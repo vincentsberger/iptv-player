@@ -15,7 +15,7 @@ Wortmarke „VistoPlayer“ in Archivo SemiBold: „Visto“ in Textfarbe, „Pl
 Die quadratischen Icons tragen keine Schrift – das Antennen-V steht für die Marke.
 
 ## Farbthemen (seit 2026-11-29)
-Anthrazit & Bernstein gilt auf dem iPhone (dort kein Themenwechsel).
+Das iPhone folgt fest dem Standard-Thema Nachtblau & Petrol (dort kein Themenwechsel).
 Wählbar je Profil auf TV und PC, gleiche Rollen und Kontrastregeln (Werte in `Palette.kt`):
 - **Nachtblau & Petrol** – Standard, dunkel und kühl, Akzent Petrol `#2EC4B6`.
 - **Anthrazit & Bernstein** – warm, Standard bis 2.6 (Richtung oben).
