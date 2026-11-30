@@ -47,6 +47,7 @@ import platform.darwin.NSObject
 import vlckit.VLCLogContext
 import vlckit.VLCLogLevel
 import vlckit.VLCLoggingProtocol
+import vlckit.kVLCLogLevelDebug
 import vlckit.VLCMedia
 import vlckit.VLCMediaPlayer
 import vlckit.VLCMediaPlayerDelegateProtocol
@@ -82,7 +83,7 @@ private class StateDelegate(private val onChange: () -> Unit) : NSObject(), VLCM
  * Weiterleitungen wirklich liefert; libvlc selbst nennt nur die ursprüngliche Adresse. Meldungen kommen aus VLC-Threads.
  */
 private class RedirectLogger(private val onTarget: (String) -> Unit) : NSObject(), VLCLoggingProtocol {
-    private var logLevel: VLCLogLevel = VLCLogLevel.kVLCLogLevelDebug
+    private var logLevel: VLCLogLevel = kVLCLogLevelDebug
     override fun level(): VLCLogLevel = logLevel
     override fun setLevel(level: VLCLogLevel) { logLevel = level }
     override fun handleMessage(message: String, logLevel: VLCLogLevel, context: VLCLogContext?) {
