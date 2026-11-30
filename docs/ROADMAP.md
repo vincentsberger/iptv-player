@@ -3,12 +3,13 @@
 Was als Nächstes kommt – **ohne Termine**, die Reihenfolge kann sich ändern. Was die App heute auf welcher Plattform
 kann und wo es noch Lücken gibt, steht in [PLATTFORMEN.md](PLATTFORMEN.md).
 
-**Stand:** 28.11.2026 (nach Feature-Review) · Plattformen: TV = Fire TV / Android TV, PC = Windows/Linux. Hat ein Punkt ein verlinktes
+**Stand:** 30.11.2026 (Umbenennung in VistoPlayer) · Plattformen: TV = Fire TV / Android TV, PC = Windows/Linux. Hat ein Punkt ein verlinktes
 Issue, ist Rückmeldung dort willkommen.
 
 ## Jetzt
 
-- **Microsoft Store** (PC, Windows) – die PC-App kommt in den Microsoft Store; das Paket steht, die Einreichung steht an.
+- **Microsoft Store** (PC, Windows) – die PC-App kommt als „VistoPlayer“ in den Microsoft Store; das Paket steht, der
+  Name ist im Partner Center zusätzlich zu reservieren, dann steht die Einreichung an.
   → [Spec](superpowers/specs/2026-11-26-microsoft-store-msix-design.md)
 
 ## Als Nächstes

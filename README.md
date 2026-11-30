@@ -18,6 +18,9 @@ gebaut für die Fernbedienung, ohne Werbung und ohne Tracking.**
 > **Hinweis:** Die App ist ein reiner Player und enthält **keine Sender, Playlists oder sonstigen Inhalte**.
 > Du brauchst ein eigenes Abonnement bei einem Anbieter, der zur Verbreitung berechtigt ist.
 
+Früher hieß die App **„IPTV Player“** – Anmeldung, Favoriten und Einstellungen bleiben beim Update erhalten, und
+der bisherige Download-Link funktioniert weiter.
+
 ## Inhalt
 
 - [Funktionen](#funktionen)
@@ -52,6 +55,8 @@ gebaut für die Fernbedienung, ohne Werbung und ohne Tracking.**
   auffällig weniger Einträgen), mit „Neu laden“ und „Weiter“
 - **Tastenleiste:** zeigt jederzeit, welche Taste der Fernbedienung was bewirkt; *OK halten* öffnet Optionen
 - **Mehrere Anbieter** mit getrennten Favoriten und Verlauf, Suche über alle Bereiche
+- **Profile** für mehrere Personen mit eigenen Favoriten, eigenem Verlauf und eigenem **Farbthema** (TV und PC:
+  Nachtblau & Petrol als Standard, Anthrazit & Bernstein, Schiefer & Eisblau, OLED-Schwarz)
 - **Länderfilter** für Live TV (z. B. nur DE/AT/CH), Schlaf-Timer, Kategorien ausblenden, A–Z-Sortierung, „endet um“-Anzeige, beschleunigtes Spulen
 - **Updates direkt aus der App** (selbst installierte Versionen)
 
