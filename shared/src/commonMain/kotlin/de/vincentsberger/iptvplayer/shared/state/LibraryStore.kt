@@ -151,31 +151,46 @@ class LibraryStore(private val store: Storage, private val settings: Settings) :
         derivedStateOf { applyPrefs(s, sections[s] ?: SectionState(), withCountryFilter = false) }
     }
 
+    /** Rohdaten eines Bereichs so aufbereiten, wie die Oberfläche sie zeigt: erst filtern, dann sortieren. */
     private fun applyPrefs(s: Section, raw: SectionState, withCountryFilter: Boolean = true): SectionState {
         val countryFilter = withCountryFilter && activeCountries(s).isNotEmpty()
         val byYear = sortByYear && s != Section.LIVE
-        if (!sortAz && !byYear && !countryFilter && hidden.none { it.startsWith("${s.name}:") }) return raw
-        fun List<Item>.sorted(): List<Item> {
-            // Schlüssel je Eintrag einmal berechnen – sortedBy ruft den Selektor bei jedem Vergleich auf, und
-            // splitProviderTag ist teuer (mehrere Regex-Läufe); bei 30 000 Sendern sonst Sekunden.
-            val az = if (sortAz) map { it to it.tagged.name.lowercase() }.sortedBy { it.second }.map { it.first } else this
-            return if (byYear) az.map { it to (it.tagged.year?.toIntOrNull() ?: 0) }.sortedByDescending { it.second }.map { it.first } else az
-        }
+        val changesNothing = !sortAz && !byYear && !countryFilter && !hasHiddenCategories(s)
+        if (changesNothing) return raw
+        val filtered = filtered(s, raw, countryFilter)
+        return filtered.copy(
+            categories = if (sortAz) filtered.categories.sortedByCachedKey { splitProviderTag(it.name).name.lowercase() } else filtered.categories,
+            items = filtered.items.inViewOrder(byYear),
+            byCategory = filtered.byCategory.mapValues { it.value.inViewOrder(byYear) },
+        )
+    }
+
+    /** Ausgeblendete und per Länderfilter abgewählte Kategorien entfernen, bei Filmen/Serien auch einzelne Titel. */
+    private fun filtered(s: Section, raw: SectionState, countryFilter: Boolean): SectionState {
         val visible = raw.categories.filterNot { isHidden(s, it.id) || (countryFilter && isFilteredCountry(s, it)) }
         val visibleIds = visible.mapTo(HashSet()) { it.id }
-        // Filme/Serien: einzelne Titel nach ihrem Kürzel; ohne Kürzel bleiben sie sichtbar (wie Kategorien ohne Kürzel).
-        val titleFilter = countryFilter && s != Section.LIVE
+        val filterTitles = countryFilter && s != Section.LIVE
+        val titleAllowed = if (filterTitles) titleCountryCheck(s) else { _: Item -> true }
+        val items = raw.items.filter { it.categoryId in visibleIds && titleAllowed(it) }
+        // Ohne Titelfilter bleibt die vorhandene Gruppierung gültig; mit ihm fallen Kategorien weg, deren Titel alle gefiltert sind.
+        val byCategory = if (filterTitles) items.groupBy { it.categoryId } else raw.byCategory.filterKeys { it in visibleIds }
+        val categories = if (filterTitles) visible.filter { it.id in byCategory } else visible
+        return raw.copy(categories = categories, items = items, byCategory = byCategory)
+    }
+
+    /** A–Z (falls eingestellt), danach stabil nach Jahr: Titel desselben Jahres bleiben alphabetisch. */
+    private fun List<Item>.inViewOrder(byYear: Boolean): List<Item> {
+        val az = if (sortAz) sortedByCachedKey { it.tagged.name.lowercase() } else this
+        return if (byYear) az.sortedByCachedKey(descending = true) { it.tagged.year?.toIntOrNull() ?: 0 } else az
+    }
+
+    private fun hasHiddenCategories(s: Section) = hidden.any { it.startsWith("${s.name}:") }
+
+    /** Filme/Serien: einzelne Titel nach ihrem Länderkürzel; ohne Kürzel bleiben sie sichtbar (wie Kategorien ohne Kürzel). */
+    private fun titleCountryCheck(s: Section): (Item) -> Boolean {
         val active = activeCountries(s)
-        val tags = if (titleFilter) itemTags.getValue(s).value else emptyMap()
-        fun keep(item: Item) = item.categoryId in visibleIds && (!titleFilter || tags[item.favKey].let { it == null || it in active })
-        val byCategory = if (titleFilter) raw.items.filter(::keep).groupBy { it.categoryId }
-        else raw.byCategory.filterKeys { it in visibleIds }
-        val categories = if (titleFilter) visible.filter { byCategory.containsKey(it.id) } else visible
-        return raw.copy(
-            categories = if (sortAz) categories.map { it to splitProviderTag(it.name).name.lowercase() }.sortedBy { it.second }.map { it.first } else categories,
-            items = raw.items.filter(::keep).sorted(),
-            byCategory = byCategory.mapValues { it.value.sorted() },
-        )
+        val tags = itemTags.getValue(s).value
+        return { item -> tags[item.favKey].let { it == null || it in active } }
     }
 
     /** Bereich so, wie die Oberfläche ihn zeigt: ausgeblendete Kategorien entfernt, ggf. A–Z sortiert. */
@@ -189,4 +204,13 @@ class LibraryStore(private val store: Storage, private val settings: Settings) :
         hidden = store.hiddenCategories()
         Section.entries.forEach { countriesState[it] = store.countries(it) }
     }
+}
+
+/**
+ * Stabil sortieren, Schlüssel je Eintrag nur einmal berechnet: [sortedBy] ruft den Selektor bei jedem Vergleich auf, und
+ * [splitProviderTag] ist teuer (mehrere Regex-Läufe) – bei 30 000 Sendern sonst Sekunden.
+ */
+private inline fun <T, K : Comparable<K>> List<T>.sortedByCachedKey(descending: Boolean = false, key: (T) -> K): List<T> {
+    val keyed = map { it to key(it) }
+    return (if (descending) keyed.sortedByDescending { it.second } else keyed.sortedBy { it.second }).map { it.first }
 }

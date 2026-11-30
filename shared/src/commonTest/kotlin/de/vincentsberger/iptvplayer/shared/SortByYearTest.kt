@@ -27,4 +27,21 @@ class SortByYearTest {
         app.sortByYear = false
         assertEquals("EN - Alt (1999)", app.section(Section.MOVIES).items.first().name)
     }
+
+    @Test
+    fun sameYearIsAlphabeticalWithSortAz() = runTest {
+        val sameYear = mapOf(
+            "get_vod_categories" to """[{"category_id":"10","category_name":"Kino"}]""",
+            "get_vod_streams" to """[{"stream_id":1,"name":"EN - Zebra (2024)","category_id":"10"},
+                {"stream_id":2,"name":"EN - Alt (1999)","category_id":"10"},
+                {"stream_id":3,"name":"EN - Apfel (2024)","category_id":"10"}]""",
+        )
+        val app = testAppState(http = SampleData.http(sameYear))
+        app.ensureLoaded(Section.MOVIES)
+        app.sortAz = true
+        app.sortByYear = true
+        val expected = listOf("EN - Apfel (2024)", "EN - Zebra (2024)", "EN - Alt (1999)")
+        assertEquals(expected, app.section(Section.MOVIES).items.map { it.name })
+        assertEquals(expected, app.section(Section.MOVIES).byCategory.getValue("10").map { it.name })
+    }
 }

@@ -542,37 +542,43 @@ class AppState(
     /**
      * Einen Bereich laden und den Stand des Zwischenspeichers fortschreiben. Scheitert das Netz oder liefert es eine
      * leere Liste, obwohl es zuletzt Einträge gab, kommt der alte Stand aus dem Zwischenspeicher (mit Warnung).
+     *
+     * Geschrieben wird nur, solange [r] noch der aktive Anbieter ist (`repo === r`): Wurde inzwischen gewechselt oder
+     * neu geladen, ändert ein verspäteter Abruf nichts mehr.
      */
     private suspend fun loadSection(r: Repository, s: Section): SectionLoad {
         val before = store.cacheMeta(s)
-        val hadEntries = (before?.count ?: 0) > 0
-        // Stand gehört zum Anbieter, der beim Start dieses Ladevorgangs aktiv war. Wurde inzwischen gewechselt oder
-        // neu geladen, schreibt ein verspäteter Abruf nichts mehr.
-        fun current() = repo === r
-        val result = try {
+        val fresh = try {
             r.load(s, fromCache = loadFromCache, previousCount = { store.cacheMeta(it)?.count ?: 0 }, progress = progressReporter(r, s))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            if (!hadEntries) throw e
-            val old = r.loadCached(s) ?: throw e // nur gespeicherter Stand – kein zweites Warten auf das Netz
-            if (current()) {
-                sectionWarnings[s] = OverviewWarning.FAILED
-                store.saveCacheMeta(s, before!!.copy(failed = true))
-            }
-            return old
+            return keepListAfterFailure(r, s, before) ?: throw e
         }
-        if (result.fromCache || !current()) return result
-        if (result.items.isEmpty() && hadEntries) {
-            val old = r.loadCached(s)
-            if (old != null && current()) {
-                sectionWarnings[s] = OverviewWarning.EMPTY
-                store.saveCacheMeta(s, before!!.copy(failed = true))
-                return old
-            }
-        }
-        if (current()) store.saveCacheMeta(s, CacheMeta(clock(), result.items.size, before?.count, failed = false))
-        return result
+        return if (fresh.fromCache || repo !== r) fresh
+        else keepListIfSuddenlyEmpty(r, s, before, fresh) ?: fresh.also { rememberFreshList(r, s, before, it) }
+    }
+
+    /** Netz gescheitert: gespeicherte Liste statt Fehler, sofern sie Einträge hatte – ohne zweites Warten auf das Netz. */
+    private suspend fun keepListAfterFailure(r: Repository, s: Section, before: CacheMeta?): SectionLoad? {
+        val previous = before?.takeIf { it.count > 0 } ?: return null
+        return r.loadCached(s)?.also { if (repo === r) markKeptList(s, previous, OverviewWarning.FAILED) }
+    }
+
+    /** Anbieter liefert plötzlich nichts mehr, obwohl es zuletzt Einträge gab: gespeicherte Liste behalten. */
+    private suspend fun keepListIfSuddenlyEmpty(r: Repository, s: Section, before: CacheMeta?, fresh: SectionLoad): SectionLoad? {
+        val previous = before?.takeIf { it.count > 0 && fresh.items.isEmpty() } ?: return null
+        return r.loadCached(s)?.takeIf { repo === r }?.also { markKeptList(s, previous, OverviewWarning.EMPTY) }
+    }
+
+    /** Übersicht warnt, und der Zwischenspeicher merkt sich den Fehlversuch (nächster Start lädt wieder aus dem Netz). */
+    private fun markKeptList(s: Section, previous: CacheMeta, warning: OverviewWarning) {
+        sectionWarnings[s] = warning
+        store.saveCacheMeta(s, previous.copy(failed = true))
+    }
+
+    private fun rememberFreshList(r: Repository, s: Section, before: CacheMeta?, fresh: SectionLoad) {
+        if (repo === r) store.saveCacheMeta(s, CacheMeta(clock(), fresh.items.size, before?.count, failed = false))
     }
 
     private fun load(s: Section) {

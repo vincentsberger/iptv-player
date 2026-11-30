@@ -2,15 +2,12 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ComplexCondition:LibraryStore.kt$LibraryStore$!sortAz &amp;&amp; !byYear &amp;&amp; !countryFilter &amp;&amp; hidden.none { it.startsWith("${s.name}:") }</ID>
     <ID>ComplexCondition:Platform.ios.kt$nsUrl == null || scheme !in schemes || (scheme != "file" &amp;&amp; nsUrl.host.isNullOrEmpty()) || (port != null &amp;&amp; port !in 1..65535)</ID>
     <ID>ComplexCondition:Platform.kt$ch in 'A'..'Z' || ch in 'a'..'z' || ch in '0'..'9' || ch == '-' || ch == '_' || ch == '.' || ch == '~'</ID>
     <ID>ComplexCondition:PlayerScreen.kt$(engine.buffering &amp;&amp; engine.error == null || c.reconnecting) &amp;&amp; !c.connectionLost</ID>
     <ID>ComplexCondition:PlayerScreen.kt$dragging &amp;&amp; !levelMode &amp;&amp; zone != DragZone.NONE &amp;&amp; isVerticalDrag(last.x - start.x, last.y - start.y)</ID>
     <ID>ComplexCondition:PlayerScreen.kt$isLive &amp;&amp; zapItem != null &amp;&amp; !showInfo &amp;&amp; !guideOpen &amp;&amp; !optionsOpen &amp;&amp; !c.connectionLost</ID>
     <ID>ComplexCondition:PlayerScreen.kt$pause.stage != PauseStage.NONE &amp;&amp; !showInfo &amp;&amp; !optionsOpen &amp;&amp; c.nextIn == null</ID>
-    <ID>CyclomaticComplexMethod:AppState.kt$AppState$private suspend fun loadSection(r: Repository, s: Section): SectionLoad</ID>
-    <ID>CyclomaticComplexMethod:LibraryStore.kt$LibraryStore$private fun applyPrefs(s: Section, raw: SectionState, withCountryFilter: Boolean = true): SectionState</ID>
     <ID>CyclomaticComplexMethod:Models.kt$private fun stripDecorations(raw: String): Decorations</ID>
     <ID>CyclomaticComplexMethod:PhoneLoginServer.kt$PhoneLoginServer$private suspend fun handle(client: Socket)</ID>
     <ID>CyclomaticComplexMethod:PlayerScreen.kt$internal fun playerActionFor(key: Key, isLive: Boolean, canSwitch: Boolean, fullscreen: Boolean): PlayerAction?</ID>
@@ -206,7 +203,6 @@
     <ID>MaxLineLength:HomeScreenTest.kt$HomeScreenTest$show(testAppState(http = SampleData.http(mapOf("get_vod_streams" to fewer)), kv = kv, now = { now }, playlistCache = { cache }, continueOverview = false))</ID>
     <ID>MaxLineLength:HomeTab.kt$CardRow</ID>
     <ID>MaxLineLength:HomeTab.kt$HomeRow.NEW_MOVIES -&gt; app.newMovies.let { l -&gt; PosterRow(app, row.title, l, onAll = { BrowseNav.selected[Section.MOVIES] = AppState.BROWSE_NEW; app.showNewInBrowse(Section.MOVIES) }) }</ID>
-    <ID>MaxLineLength:LibraryStore.kt$LibraryStore$categories = if (sortAz) categories.map { it to splitProviderTag(it.name).name.lowercase() }.sortedBy { it.second }.map { it.first } else categories</ID>
     <ID>MaxLineLength:LiveScreen.kt$CategoryList("Live TV", Icons.Rounded.LiveTv, liveSubtitle(app, state.items.size), cats, app.liveCategory, onHide = { app.toggleHidden(Section.LIVE, it) }) { app.liveCategory = it }</ID>
     <ID>MaxLineLength:LiveScreen.kt$EmptyView("Keine Sender", icon = Icons.Rounded.LiveTv, text = if (app.liveCategory == AppState.LIVE_FAV) "Klicke auf den Stern bei einem Sender, um ihn hier zu speichern." else "In dieser Kategorie gibt es keine Sender.")</ID>
     <ID>MaxLineLength:LiveScreen.kt$SecondaryButton(if (favorite) "Favorit" else "Merken", if (favorite) Icons.Rounded.Star else Icons.Rounded.StarBorder, onClick = onToggleFavorite)</ID>
@@ -313,7 +309,6 @@
     <ID>MaxLineLength:StatusViews.kt$TvButton("Zu den Downloads", Modifier.testTag("error:downloads"), icon = Icons.Rounded.DownloadForOffline, style = ButtonStyle.Primary, onClick = onDownloads)</ID>
     <ID>MaxLineLength:Theme.kt$Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.07f), Color.Transparent), center = Offset(0f, 0f), radius = 1400f)))</ID>
     <ID>MaxLineLength:TvChrome.kt$if (key == RemoteKey.OK_HOLD) Text("halten", fontSize = 15.sp, color = Signal, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 6.dp))</ID>
-    <ID>ReturnCount:AppState.kt$AppState$private suspend fun loadSection(r: Repository, s: Section): SectionLoad</ID>
     <ID>ReturnCount:ChannelNumberInput.kt$ChannelNumberInput.Companion$fun find(number: Int, current: List&lt;Item&gt;, all: List&lt;Item&gt;): ChannelPick?</ID>
     <ID>ReturnCount:DisplayFormat.kt$fun minutes(s: String): Int?</ID>
     <ID>ReturnCount:DisplayFormat.kt$private fun clockMinutes(s: String): Int?</ID>
@@ -348,7 +343,6 @@
     <ID>SwallowedException:VlcPlayer.kt$VlcSetup$e: Throwable</ID>
     <ID>SwallowedException:WatchNext.kt$WatchNext$e: Exception</ID>
     <ID>SwallowedException:XtreamClient.kt$XtreamClient.Companion$e: IllegalArgumentException</ID>
-    <ID>ThrowsCount:AppState.kt$AppState$private suspend fun loadSection(r: Repository, s: Section): SectionLoad</ID>
     <ID>ThrowsCount:XtreamClient.kt$XtreamClient$private fun checkLogin(text: String)</ID>
     <ID>TooGenericExceptionCaught:AndroidKeystoreCipher.kt$AndroidKeystoreCipher.Companion$e: Exception</ID>
     <ID>TooGenericExceptionCaught:AppState.kt$AppState$e: Exception</ID>
