@@ -44,6 +44,7 @@ der bisherige Download-Link funktioniert weiter.
 
 **Filme und Serien**
 - Filme und Serien mit Staffeln, **Weiterschauen** an der letzten Stelle, nächste Folge mit Countdown
+- **Gesehene Folgen** mit Haken – automatisch nach dem Ansehen oder von Hand, auch für ganze Staffeln
 - **Tonspur, Untertitel und Bildformat** wählbar – die Sprache gilt auch für den nächsten Film
 - **Downloads für unterwegs:** Filme und ganze Staffeln laden und ohne Internet ansehen
 

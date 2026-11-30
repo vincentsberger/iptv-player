@@ -1,6 +1,6 @@
 # Gesehene Folgen markieren – Design
 
-**Stand:** 2026-11-30 · klein · entworfen
+**Stand:** 2026-11-30 · klein · umgesetzt
 **Plattformen:** TV ✅ · PC ✅ · iPhone ✅ – Speicher und Logik in `shared`, Haken und Menüeintrag auf allen drei
 Oberflächen. Filme bekommen keinen Haken (Nicht-Ziel, s. u.).
 
