@@ -39,14 +39,15 @@ object Updates {
      * Antwort der GitHub-API → Release; unbrauchbare Antworten → null.
      *
      * Releases bauen nur die Plattformen neu, die sich geändert haben – unveränderte Dateien werden aus dem vorigen
-     * Release übernommen und behalten ihre Version im Namen (`IPTV-Player-1.7.0.apk` in Release 1.8.0). Mit [platform]
+     * Release übernommen und behalten ihre Version im Namen (`VistoPlayer-2.7.0.apk` in Release 2.8.0). Mit [platform]
      * zählt deshalb die Version im Namen der eigenen Datei, nicht der Tag: Ein reines iPhone-Release meldet der TV-App
      * kein Update. Ohne eigene Datei (ältere Releases) gilt der Tag.
      */
     fun parse(json: String, platform: UpdatePlatform? = null): LatestRelease? {
         val o = parseJson(json) as? JsonObject ?: return null
         val tag = o.str("tag_name").removePrefix("v").ifBlank { return null }
-        // Nur Dateien mit Version im Namen – „IPTV-Player.apk“ (fester Name für den Downloader) ist eine Kopie.
+        // Nur Dateien mit Version im Namen – „VistoPlayer.apk“/„IPTV-Player.apk“ (feste Namen für den Downloader) sind Kopien.
+        // Der Name davor zählt nicht: So finden auch Versionen vor der Umbenennung die neuen „VistoPlayer-…“-Dateien.
         val assets = o["assets"].objects().filter { VERSION_IN_NAME.containsMatchIn(it.str("name")) }
         fun asset(suffix: String) = assets.firstOrNull { it.str("name").endsWith(suffix) }
         fun url(suffix: String) = asset(suffix)?.str("browser_download_url")?.ifBlank { null }
@@ -54,7 +55,7 @@ object Updates {
         return LatestRelease(own ?: tag, o.str("html_url").ifBlank { RELEASES_PAGE }, url(".apk"), url(".deb"))
     }
 
-    /** „1.7.0“ in „IPTV-Player-1.7.0.apk“, „freeiptvplayer_1.7.0-1_amd64.deb“, „IPTVPlayer-1.7.0.msi“ (früher „FreeIPTVPlayer-…“). */
+    /** „2.7.0“ in „VistoPlayer-2.7.0.apk“, „freeiptvplayer_2.7.0-1_amd64.deb“, „VistoPlayer-2.7.0.msi“ (früher „IPTV-Player-…“, „IPTVPlayer-…“, „FreeIPTVPlayer-…“). */
     private val VERSION_IN_NAME = Regex("""\d+\.\d+\.\d+""")
 
     /** Ist [remote] neuer als [current]? Vergleicht Zahlenteile („1.10.0“ > „1.9.2“), Zusätze wie „-beta“ zählen nicht. */

@@ -211,7 +211,7 @@ jobs:
       - name: MSIX packen und prüfen
         shell: pwsh
         run: >-
-          ./desktopApp/packaging/build-msix.ps1 -AppDir desktopApp/build/compose/binaries/main/app/IPTVPlayer
+          ./desktopApp/packaging/build-msix.ps1 -AppDir desktopApp/build/compose/binaries/main/app/VistoPlayer
           -IdentityName CI.IPTVPlayer -Publisher "CN=CI" -PublisherDisplayName CI
 
   test-windows:

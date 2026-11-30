@@ -57,8 +57,8 @@ private fun animationsDisabled(): Boolean {
 
 private val CAP_BODY = StrokeCap.Round
 
-/** Das Logo ist Marke und bleibt in jedem Farbthema Anthrazit & Bernstein (wie das App-Icon). */
-private val Brand = Palette.Anthrazit
+/** Das Logo ist Marke und bleibt in jedem Farbthema [Palette.Brand] (wie das App-Icon). */
+private val Brand = Palette.Brand
 
 /** Zeichnet das Logo im ViewBox 240 × 200 für ein Bild der Animation. */
 private fun DrawScope.drawBrandMark(f: BrandMarkFrame) {

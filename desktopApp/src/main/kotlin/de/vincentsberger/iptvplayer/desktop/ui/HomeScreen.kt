@@ -276,7 +276,7 @@ private fun SidebarHeader(compact: Boolean) {
         LogoMark(36.dp, Modifier.testTag("sidebar-logo"))
         if (!compact) {
             Column(Modifier.padding(start = 10.dp)) {
-                Headline("IPTV Player", 17.sp)
+                Wordmark(17.sp)
                 // Eigener Dispatcher: Die Minuten-Schleife hält sonst Tests (virtuelle Uhr) auf.
                 val now by produceState(LocalTime.now()) {
                     withContext(Dispatchers.Default) {

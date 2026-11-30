@@ -47,7 +47,7 @@ ios=$(flag '^(iosApp/|iosUi/|tools/ios/|tools/vlc-licenses/)')
 
 # Fehlt im vorigen Release eine Datei (z. B. iPhone-Bau damals gescheitert), gibt es nichts zu übernehmen → neu bauen.
 if command -v gh > /dev/null && assets=$(gh release view "$prev" --json assets -q '.assets[].name' 2>/dev/null); then
-  grep -qE '^IPTV-Player-[0-9.]+\.apk$' <<<"$assets" || android=true
+  grep -qE '^(IPTV-|Visto)Player-[0-9.]+\.apk$' <<<"$assets" || android=true
   { grep -qE '\.deb$' <<<"$assets" && grep -qE '\.msi$' <<<"$assets"; } || desktop=true
   grep -qE '\.ipa$' <<<"$assets" || ios=true
 else

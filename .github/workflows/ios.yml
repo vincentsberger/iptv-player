@@ -83,21 +83,21 @@ jobs:
       - name: iPhone-App bauen (unsigniert, Debug – schneller; Releases bauen Release)
         env:
           IOS_CONFIGURATION: Debug
-        run: tools/ios/build-ipa.sh IPTV-Player-ios.ipa
+        run: tools/ios/build-ipa.sh VistoPlayer-ios.ipa
 
       - name: Inhalt der .ipa prüfen
         run: |
-          unzip -l IPTV-Player-ios.ipa | tee ipa.txt
+          unzip -l VistoPlayer-ios.ipa | tee ipa.txt
           grep -q 'Payload/IPTVPlayer.app/IPTVPlayer$' ipa.txt
           grep -q 'Payload/IPTVPlayer.app/Info.plist$' ipa.txt
           grep -q 'Payload/IPTVPlayer.app/Frameworks/MobileVLCKit.framework/MobileVLCKit$' ipa.txt
           grep -q 'Payload/IPTVPlayer.app/QUELLCODE-ios.txt$' ipa.txt
-          ls -la IPTV-Player-ios.ipa
+          ls -la VistoPlayer-ios.ipa
 
       - uses: actions/upload-artifact@v4
         with:
           name: ios-ipa
-          path: IPTV-Player-ios.ipa
+          path: VistoPlayer-ios.ipa
           if-no-files-found: error
 
       - name: Testberichte

@@ -35,7 +35,7 @@ data class Palette(
 ) {
     companion object {
         /**
-         * „Anthrazit & Bernstein“ (v2.1, Standard, App-Icon): warmes Anthrazit wie ein abgedunkelter Kinosaal, Bernstein als
+         * „Anthrazit & Bernstein“ (v2.1, bis 2.6 Standard und Marke): warmes Anthrazit wie ein abgedunkelter Kinosaal, Bernstein als
          * einziger Akzent. Der Fokus ist warmweiß statt reinweiß – aus 3 m Abstand das deutlichste Signal, blendet abends aber weniger.
          */
         val Anthrazit = Palette(
@@ -53,7 +53,7 @@ data class Palette(
             focusBg = 0xFFEAF4FD, focusFg = 0xFF14202B, shade = 0xFF0A0D11,
         )
 
-        /** „Nachtblau & Petrol“: dunkel wie Anthrazit, aber kühl; Petrol als Akzent. */
+        /** „Nachtblau & Petrol“ (Standard und Marke seit VistoPlayer): dunkel wie Anthrazit, aber kühl; Petrol als Akzent. */
         val Nachtblau = Palette(
             bgDeep = 0xFF0C1119, bg = 0xFF111823, surface0 = 0xFF151D2A, surface1 = 0xFF1A2332, surface2 = 0xFF222D3E,
             line = 0xFF2E3A4D, text = 0xFFE6ECF3, textSoft = 0xFFC8D2DE, muted = 0xFF93A0B2,
@@ -68,6 +68,9 @@ data class Palette(
             signal = 0xFFFFB224, onSignal = 0xFF1A1205, danger = 0xFFFF6B5E,
             focusBg = 0xFFFFF3DF, focusFg = 0xFF1E1912, shade = 0xFF000000,
         )
+
+        /** Marke (App-Icon, Logo-Animation, Startfenster): gilt in jedem Farbthema. Icons: tools/brand/make_icons.py liest denselben Namen. */
+        val Brand = Nachtblau
     }
 }
 
@@ -80,7 +83,10 @@ enum class ColorTheme(val label: String, val palette: Palette) {
     ;
 
     companion object {
-        /** Gespeicherter Name → Theme; fehlt er oder ist er unbekannt (alter Stand, umbenannt), gilt [ANTHRAZIT]. */
-        fun fromName(name: String?): ColorTheme = entries.firstOrNull { it.name == name } ?: ANTHRAZIT
+        /** Standard für Profile ohne eigene Wahl (seit VistoPlayer; bestehende Installationen behalten Anthrazit, siehe Storage.adoptThemeDefault). */
+        val DEFAULT = NACHTBLAU
+
+        /** Gespeicherter Name → Theme; fehlt er oder ist er unbekannt (alter Stand, umbenannt), gilt [DEFAULT]. */
+        fun fromName(name: String?): ColorTheme = entries.firstOrNull { it.name == name } ?: DEFAULT
     }
 }

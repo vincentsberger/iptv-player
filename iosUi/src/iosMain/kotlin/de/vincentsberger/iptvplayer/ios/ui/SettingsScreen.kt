@@ -1,5 +1,6 @@
 package de.vincentsberger.iptvplayer.ios.ui
 
+import de.vincentsberger.iptvplayer.shared.brand.APP_NAME
 import de.vincentsberger.iptvplayer.shared.dashboardNeedsToggle
 import de.vincentsberger.iptvplayer.shared.dashboardOptionsShown
 import de.vincentsberger.iptvplayer.ios.ui.design.BackBar
@@ -141,7 +142,7 @@ fun SettingsScreen(app: AppState, onBack: () -> Unit) {
                 NavRow("Lizenzen") { licenses = true }
             }
             Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("IPTV Player ${appVersion()} · Updates über eine neue Installation (siehe Anleitung).", color = Muted, fontSize = 12.sp)
+                Text("$APP_NAME ${appVersion()} · Updates über eine neue Installation (siehe Anleitung).", color = Muted, fontSize = 12.sp)
                 Text("Diese App ist ein reiner Player und enthält keine Inhalte. Wiedergabe mit VLC (LGPL).", color = Muted, fontSize = 12.sp)
             }
         }

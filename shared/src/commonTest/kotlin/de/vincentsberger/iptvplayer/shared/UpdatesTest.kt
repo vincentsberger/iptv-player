@@ -56,6 +56,25 @@ class UpdatesTest {
         assertEquals("https://example.org/2.2.0.deb", Updates.parse(release, UpdatePlatform.LINUX)?.debUrl)
     }
 
+    /**
+     * Erstes Release nach der Umbenennung in VistoPlayer: neue APK, zwei Kopien unter festem Namen (neu und alt), der
+     * Windows-Installer unverändert mit altem Namen aus 2.6.0. Installierte Versionen (noch „IPTV Player“) finden das Update.
+     */
+    @Test
+    fun releaseAfterRebrandIsFoundByOldVersions() = runTest {
+        val release = """{"tag_name":"v2.7.0","assets":[
+            {"name":"VistoPlayer.apk","browser_download_url":"https://example.org/fixed-new.apk"},
+            {"name":"IPTV-Player.apk","browser_download_url":"https://example.org/fixed-old.apk"},
+            {"name":"VistoPlayer-2.7.0.apk","browser_download_url":"https://example.org/2.7.0.apk"},
+            {"name":"freeiptvplayer_2.7.0-1_amd64.deb","browser_download_url":"https://example.org/2.7.0.deb"},
+            {"name":"IPTVPlayer-2.6.0.msi","browser_download_url":"https://example.org/2.6.0.msi"}]}"""
+        val android = Updates.newerThan("2.6.0", UpdatePlatform.ANDROID, FakeHttp { release })
+        assertEquals("2.7.0", android?.version)
+        assertEquals("https://example.org/2.7.0.apk", android?.apkUrl, "versionierte Datei statt einer Kopie mit festem Namen")
+        assertEquals("2.7.0", Updates.newerThan("2.6.0", UpdatePlatform.LINUX, FakeHttp { release })?.version)
+        assertNull(Updates.newerThan("2.6.0", UpdatePlatform.WINDOWS, FakeHttp { release }), "Installer unverändert übernommen")
+    }
+
     @Test
     fun iosOnlyReleaseOffersNoUpdateToTvAndPc() = runTest {
         val http = FakeHttp { iosOnlyRelease }

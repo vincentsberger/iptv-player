@@ -37,8 +37,9 @@ compose.desktop {
             // Portable Windows-Version: `createReleaseDistributable` → Ordner zippen (release.yml), kein eigenes Format.
             targetFormats(TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Deb)
             // Sichtbarer Name (Programm, Startmenü, Dateinamen). Die Datenordner heißen weiter „FreeIPTVPlayer“
-            // (Platform.desktop.kt) – sonst wären alle nach dem Update abgemeldet.
-            packageName = "IPTVPlayer"
+            // (Platform.desktop.kt) – sonst wären alle nach dem Update abgemeldet. Die upgradeUuid (windows) bleibt seit
+            // FreeIPTVPlayer → IPTVPlayer → VistoPlayer gleich: So ersetzt der neue Installer die alte Installation.
+            packageName = "VistoPlayer"
             packageVersion = providers.gradleProperty("appVersion").get()
             description = "IPTV-Player für Live TV, Filme und Serien"
             vendor = "Vincent Simonsberger"
@@ -59,7 +60,7 @@ compose.desktop {
 
             windows {
                 iconFile.set(project.file("packaging/icon.ico"))
-                menuGroup = "IPTVPlayer"
+                menuGroup = "VistoPlayer"
                 shortcut = true
                 dirChooser = true
                 perUserInstall = true

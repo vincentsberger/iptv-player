@@ -63,9 +63,10 @@ class PaletteTest {
 
     /** Unbekannte oder fehlende Werte (alter Speicherstand, umbenanntes Theme) fallen auf den Standard zurück. */
     @Test
-    fun defaultIsAnthrazitAndLabelsAreUnique() {
-        assertEquals(ColorTheme.ANTHRAZIT, ColorTheme.fromName(null))
-        assertEquals(ColorTheme.ANTHRAZIT, ColorTheme.fromName("GIBTSNICHT"))
+    fun defaultIsNachtblauAndLabelsAreUnique() {
+        assertEquals(ColorTheme.NACHTBLAU, ColorTheme.fromName(null))
+        assertEquals(ColorTheme.NACHTBLAU, ColorTheme.fromName("GIBTSNICHT"))
+        assertEquals(Palette.Nachtblau, Palette.Brand, "Marke = Standard-Thema")
         assertEquals(ColorTheme.SCHIEFER, ColorTheme.fromName("SCHIEFER"))
         assertEquals(ColorTheme.entries.size, ColorTheme.entries.map { it.label }.toSet().size)
     }

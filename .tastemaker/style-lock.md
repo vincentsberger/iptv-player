@@ -1,4 +1,4 @@
-# Style-Lock: IPTV Player
+# Style-Lock: VistoPlayer
 
 Gilt für TV-, PC- und iPhone-App. Quelle der Werte: `shared/src/commonMain/kotlin/de/vincentsberger/iptvplayer/shared/Palette.kt`
 (alle Oberflächen und `tools/brand/make_icons.py` lesen dort; Kontraste prüft `PaletteTest`).
@@ -8,11 +8,18 @@ Gilt für TV-, PC- und iPhone-App. Quelle der Werte: `shared/src/commonMain/kotl
 nur Auswahl-Markierung, „Live“, Hauptaktion, Fortschritt. Fokus warmweiß statt reinweiß – aus 3 m Abstand das
 deutlichste Signal, blendet abends aber weniger.
 
+## Marke VistoPlayer (seit 2026-11-30)
+**Nachtblau & Petrol** ist Marke (`Palette.Brand`: App-Icon, Banner, Logo-Animation, Startfenster Android/iOS) und
+Standard-Thema neuer Installationen. Bestehende Installationen behalten Anthrazit (`Storage.adoptThemeDefault`).
+Wortmarke „VistoPlayer“ in Archivo SemiBold: „Visto“ in Textfarbe, „Player“ in der Signalfarbe des Themas (Marke: Petrol).
+Die quadratischen Icons tragen keine Schrift – das Antennen-V steht für die Marke.
+
 ## Farbthemen (seit 2026-11-29)
-Anthrazit & Bernstein ist Standard, Marke (App-Icon, Logo-Animation, Android-Startfenster) und gilt auf dem iPhone.
+Anthrazit & Bernstein gilt auf dem iPhone (dort kein Themenwechsel).
 Wählbar je Profil auf TV und PC, gleiche Rollen und Kontrastregeln (Werte in `Palette.kt`):
+- **Nachtblau & Petrol** – Standard, dunkel und kühl, Akzent Petrol `#2EC4B6`.
+- **Anthrazit & Bernstein** – warm, Standard bis 2.6 (Richtung oben).
 - **Schiefer & Eisblau** – heller, blaugrau, Akzent Eisblau `#7CC4FA`; Danger heller (`#FF9488`), weil Rot auf den helleren Flächen sonst < 4,5:1.
-- **Nachtblau & Petrol** – dunkel und kühl, Akzent Petrol `#2EC4B6`.
 - **OLED-Schwarz** – Grund reines Schwarz, Bernstein bleibt Akzent.
 `Shade` (Abdunkelung über Video) bleibt am TV in jedem Thema gleich.
 

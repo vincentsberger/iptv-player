@@ -1,5 +1,7 @@
 package de.vincentsberger.iptvplayer.shared.data
 
+import de.vincentsberger.iptvplayer.shared.ColorTheme
+
 import de.vincentsberger.iptvplayer.shared.encodeBrowseOptions
 import de.vincentsberger.iptvplayer.shared.decodeBrowseOptions
 import de.vincentsberger.iptvplayer.shared.BrowseSort
@@ -48,6 +50,8 @@ class Storage(private val kv: KeyValueStore) {
     }
 
     companion object {
+        /** Marke: Standard-Farbthema schon übernommen (siehe [adoptThemeDefault]). */
+        private const val THEME_DEFAULT_KEY = "themeDefault"
         const val SUBTITLES_OFF = "off"
         const val MAX_PROFILE_NAME = 20
         const val DEFAULT_PROFILE_NAME = "Ich"
@@ -184,6 +188,20 @@ class Storage(private val kv: KeyValueStore) {
         set(v) = kv.putString(themeKey(activeProfileId), v)
 
     private fun themeKey(profileId: String) = "p:$profileId:theme"
+
+    /**
+     * Neuer Standard Nachtblau (seit VistoPlayer) nur für neue Installationen (TV/PC, einmal beim Start): Ist schon ein Anbieter
+     * gespeichert, bekommen alle Profile ohne eigene Wahl das bisherige Anthrazit fest eingetragen – niemand sieht nach dem
+     * Update ungefragt eine andere Optik. Danach nie wieder (Marke [THEME_DEFAULT_KEY]), auch nicht nach dem Abmelden.
+     */
+    fun adoptThemeDefault() {
+        if (kv.getString(THEME_DEFAULT_KEY) != null) return
+        if (accounts().isNotEmpty()) {
+            val ids = profiles().map { it.id }.ifEmpty { listOf(activeProfileId) }
+            for (id in ids) if (kv.getString(themeKey(id)) == null) kv.putString(themeKey(id), ColorTheme.ANTHRAZIT.name)
+        }
+        kv.putString(THEME_DEFAULT_KEY, ColorTheme.DEFAULT.name)
+    }
 
     /** Sortierung und Filter in Filmen/Serien je Profil und Bereich. */
     fun browseOptions(s: Section): BrowseOptions = decodeBrowseOptions(kv.getString(browseKey(activeProfileId, s)))

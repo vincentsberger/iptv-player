@@ -9,8 +9,8 @@ Diese Anleitung ergänzt das [README](../README.md). GitHub-Releases entstehen a
 | Fire TV / Amazon (APK) | *Build → Generate Signed App Bundle / APK* (Modul androidApp) | signierte APK |
 | Google Play (AAB) | wie oben, „Android App Bundle“ wählen | .aab |
 | Windows-Installer zum Testen | `gradlew :desktopApp:packageReleaseMsi` | `desktopApp/build/compose/binaries/main-release/msi/` |
-| Windows portabel (ZIP) | `gradlew :desktopApp:createReleaseDistributable`, Ordner zippen | `desktopApp/build/compose/binaries/main-release/app/IPTVPlayer/` |
-| Microsoft Store (MSIX) | `pwsh -File desktopApp\packaging\build-msix.ps1 -IdentityName … -Publisher "CN=…" -PublisherDisplayName …` | `desktopApp/build/msix/IPTVPlayer-<Version>.msix` |
+| Windows portabel (ZIP) | `gradlew :desktopApp:createReleaseDistributable`, Ordner zippen | `desktopApp/build/compose/binaries/main-release/app/VistoPlayer/` |
+| Microsoft Store (MSIX) | `pwsh -File desktopApp\packaging\build-msix.ps1 -IdentityName … -Publisher "CN=…" -PublisherDisplayName …` | `desktopApp/build/msix/VistoPlayer-<Version>.msix` |
 
 Vor dem ersten Store-Upload anpassen: `applicationId` in `androidApp/build.gradle.kts`, `vendor` und `upgradeUuid` in
 `desktopApp/build.gradle.kts`. Die Store-Identität fürs MSIX kommt aus Repository-Variablen (siehe „Windows: Microsoft
@@ -52,22 +52,22 @@ IPTV-Player werden besonders genau geprüft und werden oft wegen Urheberrechtsbe
 1. **Konto anlegen:** auf storedeveloper.microsoft.com → *Get started for free* → *Individual developer*.
    Für Einzelpersonen ist das kostenlos; du bestätigst deine Identität mit Ausweis und Selfie.
 2. **App-Namen reservieren:** In Partner Center unter *Apps und Spiele → Neues Produkt → MSIX- oder PWA-App*
-   den Namen eintragen (reserviert: „Free IPTV Player“). Er muss im Store einmalig sein.
+   den Namen eintragen (reserviert: „VistoPlayer“, früher „Free IPTV Player“). Er muss im Store einmalig sein.
 3. **Identität übernehmen:** unter *Produktverwaltung → Produktidentität* die Werte
    `Package/Identity/Name`, `Package/Identity/Publisher` und `PublisherDisplayName` kopieren und im GitHub-Repo als
    **Repository-Variablen** eintragen (*Settings → Secrets and variables → Actions → Variables*):
    `MSIX_IDENTITY_NAME`, `MSIX_PUBLISHER`, `MSIX_PUBLISHER_DISPLAY_NAME`. Reserviert ist der Produktname
-   **„Free IPTV Player“** – das ist die Vorgabe für den Anzeigenamen im MSIX. Nur bei einem anderen Namen zusätzlich
+   **„VistoPlayer“** – das ist die Vorgabe für den Anzeigenamen im MSIX. Nur bei einem anderen Namen zusätzlich
    `MSIX_DISPLAY_NAME` setzen. Ins Manifest muss nichts eingetragen werden – `build-msix.ps1`
    setzt Identität und Version beim Bauen.
-4. **MSIX holen:** Das nächste Release mit Änderungen an der PC-App hängt `IPTVPlayer-X.Y.Z.msix` an (ohne die
+4. **MSIX holen:** Das nächste Release mit Änderungen an der PC-App hängt `VistoPlayer-X.Y.Z.msix` an (ohne die
    Variablen steht im Release-Lauf nur ein Hinweis). Die Datei ist **unsigniert und nur für den Store** gedacht –
    lokal lässt sie sich nicht installieren; Microsoft signiert sie bei der Zertifizierung.
 5. **Einreichung ausfüllen:**
    - *Preise und Verfügbarkeit:* kostenlos, Märkte wählen
    - *Eigenschaften:* Kategorie „Unterhaltung“, Link zur Datenschutzerklärung (Vorlage aus dem Android-Projekt)
    - *Altersfreigaben:* Fragebogen ausfüllen
-   - *Pakete:* `IPTVPlayer-X.Y.Z.msix` aus dem GitHub-Release hochladen
+   - *Pakete:* `VistoPlayer-X.Y.Z.msix` aus dem GitHub-Release hochladen
    - *Store-Einträge:* Beschreibung, mindestens 1 Screenshot (1920×1080 empfohlen), Logo
    - *Anmerkungen für die Zertifizierung:* einen **legalen Test-Zugang** angeben (z. B. eine eigene M3U mit frei
      nutzbaren Streams) und erwähnen: „Die App nutzt runFullTrust, weil die Wiedergabe über libVLC läuft.“

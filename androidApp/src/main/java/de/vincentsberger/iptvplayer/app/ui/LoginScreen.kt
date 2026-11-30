@@ -51,6 +51,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
+import de.vincentsberger.iptvplayer.shared.brand.APP_NAME
 import de.vincentsberger.iptvplayer.shared.data.Account
 import de.vincentsberger.iptvplayer.shared.data.insecureServerHint
 import kotlinx.coroutines.launch
@@ -140,10 +141,8 @@ fun LoginScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Box(Modifier.size(30.dp).border(1.dp, Line, Corner), contentAlignment = Alignment.Center) {
-                        Text("IP", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    }
-                    Kicker("IPTV Player")
+                    LogoMark(30.dp)
+                    Kicker(APP_NAME)
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Headline(if (onCancel != null) "Anbieter hinzufügen" else "Anmelden", 28.sp)

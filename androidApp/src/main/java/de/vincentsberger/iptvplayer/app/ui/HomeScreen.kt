@@ -178,7 +178,7 @@ private fun NavRail(
                 Box(Modifier.size(48.dp), Alignment.Center) { LogoMark(40.dp) }
                 AnimatedVisibility(expanded, enter = fadeIn(), exit = fadeOut()) {
                     Column(Modifier.padding(start = 8.dp)) {
-                        Headline("IPTV Player", 21.sp)
+                        Wordmark(21.sp)
                         // Kurz („Di., 24.11. · 13:00“), damit es in der ausgeklappten Leiste in eine Zeile passt.
                         Clock(Modifier.padding(top = 2.dp), pattern = "EE, dd.MM. · HH:mm")
                     }

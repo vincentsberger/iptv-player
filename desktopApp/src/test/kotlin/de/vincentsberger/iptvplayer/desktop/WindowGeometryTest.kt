@@ -89,8 +89,8 @@ class WindowGeometryTest {
 
     @Test
     fun titleNamesWhatIsPlaying() {
-        assertEquals("IPTV Player", windowTitle(null))
-        assertEquals("IPTV Player", windowTitle(" "))
-        assertEquals("Das Erste – IPTV Player", windowTitle("Das Erste"))
+        assertEquals("VistoPlayer", windowTitle(null))
+        assertEquals("VistoPlayer", windowTitle(" "))
+        assertEquals("Das Erste – VistoPlayer", windowTitle("Das Erste"))
     }
 }

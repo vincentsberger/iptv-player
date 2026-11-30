@@ -4,7 +4,7 @@
 # Lokal (baut die App selbst):
 #   pwsh -File desktopApp\packaging\build-msix.ps1 -IdentityName <Name> -Publisher "CN=…" -PublisherDisplayName <Name>
 # Release/CI (übernimmt einen fertigen App-Ordner, siehe release.yml / ci.yml):
-#   pwsh -File desktopApp\packaging\build-msix.ps1 -AppDir desktopApp\build\compose\binaries\main\app\IPTVPlayer -Version 2.4.0 …
+#   pwsh -File desktopApp\packaging\build-msix.ps1 -AppDir desktopApp\build\compose\binaries\main\app\VistoPlayer -Version 2.4.0 …
 #
 # Die Store-Identität (Name, Publisher, PublisherDisplayName) steht im Partner Center unter Produktverwaltung →
 # Produktidentität. Das Skript schreibt sie zusammen mit der Version ins Manifest; die Werte im Manifest sind nur Vorgaben.
@@ -15,7 +15,7 @@ param(
     [Parameter(Mandatory = $true)][string]$Publisher,
     [Parameter(Mandatory = $true)][string]$PublisherDisplayName,
     # Reservierter Produktname im Partner Center – muss exakt übereinstimmen, sonst lehnt der Store den Upload ab.
-    [string]$DisplayName = "Free IPTV Player",
+    [string]$DisplayName = "VistoPlayer",
     [string]$OutFile
 )
 
@@ -35,18 +35,18 @@ if (-not $Version) {
     $Version = ($line -replace '^appVersion=', '').Trim()
 }
 $msixVersion = ConvertTo-MsixVersion $Version
-if (-not $OutFile) { $OutFile = Join-Path $root "build\msix\IPTVPlayer-$Version.msix" }
+if (-not $OutFile) { $OutFile = Join-Path $root "build\msix\VistoPlayer-$Version.msix" }
 $OutFile = [System.IO.Path]::GetFullPath($OutFile)
 
 if (-not $AppDir) {
     Write-Host "1/4  App bauen ..."
     & (Join-Path $repo "gradlew.bat") :desktopApp:createReleaseDistributable
     if ($LASTEXITCODE -ne 0) { throw "Gradle-Build fehlgeschlagen" }
-    $AppDir = Join-Path $root "build\compose\binaries\main-release\app\IPTVPlayer"
+    $AppDir = Join-Path $root "build\compose\binaries\main-release\app\VistoPlayer"
 } else {
     Write-Host "1/4  Fertigen App-Ordner übernehmen: $AppDir"
 }
-if (-not (Test-Path (Join-Path $AppDir "IPTVPlayer.exe"))) { throw "IPTVPlayer.exe fehlt in $AppDir" }
+if (-not (Test-Path (Join-Path $AppDir "VistoPlayer.exe"))) { throw "VistoPlayer.exe fehlt in $AppDir" }
 
 # Alles Weitere nur in der Kopie: Der App-Ordner gehört auch zur .msi und zur portablen Zip und bleibt unverändert.
 Write-Host "2/4  Dateien zusammenstellen ..."
@@ -76,8 +76,8 @@ $manifest.Save($writer)
 $writer.Close()
 
 # Store-Kennung für die App (isStoreBuild): keine eigene Update-Suche bei GitHub.
-$cfg = Join-Path $stage "app\IPTVPlayer.cfg"
-if (-not (Test-Path $cfg)) { throw "app\IPTVPlayer.cfg fehlt im App-Ordner" }
+$cfg = Join-Path $stage "app\VistoPlayer.cfg"
+if (-not (Test-Path $cfg)) { throw "app\VistoPlayer.cfg fehlt im App-Ordner" }
 $lines = [System.Collections.Generic.List[string]](Get-Content $cfg)
 $storeOption = "java-options=-Diptvplayer.store=true"
 $section = $lines.IndexOf("[JavaOptions]")
@@ -101,9 +101,9 @@ if ($LASTEXITCODE -ne 0) { throw "makeappx unpack fehlgeschlagen" }
 [xml]$packed = Get-Content (Join-Path $check "AppxManifest.xml") -Raw -Encoding UTF8
 if ($packed.Package.Identity.Version -ne $msixVersion) { throw "Version im Paket: $($packed.Package.Identity.Version), erwartet $msixVersion" }
 if ($packed.Package.Identity.Name -ne $IdentityName) { throw "Identity/Name im Paket: $($packed.Package.Identity.Name), erwartet $IdentityName" }
-if (-not (Select-String -Path (Join-Path $check "app\IPTVPlayer.cfg") -SimpleMatch $storeOption -Quiet)) { throw "Store-Kennung fehlt in app\IPTVPlayer.cfg" }
+if (-not (Select-String -Path (Join-Path $check "app\VistoPlayer.cfg") -SimpleMatch $storeOption -Quiet)) { throw "Store-Kennung fehlt in app\VistoPlayer.cfg" }
 if (-not (Get-ChildItem (Join-Path $check "app") -Recurse -Filter libvlc.dll)) { throw "libVLC fehlt im fertigen Paket" }
-if (Select-String -Path (Join-Path $AppDir "app\IPTVPlayer.cfg") -SimpleMatch $storeOption -Quiet) { throw "Store-Kennung ist im gemeinsamen App-Ordner gelandet" }
+if (Select-String -Path (Join-Path $AppDir "app\VistoPlayer.cfg") -SimpleMatch $storeOption -Quiet) { throw "Store-Kennung ist im gemeinsamen App-Ordner gelandet" }
 Write-Host "     Version $msixVersion, Identität $IdentityName, Store-Kennung und VLC im Paket."
 
 Write-Host ""

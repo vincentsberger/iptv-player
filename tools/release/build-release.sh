@@ -6,7 +6,7 @@
 #   pass-cli login            # falls nötig
 #   tools/release/build-release.sh
 #
-# Ergebnis: dist/IPTV-Player-<version>.apk und dist/IPTV-Player-<version>.aab
+# Ergebnis: dist/VistoPlayer-<version>.apk und dist/VistoPlayer-<version>.aab
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 PC="${PASS_CLI:-$HOME/.local/bin/pass-cli}"
@@ -29,6 +29,6 @@ export JAVA_HOME="${JAVA_HOME_17:-/usr/lib/jvm/java-17-openjdk-amd64}"
 ./gradlew -q clean :androidApp:assembleRelease :androidApp:bundleRelease
 
 mkdir -p dist
-cp androidApp/build/outputs/apk/release/androidApp-release.apk "dist/IPTV-Player-$VERSION.apk"
-cp androidApp/build/outputs/bundle/release/androidApp-release.aab "dist/IPTV-Player-$VERSION.aab"
-echo "Fertig:"; ls -l dist/IPTV-Player-"$VERSION".*
+cp androidApp/build/outputs/apk/release/androidApp-release.apk "dist/VistoPlayer-$VERSION.apk"
+cp androidApp/build/outputs/bundle/release/androidApp-release.aab "dist/VistoPlayer-$VERSION.aab"
+echo "Fertig:"; ls -l dist/VistoPlayer-"$VERSION".*

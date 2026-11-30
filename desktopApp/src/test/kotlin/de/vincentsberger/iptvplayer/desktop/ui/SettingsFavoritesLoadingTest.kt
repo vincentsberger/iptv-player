@@ -64,7 +64,7 @@ class SettingsFavoritesLoadingTest {
         rule.setContent { AppTheme { PlaylistLoadingScreen(testAppState()) } }
         rule.mainClock.advanceTimeBy(100)
         rule.onAllNodesWithTag("loading-bar").assertCountEquals(0)
-        rule.onAllNodesWithText("IPTV Player").assertCountEquals(0)
+        rule.onAllNodesWithText("VistoPlayer").assertCountEquals(0)
         val logo = rule.onNodeWithTag("loading-logo").fetchSemanticsNode().boundsInRoot
         val root = rule.onRoot().fetchSemanticsNode().boundsInRoot
         assertEquals(root.center.x, logo.center.x, 1f)

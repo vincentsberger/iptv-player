@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Logo „IPTV Player“: erzeugt aus einer Beschreibung alle Icons (SVG-Quellen, Android-Vektoren, PC- und MSIX-PNGs, iOS).
+"""Logo „VistoPlayer“: erzeugt aus einer Beschreibung alle Icons (SVG-Quellen, Android-Vektoren, PC- und MSIX-PNGs, iOS).
 
 Aufruf (aus dem Repo-Wurzelordner):  python3 tools/brand/make_icons.py [--ios ZIEL.png] [--launch-logo ZIEL.png]
 Braucht: fontTools (Schriftzug als Pfad), google-chrome (Rendern), ImageMagick `magick` (ICO, iOS ohne Alpha).
-Stil: .tastemaker/style-lock.md – Anthrazit, Bernstein nur als Signal (hier: Fortschrittsbalken), keine Verläufe.
+Stil: .tastemaker/style-lock.md – Marke Nachtblau & Petrol (Palette.Brand), Petrol als Signal (Balken, „Player“), keine Verläufe.
 Farben: shared/src/commonMain/kotlin/de/vincentsberger/iptvplayer/shared/Palette.kt (wird hier eingelesen).
 """
 import os, subprocess, sys, tempfile
@@ -15,18 +15,21 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 
 
 def palette():
-    """Farben des Standard-Themes aus shared/Palette.kt (`val Anthrazit = Palette(name = 0xAARRGGBB, …)`) – dieselbe
-    Quelle wie alle Oberflächen. Die Schlüssel beginnen groß wie früher (`bgDeep` → `BgDeep`)."""
+    """Farben der Marke aus shared/Palette.kt (`val Brand = Nachtblau` → `val Nachtblau = Palette(name = 0xAARRGGBB, …)`) –
+    dieselbe Quelle wie alle Oberflächen. Die Schlüssel beginnen groß wie früher (`bgDeep` → `BgDeep`)."""
     import re
     src = open(os.path.join(ROOT, "shared/src/commonMain/kotlin/de/vincentsberger/iptvplayer/shared/Palette.kt")).read()
-    block = re.search(r"val Anthrazit = Palette\((.*?)\n\s*\)", src, re.S).group(1)
+    brand = re.search(r"val Brand = (\w+)", src).group(1)
+    block = re.search(rf"val {brand} = Palette\((.*?)\n\s*\)", src, re.S).group(1)
     return {n[0].upper() + n[1:]: "#" + v for n, v in re.findall(r"(\w+) = 0x[0-9A-Fa-f]{2}([0-9A-Fa-f]{6})", block)}
 
 
 _P = palette()
 BG, SURFACE, LINE, TEXT, SIGNAL = _P["Bg"], _P["Surface1"], _P["Line"], _P["Text"], _P["Signal"]
 FOCUS_BG, SURFACE2 = _P["FocusBg"], _P["Surface2"]
-NAME = "IPTV Player"  # Schriftzug im Banner
+# Schriftzug im Banner: erster Teil in Textfarbe, zweiter in der Signalfarbe – wie `Wordmark` in den Apps
+# (Namen aus shared/…/brand/AppName.kt).
+NAME_LEAD, NAME_TAIL = "Visto", "Player"
 
 
 def rrect(x, y, w, h, r):
@@ -44,14 +47,14 @@ GLYPH = [  # (Pfad, Füllung, Linie, Linienbreite)
 ]
 
 
-def wordmark(x, baseline, size, tracking=-0.02):
-    """Schriftzug NAME in Archivo SemiBold als Pfad (Ortszeit-unabhängig, kein Schrift-Font nötig beim Anzeigen)."""
+def wordmark(x, baseline, size, text, tracking=-0.02):
+    """[text] in Archivo SemiBold als Pfad (unabhängig von installierten Schriften) → (Pfad, Breite)."""
     font = TTFont(os.path.join(ROOT, "androidApp/src/main/res/font/archivo_600.ttf"))
     gs, cmap, upm = font.getGlyphSet(), font.getBestCmap(), font["head"].unitsPerEm
     s = size / upm
     pen = SVGPathPen(gs)
     cx = x
-    for ch in NAME:
+    for ch in text:
         name = cmap[ord(ch)]
         gs[name].draw(TransformPen(pen, (s, 0, 0, -s, cx, baseline)))
         cx += gs[name].width * s + tracking * size
@@ -89,7 +92,7 @@ def banner_parts(w, h):
     def measure(gh):
         gs = gh / (402 - 78)           # 512er-Raster: sichtbar von y=78 bis 402, x=82 bis 430
         size = gh * 0.62
-        return gs, size, (430 - 82) * gs, gh * 0.28, wordmark(0, 0, size)[1]
+        return gs, size, (430 - 82) * gs, gh * 0.28, wordmark(0, 0, size, NAME_LEAD + NAME_TAIL)[1]
 
     gh = h * 0.46                      # Höhe des Zeichens (Antennenspitze bis Unterkante)
     gs, size, gw, gap, tw = measure(gh)
@@ -99,15 +102,17 @@ def banner_parts(w, h):
     x0 = (w - (gw + gap + tw)) / 2
     gx, gy = x0 - 82 * gs, (h - gh) / 2 - 78 * gs
     baseline = h / 2 + size * 0.36
-    text, _ = wordmark(x0 + gw + gap, baseline, size)
-    return gx, gy, gs, text
+    tx = x0 + gw + gap
+    lead, lw = wordmark(tx, baseline, size, NAME_LEAD)
+    tail, _ = wordmark(tx + lw, baseline, size, NAME_TAIL)
+    return gx, gy, gs, (lead, tail)
 
 
 def banner_svg(w, h):
     gx, gy, gs, text = banner_parts(w, h)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}">\n  <rect width="{w}" height="{h}" fill="{BG}"/>\n'
             f'  <g transform="translate({gx:.2f} {gy:.2f}) scale({gs:.5f})">\n{svg_paths(GLYPH, "    ")}\n  </g>\n'
-            f'  <path d="{text}" fill="{TEXT}"/>\n</svg>\n')
+            f'  <path d="{text[0]}" fill="{TEXT}"/>\n  <path d="{text[1]}" fill="{SIGNAL}"/>\n</svg>\n')
 
 
 def android_paths(items, indent="        "):
@@ -142,7 +147,8 @@ def android_banner():
             f'    <path android:pathData="M0,0h320v180h-320z" android:fillColor="{BG}" />\n'
             f'    <group android:translateX="{gx:.2f}" android:translateY="{gy:.2f}" android:scaleX="{gs:.5f}" android:scaleY="{gs:.5f}">\n'
             f'{android_paths(GLYPH, "        ")}\n    </group>\n'
-            f'    <path android:pathData="{text}" android:fillColor="{TEXT}" />\n</vector>\n')
+            f'    <path android:pathData="{text[0]}" android:fillColor="{TEXT}" />\n'
+            f'    <path android:pathData="{text[1]}" android:fillColor="{SIGNAL}" />\n</vector>\n')
 
 
 def render(svg, w, h, out):

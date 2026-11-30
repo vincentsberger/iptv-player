@@ -143,7 +143,7 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
           EXPECTED_CERT: 1318a3e080cae2333a34f466b8f0943ea6913d77a4aa0f7d0d2cc5af734780d2
         run: |
-          apk="IPTV-Player-$VERSION.apk"
+          apk="VistoPlayer-$VERSION.apk"
           cp androidApp/build/outputs/apk/release/androidApp-release.apk "$apk"
           # Neuestes apksigner aus dem SDK des Runners; Ausgabe sichtbar machen, falls etwas nicht stimmt.
           apksigner=$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -name apksigner -type f | sort -V | tail -1)
@@ -162,7 +162,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: android
-          path: IPTV-Player-*.apk
+          path: VistoPlayer-*.apk
           if-no-files-found: error
 
   linux:
@@ -217,19 +217,19 @@ jobs:
           if (-not $dll) { Write-Output "::error::VLC fehlt im Installer"; exit 1 }
           Write-Output "VLC gefunden: $($dll[0].FullName)"
       # Portable Version: derselbe App-Ordner wie im Installer (mit Java-Laufzeit und VLC), gezippt – entpacken und
-      # IPTVPlayer.exe starten, ohne Installation und Adminrechte. Einstellungen liegen trotzdem unter %APPDATA%.
+      # VistoPlayer.exe starten, ohne Installation und Adminrechte. Einstellungen liegen trotzdem unter %APPDATA%.
       - name: Portable Version packen
         shell: pwsh
         env:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
-          $app = 'desktopApp/build/compose/binaries/main/app/IPTVPlayer'
-          if (-not (Test-Path "$app/IPTVPlayer.exe")) { Write-Output "::error::IPTVPlayer.exe fehlt im App-Ordner"; exit 1 }
+          $app = 'desktopApp/build/compose/binaries/main/app/VistoPlayer'
+          if (-not (Test-Path "$app/VistoPlayer.exe")) { Write-Output "::error::VistoPlayer.exe fehlt im App-Ordner"; exit 1 }
           if (-not (Get-ChildItem $app -Recurse -Filter libvlc.dll | Where-Object { $_.FullName -like '*\vlc\libvlc.dll' })) {
             Write-Output "::error::VLC fehlt in der portablen Version"; exit 1
           }
           # Neben die .msi legen: upload-artifact legt ab dem gemeinsamen Ordner ab, sonst landete die .msi in assets/msi/.
-          $zip = "desktopApp/build/compose/binaries/main/msi/IPTVPlayer-$env:VERSION-windows-portable.zip"
+          $zip = "desktopApp/build/compose/binaries/main/msi/VistoPlayer-$env:VERSION-windows-portable.zip"
           Compress-Archive -Path $app -DestinationPath $zip
           Get-Item $zip | Format-List Name, Length
       # MSIX für den Microsoft Store aus demselben App-Ordner (Store-Kennung nur in der Kopie, siehe build-msix.ps1).
@@ -247,16 +247,16 @@ jobs:
           MSIX_PUBLISHER_DISPLAY_NAME: ${{ vars.MSIX_PUBLISHER_DISPLAY_NAME }}
           MSIX_DISPLAY_NAME: ${{ vars.MSIX_DISPLAY_NAME }}
         run: |
-          $display = if ($env:MSIX_DISPLAY_NAME) { $env:MSIX_DISPLAY_NAME } else { 'Free IPTV Player' }
-          ./desktopApp/packaging/build-msix.ps1 -AppDir desktopApp/build/compose/binaries/main/app/IPTVPlayer -Version $env:VERSION `
+          $display = if ($env:MSIX_DISPLAY_NAME) { $env:MSIX_DISPLAY_NAME } else { 'VistoPlayer' }
+          ./desktopApp/packaging/build-msix.ps1 -AppDir desktopApp/build/compose/binaries/main/app/VistoPlayer -Version $env:VERSION `
             -IdentityName $env:MSIX_IDENTITY_NAME -Publisher $env:MSIX_PUBLISHER -PublisherDisplayName $env:MSIX_PUBLISHER_DISPLAY_NAME `
-            -DisplayName $display -OutFile "desktopApp/build/compose/binaries/main/msi/IPTVPlayer-$env:VERSION.msix"
+            -DisplayName $display -OutFile "desktopApp/build/compose/binaries/main/msi/VistoPlayer-$env:VERSION.msix"
       - name: Hinweis bei gescheitertem MSIX
         if: ${{ steps.msix.outcome == 'failure' }}
         shell: bash
         run: |
           echo "::warning::MSIX gescheitert – das Release erscheint ohne MSIX. Log des Schritts „MSIX für den Microsoft Store packen“ prüfen."
-          rm -f desktopApp/build/compose/binaries/main/msi/IPTVPlayer-*.msix
+          rm -f desktopApp/build/compose/binaries/main/msi/VistoPlayer-*.msix
       - name: Hinweis ohne Store-Identität
         if: ${{ vars.MSIX_IDENTITY_NAME == '' || vars.MSIX_PUBLISHER == '' || vars.MSIX_PUBLISHER_DISPLAY_NAME == '' }}
         shell: bash
@@ -266,8 +266,8 @@ jobs:
           name: windows
           path: |
             desktopApp/build/compose/binaries/main/msi/*.msi
-            desktopApp/build/compose/binaries/main/msi/IPTVPlayer-*-windows-portable.zip
-            desktopApp/build/compose/binaries/main/msi/IPTVPlayer-*.msix
+            desktopApp/build/compose/binaries/main/msi/VistoPlayer-*-windows-portable.zip
+            desktopApp/build/compose/binaries/main/msi/VistoPlayer-*.msix
           if-no-files-found: error
 
   # iPhone (Vorabversion): unsignierte .ipa. Scheitert dieser Job, erscheint das Release trotzdem – ohne .ipa, die
@@ -309,11 +309,11 @@ jobs:
       - name: iPhone-App bauen (unsigniert)
         env:
           VERSION: ${{ needs.version.outputs.version }}
-        run: tools/ios/build-ipa.sh "IPTV-Player-$VERSION.ipa"
+        run: tools/ios/build-ipa.sh "VistoPlayer-$VERSION.ipa"
       - uses: actions/upload-artifact@v4
         with:
           name: ios
-          path: IPTV-Player-*.ipa
+          path: VistoPlayer-*.ipa
           if-no-files-found: error
 
   release:
@@ -344,7 +344,7 @@ jobs:
           take() { # Muster, Bezeichnung, pflicht|optional|nur-diese-version
             if compgen -G "assets/$1" > /dev/null; then echo "$2" >> built.txt; return; fi
             # Zuerst aus dem schon bestehenden Release dieses Tags (zweiter Lauf, z. B. nur iOS): Sonst ersetzte die
-            # Datei des vorigen Tags die gerade veröffentlichte, und „IPTV-Player.apk“ zeigte wieder auf die alte
+            # Datei des vorigen Tags die gerade veröffentlichte, und „VistoPlayer.apk“ zeigte wieder auf die alte
             # Version – die Apps meldeten kein Update mehr (so geschehen bei 2.1.0). Im ersten Lauf gebaut = neu.
             if from "$GITHUB_REF_NAME" "$1"; then echo "$2" >> built.txt; return; fi
             [ "$3" = nur-diese-version ] && return
@@ -354,20 +354,26 @@ jobs:
               echo "::error::$2: weder neu gebaut noch im vorigen Release $PREVIOUS"; exit 1
             fi
           }
-          take 'IPTV-Player-[0-9]*.apk' 'TV-App' pflicht
+          # Muster mit „*Player-“: passen auf neue Namen („VistoPlayer-…“) und auf übernommene Dateien älterer Releases
+          # („IPTV-Player-…apk/.ipa“, „IPTVPlayer-…msi/.zip“, „FreeIPTVPlayer-…msi“). Die APK-Kopie unter festem Namen
+          # („IPTV-Player.apk“) hat keine Ziffer hinter dem Bindestrich und fällt heraus.
+          take '*Player-[0-9]*.apk' 'TV-App' pflicht
           take 'freeiptvplayer_*.deb' 'Linux' pflicht
-          # Neu „IPTVPlayer-*.msi“, ältere Releases „FreeIPTVPlayer-*.msi“ – das Muster passt auf beide (übernommene Dateien).
-          take '*IPTVPlayer-*.msi' 'Windows' pflicht
-          take 'IPTVPlayer-*-windows-portable.zip' 'Windows (portabel)' optional
-          take 'IPTV-Player-*.ipa' 'iPhone' nur-diese-version
+          take '*Player-*.msi' 'Windows' pflicht
+          take '*Player-*-windows-portable.zip' 'Windows (portabel)' optional
+          take '*Player-*.ipa' 'iPhone' nur-diese-version
           # MSIX nur frisch gebaut, nie aus dem vorigen Release: Mit alter Version am neuen Release wäre beim Hochladen
           # im Partner Center unklar, welches gilt.
-          take 'IPTVPlayer-*.msix' 'Microsoft Store (MSIX)' nur-diese-version
+          take '*Player-*.msix' 'Microsoft Store (MSIX)' nur-diese-version
           ls -l assets
 
-      # Fester Name zusätzlich: …/releases/latest/download/IPTV-Player.apk zeigt immer auf die neueste Version.
+      # Fester Name zusätzlich: …/releases/latest/download/VistoPlayer.apk zeigt immer auf die neueste Version.
+      # „IPTV-Player.apk“ (Name vor der Umbenennung) weiter mitliefern – alte Anleitungen und Downloader-Codes zeigen darauf.
       - name: APK auch unter festem Namen
-        run: cp assets/IPTV-Player-[0-9]*.apk assets/IPTV-Player.apk
+        run: |
+          apk=$(compgen -G 'assets/*Player-[0-9]*.apk' | head -1)
+          cp "$apk" assets/VistoPlayer.apk
+          cp "$apk" assets/IPTV-Player.apk
 
       # SideStore/AltStore-Quelle: In SideStore unter „Quellen“ einmal
       # https://github.com/vincentsberger/iptv-player/releases/latest/download/sidestore-source.json eintragen –
@@ -383,7 +389,7 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           : > ios.md
-          ipa=$(compgen -G 'assets/IPTV-Player-*.ipa' | head -1 || true)
+          ipa=$(compgen -G 'assets/*Player-*.ipa' | head -1 || true)
           if [ -z "$ipa" ]; then
             if [ -n "$PREVIOUS" ] && gh release download "$PREVIOUS" --repo "$REPO" --pattern sidestore-source.json --dir assets 2> /dev/null; then
               read -r old url < <(python3 -c 'import json; v = json.load(open("assets/sidestore-source.json"))["apps"][0]["versions"][0]; print(v["version"], v["downloadURL"])')
@@ -403,17 +409,17 @@ jobs:
           name = os.path.basename(ipa)
           version = re.search(r"(\d+\.\d+\.\d+)", name).group(1)
           source = {
-              "name": "IPTV Player",
+              "name": "VistoPlayer",
               "identifier": "de.vincentsberger.iptvplayer.source",
               "sourceURL": f"https://github.com/{repo}/releases/latest/download/sidestore-source.json",
               "apps": [{
-                  "name": "IPTV Player",
+                  "name": "VistoPlayer",
                   "bundleIdentifier": "de.vincentsberger.iptvplayer",
                   "developerName": repo.split("/")[0],
                   "subtitle": "IPTV-Player für Xtream Codes und M3U",
                   "localizedDescription": "Live TV, Filme und Serien deines IPTV-Anbieters – mit Programm, Favoriten, Downloads und Suche. Die App enthält keine Inhalte.",
                   "iconURL": f"https://raw.githubusercontent.com/{repo}/master/iosApp/xcode/iosApp/Assets.xcassets/AppIcon.appiconset/icon-1024.png",
-                  "tintColor": "FF453A",
+                  "tintColor": "2EC4B6",
                   "versions": [{
                       "version": version,
                       "date": datetime.date.today().isoformat(),
@@ -448,7 +454,7 @@ jobs:
           ## Installieren
 
           **Fire TV / Android TV:** In der App „Downloader“ diese Adresse eingeben:
-          `https://github.com/vincentsberger/iptv-player/releases/latest/download/IPTV-Player.apk`
+          `https://github.com/vincentsberger/iptv-player/releases/latest/download/VistoPlayer.apk`
           Ab Version 1.4.0 aktualisiert sich die App auch selbst (Einstellungen → App).
 
           **Linux (Debian/Ubuntu):** VLC wird für die Wiedergabe gebraucht:
@@ -456,13 +462,13 @@ jobs:
           sudo apt install vlc ./freeiptvplayer_*_amd64.deb
           ```
 
-          **iPhone (Vorabversion):** `IPTV-Player-*.ipa` ist unsigniert und wird per Sideloading installiert –
+          **iPhone (Vorabversion):** `VistoPlayer-*.ipa` ist unsigniert und wird per Sideloading installiert –
           Anleitung: https://github.com/vincentsberger/iptv-player/blob/master/docs/IOS.md
 
-          **Windows 10/11:** `IPTVPlayer-*.msi` ausführen – die Wiedergabe-Engine (VLC) ist enthalten,
+          **Windows 10/11:** `VistoPlayer-*.msi` ausführen – die Wiedergabe-Engine (VLC) ist enthalten,
           eine eigene VLC-Installation ist nicht nötig. Der Installer ist nicht signiert: Bei der SmartScreen-Warnung „Weitere Informationen → Trotzdem ausführen“ wählen.
-          Ohne Installation: `IPTVPlayer-*-windows-portable.zip` entpacken und `IPTVPlayer\IPTVPlayer.exe` starten.
-          `IPTVPlayer-*.msix` (falls vorhanden) ist nur für den Microsoft Store gedacht und lässt sich so nicht installieren.
+          Ohne Installation: `VistoPlayer-*-windows-portable.zip` entpacken und `VistoPlayer\VistoPlayer.exe` starten.
+          `VistoPlayer-*.msix` (falls vorhanden) ist nur für den Microsoft Store gedacht und lässt sich so nicht installieren.
           EOF
           echo "<!-- release-plan:end -->" >> notes.md
           { cat plan.md; cat notes.md; } > notes-full.md && mv notes-full.md notes.md
@@ -482,7 +488,7 @@ jobs:
           PY
             { cat notes.md; echo; cat existing.md; } > combined.md
             # assets/ ist der vollständige Satz. --clobber ersetzt nur gleichnamige Dateien: Eine übernommene Datei mit
-            # alter Version im Namen (z. B. IPTV-Player-2.1.0.ipa nach dem iOS-Nachlauf) bliebe sonst neben der neuen liegen.
+            # alter Version im Namen (z. B. VistoPlayer-2.7.0.ipa nach dem iOS-Nachlauf) bliebe sonst neben der neuen liegen.
             gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' |
               while read -r name; do
                 case "$name" in *.apk | *.ipa | *.deb | *.msi | *.msix | *.zip) ;; *) continue ;; esac
@@ -492,12 +498,12 @@ jobs:
               done
             gh release upload "$GITHUB_REF_NAME" assets/* --repo "$GITHUB_REPOSITORY" --clobber
             gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
-              --title "IPTV Player $VERSION" \
+              --title "VistoPlayer $VERSION" \
               --notes-file combined.md
           else
             gh release create "$GITHUB_REF_NAME" assets/* \
               --repo "$GITHUB_REPOSITORY" \
-              --title "IPTV Player $VERSION" \
+              --title "VistoPlayer $VERSION" \
               --notes-file notes.md \
               --generate-notes
           fi

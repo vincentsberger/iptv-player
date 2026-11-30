@@ -125,7 +125,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import de.vincentsberger.iptvplayer.shared.brand.APP_NAME_LEAD
+import de.vincentsberger.iptvplayer.shared.brand.APP_NAME_TAIL
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -274,12 +279,26 @@ fun Rule(modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth().height(1.dp).background(Line))
 }
 
+/** Schriftzug der App: [APP_NAME_LEAD] in Textfarbe, [APP_NAME_TAIL] in der Akzentfarbe des Themas – wie das Banner aus `tools/brand/make_icons.py`. */
+@Composable
+fun Wordmark(size: TextUnit = 28.sp, modifier: Modifier = Modifier) {
+    val accent = Signal
+    Text(
+        buildAnnotatedString {
+            append(APP_NAME_LEAD)
+            withStyle(SpanStyle(color = accent)) { append(APP_NAME_TAIL) }
+        },
+        modifier, color = TextColor, fontWeight = FontWeight.SemiBold, fontSize = size, lineHeight = size * 1.12f,
+        letterSpacing = (-0.02f * size.value).sp, maxLines = 1,
+    )
+}
+
 /** Wortmarke: Logo plus Titel. */
 @Composable
 fun Masthead(size: TextUnit = 22.sp, modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         LogoMark((size.value * 1.6f).dp)
-        Headline("IPTV Player", size, Modifier.padding(start = (size.value * 0.45f).dp))
+        Wordmark(size, Modifier.padding(start = (size.value * 0.45f).dp))
     }
 }
 
