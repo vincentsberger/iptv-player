@@ -5,7 +5,7 @@ package de.vincentsberger.iptvplayer.shared.brand
  *
  * Die Wortmarke setzt [APP_NAME_LEAD] in Textfarbe und [APP_NAME_TAIL] in der Akzentfarbe – wie das Logo in `tools/brand/make_icons.py`.
  * Technische Kennungen heißen bewusst weiter wie früher (Paket `de.vincentsberger.iptvplayer`, Datenordner „FreeIPTVPlayer“,
- * Debian-Paket „freeiptvplayer“, User-Agent), sonst wären Nutzer nach dem Update abgemeldet oder hätten die App doppelt.
+ * User-Agent), sonst wären Nutzer nach dem Update abgemeldet oder hätten die App doppelt.
  */
 const val APP_NAME_LEAD = "Visto"
 const val APP_NAME_TAIL = "Player"

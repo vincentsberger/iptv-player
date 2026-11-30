@@ -50,9 +50,9 @@ compose.desktop {
 
             linux {
                 iconFile.set(project.file("packaging/icon.png"))
-                // Debian-Paketname bleibt: so ersetzt `apt install ./freeiptvplayer_*.deb` die alte Installation,
-                // statt ein zweites Paket daneben zu legen.
-                packageName = "freeiptvplayer"
+                // Debian-Paketname seit 2.6.2 „vistoplayer“ (vorher „freeiptvplayer“). Ein Paket mit anderem Namen ersetzt das
+                // alte nicht – beim Umstieg einmal `sudo apt remove freeiptvplayer`. Daten (~/.freeiptvplayer) bleiben.
+                packageName = "vistoplayer"
                 menuGroup = "AudioVideo"
                 appCategory = "video"
                 debMaintainer = "Vincent Simonsberger <vincentsberger@proton.me>"

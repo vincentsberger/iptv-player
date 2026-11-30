@@ -358,7 +358,7 @@ jobs:
           # („IPTV-Player-…apk/.ipa“, „IPTVPlayer-…msi/.zip“, „FreeIPTVPlayer-…msi“). Die APK-Kopie unter festem Namen
           # („IPTV-Player.apk“) hat keine Ziffer hinter dem Bindestrich und fällt heraus.
           take '*Player-[0-9]*.apk' 'TV-App' pflicht
-          take 'freeiptvplayer_*.deb' 'Linux' pflicht
+          take '*player_*.deb' 'Linux' pflicht  # „vistoplayer_…“, übernommen auch „freeiptvplayer_…“
           take '*Player-*.msi' 'Windows' pflicht
           take '*Player-*-windows-portable.zip' 'Windows (portabel)' optional
           take '*Player-*.ipa' 'iPhone' nur-diese-version
@@ -459,7 +459,7 @@ jobs:
 
           **Linux (Debian/Ubuntu):** VLC wird für die Wiedergabe gebraucht:
           ```
-          sudo apt install vlc ./freeiptvplayer_*_amd64.deb
+          sudo apt install vlc ./vistoplayer_*_amd64.deb
           ```
 
           **iPhone (Vorabversion):** `VistoPlayer-*.ipa` ist unsigniert und wird per Sideloading installiert –
