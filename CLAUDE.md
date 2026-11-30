@@ -1,7 +1,9 @@
-# IPTV Player (Kotlin Multiplatform)
+# VistoPlayer (Kotlin Multiplatform)
 
 Werbefreier IPTV-Player (Xtream Codes / M3U) für **Fire TV & Android TV**, **Windows/Linux** und **iPhone** (Vorabversion).
-GPLv3, Repo `vincentsberger/iptv-player`. Enthält keine Inhalte; zum Ausprobieren gibt es den Demo-Server.
+GPLv3, Repo `vincentsberger/iptv-player`. Name nur aus `shared/…/brand/AppName.kt`; technische Kennungen (Paket
+`de.vincentsberger.iptvplayer`, Datenordner `FreeIPTVPlayer`, Debian-Paket `freeiptvplayer`, User-Agent, MSIX-Identität,
+iOS-`PRODUCT_NAME`) heißen bewusst weiter wie früher – sonst Abmeldung bzw. App doppelt nach dem Update. Enthält keine Inhalte; zum Ausprobieren gibt es den Demo-Server.
 
 ## Module
 
@@ -14,7 +16,7 @@ GPLv3, Repo `vincentsberger/iptv-player`. Enthält keine Inhalte; zum Ausprobier
 | `iosUi` / `iosApp` | iPhone-Oberfläche (Compose MP) / Xcode-Hülle |
 | `testing` | Attrappen (`InMemoryKeyValueStore`, `FakeHttp`), `SampleData`, `testAppState()` |
 
-- **Farben:** nur in `shared/…/Palette.kt` – vier Farbthemen (`ColorTheme`, je Profil wählbar; Standard „Anthrazit & Bernstein“); `PaletteTest` prüft WCAG-Kontraste aller Themes. Icons: `python3 tools/brand/make_icons.py [--ios …/icon-1024.png]` liest die Anthrazit-Palette. Gestaltungsregeln: `.tastemaker/style-lock.md`.
+- **Farben:** nur in `shared/…/Palette.kt` – vier Farbthemen (`ColorTheme`, je Profil wählbar; Standard und Marke `Palette.Brand` = „Nachtblau & Petrol“, Bestandsnutzer behalten Anthrazit); `PaletteTest` prüft WCAG-Kontraste aller Themes. Icons: `python3 tools/brand/make_icons.py [--ios …/icon-1024.png] [--launch-logo]` liest `Palette.Brand`. Gestaltungsregeln: `.tastemaker/style-lock.md`.
 - **Pläne/Specs:** `docs/superpowers/plans|specs/`.
 
 ## Konventionen

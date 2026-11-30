@@ -140,7 +140,7 @@ internal class DbusScreenSaverInhibitor : IdleInhibitor {
     private companion object {
         const val SERVICE = "org.freedesktop.ScreenSaver"
         const val PATH = "/org/freedesktop/ScreenSaver"
-        const val APP_NAME = "IPTV Player"
+        const val APP_NAME = de.vincentsberger.iptvplayer.shared.brand.APP_NAME
         const val REASON = "Wiedergabe"
         const val BUS_SESSION = 0
         const val TYPE_INVALID = 0

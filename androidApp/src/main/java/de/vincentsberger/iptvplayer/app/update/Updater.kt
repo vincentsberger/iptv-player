@@ -1,5 +1,6 @@
 package de.vincentsberger.iptvplayer.app.update
 
+import de.vincentsberger.iptvplayer.shared.brand.APP_NAME
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -43,7 +44,7 @@ object Updater {
         val url = release.apkUrl ?: run { message = "Im Release fehlt die App-Datei."; return }
         // Android 8+: Die App braucht einmalig die Erlaubnis, Apps zu installieren.
         if (Build.VERSION.SDK_INT >= 26 && !context.packageManager.canRequestPackageInstalls()) {
-            message = "Bitte erlaube „Unbekannte Apps installieren“ für den IPTV Player und starte das Update erneut."
+            message = "Bitte erlaube „Unbekannte Apps installieren“ für $APP_NAME und starte das Update erneut."
             openUnknownSourcesSettings(context)
             return
         }
@@ -71,7 +72,7 @@ object Updater {
 
     private suspend fun download(context: Context, url: String, version: String): File = withContext(Dispatchers.IO) {
         val dir = File(context.cacheDir, "updates").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
-        val target = File(dir, "IPTV-Player-$version.apk")
+        val target = File(dir, "$APP_NAME-$version.apk")
         progress = 0f
         val request = Request.Builder().url(url).header("User-Agent", USER_AGENT).build()
         httpClient.newCall(request).execute().use { response ->

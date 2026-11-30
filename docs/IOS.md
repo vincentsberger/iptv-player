@@ -31,10 +31,10 @@ signiert wird erst beim Installieren, mit deiner eigenen, kostenlosen Apple-ID.
 
 ## 1. App-Datei laden
 
-- **Releases:** `IPTV-Player-<version>.ipa` aus dem [neuesten Release](https://github.com/vincentsberger/iptv-player/releases/latest) –
+- **Releases:** `VistoPlayer-<version>.ipa` aus dem [neuesten Release](https://github.com/vincentsberger/iptv-player/releases/latest) –
   liegt dort keine, hat sich am iPhone nichts geändert: Der Release-Text verlinkt die gültige `.ipa` eines früheren Releases
 - **Neuester Entwicklungsstand:** im Repository unter *Actions → iOS →* letzter grüner Lauf *→ Artifacts → ios-ipa*
-  (enthält `IPTV-Player-ios.ipa`)
+  (enthält `VistoPlayer-ios.ipa`)
 
 ## 2. Einmalig auf dem iPhone
 
@@ -71,12 +71,12 @@ idevicecrashreport -e ./crash                # Absturzberichte holen (enthalten 
 
 - **Kein Ton:** Lautstärke prüfen – der Stummschalter gilt für die App nicht.
 - **Stream aus dem Heimnetz startet nicht:** beim ersten Start die Frage „Geräte im lokalen Netzwerk finden“ erlauben
-  (*Einstellungen → IPTV Player → Lokales Netzwerk*). Läuft der Server auf einem Linux-PC mit aktiver Firewall (ufw),
+  (*Einstellungen → VistoPlayer → Lokales Netzwerk*). Läuft der Server auf einem Linux-PC mit aktiver Firewall (ufw),
   den Port fürs Heimnetz freigeben, z. B. `sudo ufw allow from 192.168.178.0/24 to any port 8099 proto tcp`.
 
 ## Für Entwickler
 
-- Bauen nur auf macOS: `tools/ios/fetch-vlckit.sh` und dann `tools/ios/build-ipa.sh IPTV-Player-ios.ipa`
+- Bauen nur auf macOS: `tools/ios/fetch-vlckit.sh` und dann `tools/ios/build-ipa.sh VistoPlayer-ios.ipa`
   (braucht Xcode und `brew install xcodegen`). In der CI: Workflow `iOS` (`.github/workflows/ios.yml`).
 - Unter Linux lässt sich der Kotlin-Code für iOS kompilieren – `./gradlew :shared:compileKotlinIosArm64` und die
   ganze Oberfläche mit `./gradlew :iosUi:compileKotlinIosArm64`. Nur `iosApp` (MobileVLCKit per cinterop), Linken

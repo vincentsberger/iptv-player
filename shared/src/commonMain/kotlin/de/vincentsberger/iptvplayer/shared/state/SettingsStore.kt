@@ -20,6 +20,8 @@ interface Settings {
     var sortAz: Boolean
     /** Farbthema des aktiven Profils; wechselt mit dem Profil. */
     var colorTheme: ColorTheme
+    /** Einmal beim Start (TV/PC): bestehende Installationen behalten Anthrazit, neue bekommen [ColorTheme.DEFAULT]. */
+    fun adoptThemeDefault()
     var sortByYear: Boolean
     var playerLandscape: Boolean
     var startWithLastChannel: Boolean
@@ -66,6 +68,8 @@ class SettingsStore(private val store: Storage, private val clock: () -> Long) :
 
     /** Nach einem Profilwechsel: Thema der nun aktiven Person lesen. */
     fun reloadColorTheme() { colorThemeState = ColorTheme.fromName(store.colorTheme) }
+
+    override fun adoptThemeDefault() { store.adoptThemeDefault(); reloadColorTheme() }
 
     // ---------- Startseite: Reihenfolge und Sichtbarkeit der Reihen ----------
 

@@ -1,5 +1,6 @@
 package de.vincentsberger.iptvplayer.app.ui
 
+import de.vincentsberger.iptvplayer.shared.brand.APP_NAME
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import de.vincentsberger.iptvplayer.shared.net.BANDWIDTH_LIMITS_MBPS
@@ -386,7 +387,7 @@ fun SettingsScreen(vm: AppState) {
         val context = LocalContext.current
         val version = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty() }
         Text(
-            "IPTV Player $version · Diese App ist ein reiner Player und enthält keine Inhalte.",
+            "$APP_NAME $version · Diese App ist ein reiner Player und enthält keine Inhalte.",
             color = Muted, fontSize = 15.sp, modifier = Modifier.padding(start = 48.dp, top = 24.dp),
         )
     }

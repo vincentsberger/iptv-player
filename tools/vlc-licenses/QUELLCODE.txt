@@ -1,7 +1,7 @@
-VLC-Engine (libVLC) in FreeIPTVPlayer
+VLC-Engine (libVLC) in VistoPlayer
 =====================================
 
-Die Windows-Version von FreeIPTVPlayer enthält unveränderte Dateien aus VLC media player 3.0.24 (64-Bit)
+Die Windows-Version von VistoPlayer enthält unveränderte Dateien aus VLC media player 3.0.24 (64-Bit)
 von VideoLAN: libvlc.dll, libvlccore.dll und einen Teil des Ordners plugins.
 
 Lizenzen:
@@ -13,4 +13,4 @@ Quellcode:
   Der vollständige Quellcode genau dieser Version und der verwendeten Bibliotheken ist bei VideoLAN erhältlich:
     https://download.videolan.org/pub/videolan/vlc/3.0.24/vlc-3.0.24.tar.xz
     https://download.videolan.org/pub/videolan/contrib/
-  Der Quellcode von FreeIPTVPlayer selbst (GPL 3): https://github.com/vincentsberger/iptv-player
+  Der Quellcode von VistoPlayer selbst (GPL 3): https://github.com/vincentsberger/iptv-player

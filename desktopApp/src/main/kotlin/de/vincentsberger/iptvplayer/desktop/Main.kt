@@ -28,6 +28,7 @@ import de.vincentsberger.iptvplayer.desktop.ui.AppTheme
 import de.vincentsberger.iptvplayer.desktop.ui.desktopPalette
 import de.vincentsberger.iptvplayer.desktop.ui.PlayerScreen
 import de.vincentsberger.iptvplayer.shared.AppState
+import de.vincentsberger.iptvplayer.shared.brand.APP_NAME
 import de.vincentsberger.iptvplayer.shared.data.FileKeyValueStore
 import de.vincentsberger.iptvplayer.shared.data.FilePlaylistCache
 import de.vincentsberger.iptvplayer.shared.data.Storage
@@ -74,7 +75,7 @@ private fun closeDetail(app: AppState) {
     if (detailItemOf(app.screen) != null) app.back()
 }
 
-private const val APP_TITLE = "IPTV Player"
+private const val APP_TITLE = APP_NAME
 
 /** Fenstertitel: beim Abspielen der Sender- oder Filmname vorn (Taskleiste zeigt den Anfang). */
 internal fun windowTitle(playing: String?): String = playing?.takeIf { it.isNotBlank() }?.let { "$it – $APP_TITLE" } ?: APP_TITLE
@@ -90,8 +91,9 @@ fun main() {
         val memory = remember { screenMemory(WindowPrefs(kv)) }
         val windowState = rememberWindowState(memory.start)
         val app = remember {
-            // Früheren Schalter „neueste zuerst“ in die Leiste über Filmen/Serien übernehmen.
-            AppState(Storage(kv), playlistCache = FilePlaylistCache::forAccount, prewarm = Dispatchers.Default).also { it.adoptNewestFirst() }
+            // Frühere Einstellungen übernehmen: Schalter „neueste zuerst“ in die Leiste, Farbthema bestehender Installationen.
+            AppState(Storage(kv), playlistCache = FilePlaylistCache::forAccount, prewarm = Dispatchers.Default)
+                .also { it.adoptNewestFirst(); it.adoptThemeDefault() }
         }
         val fullscreen = remember { FullscreenController(windowState) }
         val keyboard = remember { KeyboardState() }

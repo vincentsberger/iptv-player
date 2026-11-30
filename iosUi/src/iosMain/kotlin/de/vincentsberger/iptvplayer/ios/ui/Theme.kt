@@ -20,24 +20,27 @@ import platform.Foundation.NSData
 import platform.Foundation.dataWithContentsOfFile
 import platform.posix.memcpy
 import androidx.compose.ui.unit.dp
-import de.vincentsberger.iptvplayer.shared.Palette
+import de.vincentsberger.iptvplayer.shared.ColorTheme
 
 // Farben wie PC- und TV-App aus der gemeinsamen Palette (shared/Palette.kt, Kontraste dort per Test geprüft):
-// Bernstein nur als Markierung und Akzent. Schrift wie am PC: Archivo, Uhrzeiten und Nummern in IBM Plex Mono
+// Akzent (Petrol) nur als Markierung. Das iPhone hat keine Themenwahl und folgt dem Standard-Thema. Schrift wie am PC: Archivo, Uhrzeiten und Nummern in IBM Plex Mono
 // (beide OFL, aus dem App-Bundle – eingetragen in iosApp/xcode/project.yml). Fehlen die Dateien, bleibt es bei der
 // Systemschrift.
-val Bg = Color(Palette.Anthrazit.bg)
-val Surface0 = Color(Palette.Anthrazit.surface0)
-val Surface1 = Color(Palette.Anthrazit.surface1)
-val Surface2 = Color(Palette.Anthrazit.surface2)
-val Line = Color(Palette.Anthrazit.line)
-val TextColor = Color(Palette.Anthrazit.text)
-val TextSoft = Color(Palette.Anthrazit.textSoft)
-val Muted = Color(Palette.Anthrazit.muted)
-val Signal = Color(Palette.Anthrazit.signal)
-val OnSignal = Color(Palette.Anthrazit.onSignal)
-val Danger = Color(Palette.Anthrazit.danger)
-val Shade = Color(Palette.Anthrazit.shade)
+/** Feste Palette des iPhones: Standard-Thema (seit VistoPlayer Nachtblau & Petrol, wie Icon und Startbild). */
+private val IosPalette = ColorTheme.DEFAULT.palette
+
+val Bg = Color(IosPalette.bg)
+val Surface0 = Color(IosPalette.surface0)
+val Surface1 = Color(IosPalette.surface1)
+val Surface2 = Color(IosPalette.surface2)
+val Line = Color(IosPalette.line)
+val TextColor = Color(IosPalette.text)
+val TextSoft = Color(IosPalette.textSoft)
+val Muted = Color(IosPalette.muted)
+val Signal = Color(IosPalette.signal)
+val OnSignal = Color(IosPalette.onSignal)
+val Danger = Color(IosPalette.danger)
+val Shade = Color(IosPalette.shade)
 
 /** Schriftdatei aus dem App-Bundle, oder null (z. B. in Vorschauen ohne Bundle). */
 private fun bundleFont(name: String, weight: FontWeight): Font? {

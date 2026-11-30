@@ -28,7 +28,7 @@ class SidebarTest {
     fun headerShowsLogoNameAndClock() = runDesktopComposeUiTest(1440, 900) {
         setContent { AppTheme { HomeScreen(testAppState()) } }
         onNodeWithTag("sidebar-logo").assertExists()
-        onAllNodesWithText("IPTV Player").assertCountEquals(1)
+        onAllNodesWithText("VistoPlayer").assertCountEquals(1)
         assertTrue(clockShown(), "Uhr im Kopf der Seitenleiste")
     }
 
@@ -36,7 +36,7 @@ class SidebarTest {
     fun compactHeaderShowsOnlyTheLogo() = runDesktopComposeUiTest(1100, 750) {
         setContent { AppTheme { HomeScreen(testAppState()) } }
         onNodeWithTag("sidebar-logo").assertExists()
-        onAllNodesWithText("IPTV Player").assertCountEquals(0)
+        onAllNodesWithText("VistoPlayer").assertCountEquals(0)
         assertTrue(!clockShown(), "schmal keine Uhr")
     }
 

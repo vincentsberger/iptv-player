@@ -11,5 +11,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "FreeIPTVPlayer"
+rootProject.name = "VistoPlayer"
 include(":shared", ":testing", ":androidApp", ":desktopApp", ":iosUi", ":iosApp")

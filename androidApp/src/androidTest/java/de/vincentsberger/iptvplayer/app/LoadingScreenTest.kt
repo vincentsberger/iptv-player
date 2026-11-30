@@ -37,7 +37,7 @@ class LoadingScreenTest {
         rule.setContent { AppTheme { PlaylistLoadingScreen(vm) } }
         // Überschrift nach dem ersten offenen Bereich, Gesamtstand, je Zeile Schritt und Zähler
         rule.onAllNodesWithText("Filme werden gesucht").assertCountEquals(1)
-        rule.onAllNodesWithText("IPTV Player").assertCountEquals(0)
+        rule.onAllNodesWithText("VistoPlayer").assertCountEquals(0)
         rule.onAllNodesWithText("12.400 Einträge empfangen …").assertCountEquals(1)
         rule.onAllNodesWithText("0 Sender").assertCountEquals(1)
         rule.onAllNodesWithText("33 %").assertCountEquals(1)

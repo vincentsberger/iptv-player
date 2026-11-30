@@ -1,8 +1,8 @@
 <div align="center">
 
-# IPTV Player
+# VistoPlayer
 
-**Ein schneller, aufgeräumter IPTV-Player für Fire TV, Android TV, Windows, Linux und (als Vorabversion) das iPhone –
+**VistoPlayer ist ein schneller, aufgeräumter IPTV-Player für Fire TV, Android TV, Windows, Linux und (als Vorabversion) das iPhone –
 gebaut für die Fernbedienung, ohne Werbung und ohne Tracking.**
 
 [![CI](https://github.com/vincentsberger/iptv-player/actions/workflows/ci.yml/badge.svg)](https://github.com/vincentsberger/iptv-player/actions/workflows/ci.yml)
@@ -17,6 +17,9 @@ gebaut für die Fernbedienung, ohne Werbung und ohne Tracking.**
 
 > **Hinweis:** Die App ist ein reiner Player und enthält **keine Sender, Playlists oder sonstigen Inhalte**.
 > Du brauchst ein eigenes Abonnement bei einem Anbieter, der zur Verbreitung berechtigt ist.
+
+Früher hieß die App **„IPTV Player“** – Anmeldung, Favoriten und Einstellungen bleiben beim Update erhalten, und
+der bisherige Download-Link funktioniert weiter.
 
 ## Inhalt
 
@@ -52,6 +55,8 @@ gebaut für die Fernbedienung, ohne Werbung und ohne Tracking.**
   auffällig weniger Einträgen), mit „Neu laden“ und „Weiter“
 - **Tastenleiste:** zeigt jederzeit, welche Taste der Fernbedienung was bewirkt; *OK halten* öffnet Optionen
 - **Mehrere Anbieter** mit getrennten Favoriten und Verlauf, Suche über alle Bereiche
+- **Profile** für mehrere Personen mit eigenen Favoriten, eigenem Verlauf und eigenem **Farbthema** (TV und PC:
+  Nachtblau & Petrol als Standard, Anthrazit & Bernstein, Schiefer & Eisblau, OLED-Schwarz)
 - **Länderfilter** für Live TV (z. B. nur DE/AT/CH), Schlaf-Timer, Kategorien ausblenden, A–Z-Sortierung, „endet um“-Anzeige, beschleunigtes Spulen
 - **Updates direkt aus der App** (selbst installierte Versionen)
 
@@ -86,7 +91,8 @@ gebaut für die Fernbedienung, ohne Werbung und ohne Tracking.**
    is.gd/tvplayer1
    ```
 
-   Ausgeschrieben: `https://github.com/vincentsberger/iptv-player/releases/latest/download/IPTV-Player.apk`
+   Ausgeschrieben: `https://github.com/vincentsberger/iptv-player/releases/latest/download/VistoPlayer.apk`
+   (der frühere Name `…/IPTV-Player.apk` funktioniert weiter).
 
 4. Installieren, öffnen, anmelden – am einfachsten über den QR-Code mit dem Handy.
 
@@ -103,11 +109,11 @@ sudo apt install vlc ./freeiptvplayer_*_amd64.deb
 
 ### Windows
 
-1. `IPTVPlayer-*.msi` aus dem [neuesten Release](https://github.com/vincentsberger/iptv-player/releases/latest) laden und ausführen –
+1. `VistoPlayer-*.msi` aus dem [neuesten Release](https://github.com/vincentsberger/iptv-player/releases/latest) laden und ausführen –
    die Wiedergabe-Engine (VLC) ist enthalten, eine eigene VLC-Installation ist nicht nötig.
 2. Der Installer ist nicht signiert. Bei der SmartScreen-Warnung *Weitere Informationen → Trotzdem ausführen* wählen.
 
-**Ohne Installation (portabel):** `IPTVPlayer-*-windows-portable.zip` entpacken und `IPTVPlayer\IPTVPlayer.exe` starten –
+**Ohne Installation (portabel):** `VistoPlayer-*-windows-portable.zip` entpacken und `VistoPlayer\VistoPlayer.exe` starten –
 keine Adminrechte nötig, VLC ist ebenfalls enthalten. Anmeldung und Einstellungen liegen wie beim Installer
 verschlüsselt unter `%APPDATA%\FreeIPTVPlayer` und gehören zum Windows-Benutzer, nicht zum Ordner.
 
@@ -115,7 +121,7 @@ Selbst bauen: siehe [Entwicklung](#entwicklung) und [`docs/PUBLISHING.md`](docs/
 
 ### iPhone (Vorabversion)
 
-`IPTV-Player-*.ipa` aus dem [neuesten Release](https://github.com/vincentsberger/iptv-player/releases/latest) (hat sich
+`VistoPlayer-*.ipa` aus dem [neuesten Release](https://github.com/vincentsberger/iptv-player/releases/latest) (hat sich
 am iPhone nichts geändert, verlinkt der Release-Text die gültige `.ipa` eines früheren Releases) ist unsigniert und wird per Sideloading mit der eigenen, kostenlosen Apple-ID installiert (z. B. über SideStore, ohne Mac).
 Schritt für Schritt: [`docs/IOS.md`](docs/IOS.md). Noch nicht dabei: Suche, Downloads, Ton-/Untertitelwahl.
 
@@ -216,7 +222,7 @@ Windows-Installer und die unsignierte iPhone-`.ipa` und veröffentlicht das Rele
 **Nur Geändertes wird neu gebaut.** [`tools/release/plan-platforms.sh`](tools/release/plan-platforms.sh) vergleicht
 mit dem vorigen Tag: Änderungen nur in `iosApp/`/`iosUi/` bauen nur die `.ipa`, nur in `desktopApp/` nur `.deb` und
 `.msi`, nur in `androidApp/` nur die APK; `shared/` und Build-Dateien bauen alles. Unveränderte Dateien übernimmt das
-Release aus dem vorigen – mit ihrer alten Version im Namen (`IPTV-Player-1.7.0.apk` in Release 1.8.0). Ausnahme ist
+Release aus dem vorigen – mit ihrer alten Version im Namen (`VistoPlayer-2.7.0.apk` in Release 2.8.0). Ausnahme ist
 die `.ipa`: Sie liegt nur im Release ihrer Version, die SideStore-Quelle und der Release-Text verweisen sonst auf die vorige. TV- und PC-App
 lesen ihre Version aus diesem Namen und melden deshalb kein Update, wenn sich für sie nichts geändert hat. Die
 Release-Notizen nennen, was neu gebaut und was übernommen wurde. Scheitert nur der iPhone-Bau, gilt weiter die `.ipa` des

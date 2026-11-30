@@ -112,7 +112,7 @@ private fun DrawScope.drawScreen(frame: BrandMarkFrame, k: Float) {
     val h = (BrandMark.SCREEN_BOTTOM - BrandMark.SCREEN_TOP) * frame.screenScaleY * k
     val cx = (BrandMark.SCREEN_LEFT + BrandMark.SCREEN_RIGHT) / 2 * k
     val cy = (BrandMark.SCREEN_TOP + BrandMark.SCREEN_BOTTOM) / 2 * k
-    drawRect(Color(Tokens.Anthrazit.focusBg).copy(alpha = frame.screenAlpha), Offset(cx - w / 2, cy - h / 2), Size(w, h))
+    drawRect(Color(Tokens.Brand.focusBg).copy(alpha = frame.screenAlpha), Offset(cx - w / 2, cy - h / 2), Size(w, h))
 }
 
 /** Balken unten im Bild: 60 % `Signal`, Rest `Surface2`. */

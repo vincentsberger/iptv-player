@@ -46,7 +46,7 @@ import de.vincentsberger.iptvplayer.shared.data.Storage
 /** Hält den gemeinsamen App-Zustand über Konfigurationswechsel hinweg. */
 class AppHolder(app: Application) : AndroidViewModel(app) {
     val state = AppState(Storage(AndroidKeyValueStore.secure(app)), playlistCache = { AndroidPlaylistCache.forAccount(app, it) }, prewarm = Dispatchers.Default)
-        .also { it.adoptNewestFirst() } // früheren Schalter „neueste zuerst“ in die Leiste übernehmen
+        .also { it.adoptNewestFirst(); it.adoptThemeDefault() } // frühere Einstellungen übernehmen (Sortierung, Farbthema)
     override fun onCleared() = state.close()
 }
 
