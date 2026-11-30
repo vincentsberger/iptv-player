@@ -35,7 +35,7 @@ object M3uParser {
                     val groupName = group ?: "Allgemein"
                     val catId = "${section.name}:$groupName"
                     groups.getOrPut(catId) { Category(catId, groupName) }
-                    items += Item("m3u-${index++}", name?.ifBlank { null } ?: line.substringAfterLast('/'),
+                    items += Item("$M3U_ID_PREFIX${index++}", name?.ifBlank { null } ?: line.substringAfterLast('/'),
                         logo, catId, line, section, number = number)
                     if (items.size % COUNT_STEP == 0) onCount(items.size)
                     name = null; logo = null; group = null; number = null
@@ -65,3 +65,6 @@ object M3uParser {
         }
     }
 }
+
+/** Kennungen von M3U-Einträgen: fortlaufender Index der Playlist – verschiebt sich beim Neuladen, taugt nicht als Dauer-Schlüssel. */
+const val M3U_ID_PREFIX = "m3u-"

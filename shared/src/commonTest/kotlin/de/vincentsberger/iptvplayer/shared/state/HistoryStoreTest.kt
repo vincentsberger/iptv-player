@@ -105,4 +105,24 @@ class HistoryStoreTest {
         s.reloadForAccount()
         assertFalse(s.isWatched(episode("1")))
     }
+
+    @Test
+    fun m3uSeriesEntriesAreNotTrackedAsWatched() {
+        val s = store()
+        val m3u = Item("m3u-3", "Serie S01E01", null, "SERIES:Gruppe", "http://m3u.example/series/a.mkv", Section.SERIES)
+        s.saveProgress(m3u, 300_000, 600_000)
+        s.setWatched(listOf(m3u), true)
+        assertFalse(s.isWatched(m3u))
+        assertTrue(s.progressOf(m3u) > 0f, "Fortschritt bleibt, weil M3U keine Haken kennt")
+        s.saveProgress(m3u, 590_000, 600_000)
+        assertTrue(s.watched.isEmpty())
+    }
+
+    @Test
+    fun markingSeasonWatchedKeepsFinishedEntriesAsAnchor() {
+        val s = store()
+        s.saveProgress(episode("1"), 590_000, 600_000)
+        s.setWatched(listOf(episode("1"), episode("2")), true)
+        assertEquals("1", s.lastEpisodeOf(Item("200", "Serie", null, "20", "", Section.SERIES))?.item?.id)
+    }
 }

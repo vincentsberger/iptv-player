@@ -99,8 +99,10 @@ class HistoryStore(
         if (keys.isEmpty()) return
         this.watched = if (watched) this.watched + keys else this.watched - keys
         store.saveWatched(this.watched)
-        if (history.any { it.item.isEpisode && it.item.watchKey in keys }) {
-            history = history.filterNot { it.item.isEpisode && it.item.watchKey in keys }
+        // Nur angefangene Stände weg; fertige Einträge bleiben als Anker für „zuletzt gesehen“ (lastEpisodeOf).
+        fun dropped(e: HistoryEntry) = e.canResume && e.item.isEpisode && e.item.watchKey in keys
+        if (history.any(::dropped)) {
+            history = history.filterNot(::dropped)
             store.saveHistory(history)
         }
     }
