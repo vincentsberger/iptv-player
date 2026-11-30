@@ -82,6 +82,12 @@ data class Item(
     }
     /** Stabiler Schlüssel für Favoriten. */
     val favKey: String get() = "${section.name}:" + (if (url.isEmpty()) id else url)
+
+    /** Eine einzelne Folge einer Serie (keine Serie als Ordner, kein Film, kein Sender). */
+    val isEpisode: Boolean get() = section == Section.SERIES && !isSeriesFolder
+
+    /** Schlüssel für „gesehen“: Serie + Folge, bewusst ohne URL – Xtream-URLs ändern sich mit dem Passwort. */
+    val watchKey: String get() = "$categoryId:$id"
 }
 
 /** Eine Staffel; [details] je Folgen-URL (Handlung, Dauer) für die Folgenliste – nur Folgen mit Infos. */

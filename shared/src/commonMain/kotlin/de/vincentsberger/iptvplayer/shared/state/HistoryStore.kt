@@ -29,6 +29,13 @@ interface Favorites {
     fun progressOf(item: Item): Float
     fun resumePositionOf(item: Item): Long
     fun lastEpisodeOf(series: Item): HistoryEntry?
+
+    /** Gesehene Folgen ([Item.watchKey]) – automatisch ab 95 % oder von Hand. */
+    val watched: Set<String>
+    fun isWatched(item: Item): Boolean
+
+    /** Folgen von Hand als gesehen/ungesehen markieren; entfernt jeweils einen angefangenen Stand aus dem Verlauf. */
+    fun setWatched(items: List<Item>, watched: Boolean)
 }
 
 class HistoryStore(
@@ -39,6 +46,7 @@ class HistoryStore(
 
     override var favorites by mutableStateOf(store.favorites()); private set
     override var history by mutableStateOf(store.history()); private set
+    override var watched by mutableStateOf(store.watched()); private set
 
     /** Zuletzt gesuchte Begriffe des Anbieters (neueste zuerst, höchstens [MAX_RECENT_SEARCHES]) – als Chips im leeren Suchfeld. */
     override var recentSearches by mutableStateOf(store.recentSearches()); private set
@@ -78,6 +86,23 @@ class HistoryStore(
         )
         history = (listOf(entry) + history.filterNot { it.item.url == item.url }).take(50)
         store.saveHistory(history)
+        if (finished && item.isEpisode && item.watchKey !in watched) {
+            watched = watched + item.watchKey
+            store.saveWatched(watched)
+        }
+    }
+
+    override fun isWatched(item: Item): Boolean = item.isEpisode && item.watchKey in watched
+
+    override fun setWatched(items: List<Item>, watched: Boolean) {
+        val keys = items.filter { it.isEpisode }.map { it.watchKey }.toSet()
+        if (keys.isEmpty()) return
+        this.watched = if (watched) this.watched + keys else this.watched - keys
+        store.saveWatched(this.watched)
+        if (history.any { it.item.isEpisode && it.item.watchKey in keys }) {
+            history = history.filterNot { it.item.isEpisode && it.item.watchKey in keys }
+            store.saveHistory(history)
+        }
     }
 
     override fun clearHistory() {
@@ -124,6 +149,7 @@ class HistoryStore(
     internal fun reloadForAccount() {
         favorites = store.favorites()
         history = store.history()
+        watched = store.watched()
         recentSearches = store.recentSearches()
     }
 
