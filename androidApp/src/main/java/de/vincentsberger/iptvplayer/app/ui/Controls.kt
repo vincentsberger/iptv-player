@@ -47,8 +47,6 @@ import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 
-enum class ButtonStyle { Primary, Secondary, Danger }
-
 /** Schaltfläche: im Fokus immer weiß mit dunkler Schrift – überall gleich, damit man sofort sieht, wo man ist. */
 @Composable
 fun TvButton(
