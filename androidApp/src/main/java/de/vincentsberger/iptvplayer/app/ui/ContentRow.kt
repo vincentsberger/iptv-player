@@ -1,0 +1,68 @@
+package de.vincentsberger.iptvplayer.app.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import de.vincentsberger.iptvplayer.shared.data.Item
+import de.vincentsberger.iptvplayer.shared.data.Section
+
+/** Höhe, auf die „Alle anzeigen“ in einer Kartenreihe mittig gesetzt wird. */
+private val PosterHeightForShowAll = 200.dp
+
+/** Liste mit Rubrik-Titel und waagerecht scrollenden Karten (wie bei Streamingdiensten). */
+@Composable
+fun ContentRow(
+    title: String,
+    items: List<Item>,
+    rowKey: String,
+    restoreKey: String?,
+    restoreRequester: FocusRequester,
+    favorites: Set<String>,
+    progressOf: (Item) -> Float,
+    onFocus: (Item, String) -> Unit,
+    onClick: (List<Item>, Int) -> Unit,
+    onLongClick: (Item) -> Unit,
+    /** Optional: „Alle anzeigen“ als letzter Knopf der Reihe (auf der Fernbedienung einfach weiter nach rechts). */
+    onShowAll: (() -> Unit)? = null,
+) {
+    Column(Modifier.padding(top = 6.dp)) {
+        SectionTitle(title, Modifier.padding(start = 48.dp))
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 48.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(18.dp),
+        ) {
+            items(items.size) { i ->
+                val item = items[i]
+                val key = "$rowKey:$i"
+                val mod = (if (key == restoreKey) Modifier.focusRequester(restoreRequester) else Modifier).testTag("card:$key")
+                if (item.section == Section.LIVE) {
+                    LogoCard(item, item.favKey in favorites, { onFocus(item, key) }, { onClick(items, i) }, { onLongClick(item) }, mod)
+                } else {
+                    PosterCard(
+                        item, item.favKey in favorites, progressOf(item), { onFocus(item, key) },
+                        { onClick(items, i) }, { onLongClick(item) }, mod,
+                        wide = item.section == Section.SERIES && !item.isSeriesFolder,
+                    )
+                }
+            }
+            if (onShowAll != null) item {
+                Box(Modifier.height(PosterHeightForShowAll), contentAlignment = Alignment.Center) {
+                    TvButton("Alle anzeigen", Modifier.testTag("$rowKey:showall"), onClick = onShowAll)
+                }
+            }
+        }
+    }
+}
