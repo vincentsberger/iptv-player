@@ -1,5 +1,5 @@
 # Häufige Aufgaben fürs Entwickeln. `make` ohne Ziel zeigt die Übersicht.
-# Variablen überschreibbar, z. B. `make tv AVD=AndroidTV_1080p_API28` oder `make demo PORT=8100`.
+# Variablen überschreibbar, z. B. `make tv AVD=AndroidTV_1080p_API28`, `make demo PORT=8100` oder `make tv RELEASE=2.5.2`.
 
 AVD  ?= AndroidTV_1080p_API34
 PORT ?= 8099
@@ -7,9 +7,11 @@ PKG  := de.vincentsberger.iptvplayer
 SDK  ?= $(HOME)/Android/Sdk
 EMU  := $(SDK)/emulator/emulator
 LOGS := build/make-logs
+RELEASE ?=
+RELEASES := build/releases
 
 .DEFAULT_GOAL := help
-.PHONY: help test compile lint check desktop emulator tv tv-start tv-uninstall tv-test logcat demo icons
+.PHONY: help test compile lint check desktop emulator tv tv-releases tv-start tv-uninstall tv-test logcat demo icons
 
 help: ## Diese Übersicht
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  \033[1m%-13s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -43,15 +45,29 @@ emulator: ## TV-Emulator starten (falls nicht schon an) und warten, bis er berei
 	@until [ "$$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do sleep 2; done
 	@echo "Emulator bereit."
 
-tv: emulator ## Emulator + TV-App bauen, installieren und starten
-	@# Im Snapshot liegt eine Release mit anderer Signatur: dann einmal deinstallieren (Login geht verloren).
-	./gradlew :androidApp:installDebug || { echo "Installation fehlgeschlagen – deinstalliere alte Fassung und versuche erneut."; \
+tv: emulator ## TV-App einspielen und starten: Arbeitsstand, mit RELEASE=2.5.2 bzw. RELEASE=latest eine Release
+	@# Debug-Fassung und Releases haben verschiedene Signaturen, Android lehnt auch ältere Versionen ab: Dann wird die
+	@# vorhandene Fassung einmal deinstalliert – Login und Einstellungen gehen dabei verloren.
+ifeq ($(RELEASE),)
+	./gradlew :androidApp:installDebug || { echo "Installation abgelehnt – deinstalliere die vorhandene Fassung."; \
 	adb uninstall $(PKG); ./gradlew :androidApp:installDebug; }
+else
+	@# Release-APKs heißen <Name>-<Version>.apk und werden unter $(RELEASES)/<Version> zwischengespeichert.
+	@tag=$$(if [ "$(RELEASE)" = latest ]; then gh release view --json tagName --jq .tagName; else echo "v$(RELEASE:v%=%)"; fi) && \
+	version=$${tag#v} && mkdir -p $(RELEASES)/$$version && \
+	gh release download "$$tag" --pattern "*-$$version.apk" --dir $(RELEASES)/$$version --skip-existing && \
+	apk=$$(ls $(RELEASES)/$$version/*-$$version.apk | head -1) && echo "Installiere $$apk …" && \
+	{ adb install -r "$$apk" >/dev/null 2>&1 || { echo "Installation abgelehnt – deinstalliere die vorhandene Fassung."; \
+	adb uninstall $(PKG) >/dev/null; adb install "$$apk"; }; }
+endif
 	@$(MAKE) --no-print-directory tv-start
+
+tv-releases: ## Veröffentlichte Versionen auflisten (für make tv RELEASE=…)
+	@gh release list --limit 30 --json tagName,publishedAt --jq '.[] | "\(.tagName | ltrimstr("v"))\t\(.publishedAt[:10])"'
 
 tv-start: ## TV-App auf dem laufenden Emulator (neu) starten
 	@adb shell am force-stop $(PKG)
-	@adb shell monkey -p $(PKG) -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null
+	@adb shell monkey -p $(PKG) -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null 2>&1
 
 tv-uninstall: ## TV-App vom Emulator entfernen
 	adb uninstall $(PKG)
