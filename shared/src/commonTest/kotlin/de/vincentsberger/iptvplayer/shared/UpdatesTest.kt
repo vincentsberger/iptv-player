@@ -66,7 +66,7 @@ class UpdatesTest {
             {"name":"VistoPlayer.apk","browser_download_url":"https://example.org/fixed-new.apk"},
             {"name":"IPTV-Player.apk","browser_download_url":"https://example.org/fixed-old.apk"},
             {"name":"VistoPlayer-2.7.0.apk","browser_download_url":"https://example.org/2.7.0.apk"},
-            {"name":"freeiptvplayer_2.7.0-1_amd64.deb","browser_download_url":"https://example.org/2.7.0.deb"},
+            {"name":"vistoplayer_2.7.0-1_amd64.deb","browser_download_url":"https://example.org/2.7.0.deb"},
             {"name":"IPTVPlayer-2.6.0.msi","browser_download_url":"https://example.org/2.6.0.msi"}]}"""
         val android = Updates.newerThan("2.6.0", UpdatePlatform.ANDROID, FakeHttp { release })
         assertEquals("2.7.0", android?.version)

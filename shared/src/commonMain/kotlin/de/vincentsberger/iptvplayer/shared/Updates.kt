@@ -55,7 +55,7 @@ object Updates {
         return LatestRelease(own ?: tag, o.str("html_url").ifBlank { RELEASES_PAGE }, url(".apk"), url(".deb"))
     }
 
-    /** „2.7.0“ in „VistoPlayer-2.7.0.apk“, „freeiptvplayer_2.7.0-1_amd64.deb“, „VistoPlayer-2.7.0.msi“ (früher „IPTV-Player-…“, „IPTVPlayer-…“, „FreeIPTVPlayer-…“). */
+    /** „2.7.0“ in „VistoPlayer-2.7.0.apk“, „vistoplayer_2.7.0-1_amd64.deb“, „VistoPlayer-2.7.0.msi“ (früher „IPTV-Player-…“, „IPTVPlayer-…“, „FreeIPTVPlayer-…“). */
     private val VERSION_IN_NAME = Regex("""\d+\.\d+\.\d+""")
 
     /** Ist [remote] neuer als [current]? Vergleicht Zahlenteile („1.10.0“ > „1.9.2“), Zusätze wie „-beta“ zählen nicht. */

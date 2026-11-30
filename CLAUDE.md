@@ -2,7 +2,7 @@
 
 Werbefreier IPTV-Player (Xtream Codes / M3U) für **Fire TV & Android TV**, **Windows/Linux** und **iPhone** (Vorabversion).
 GPLv3, Repo `vincentsberger/iptv-player`. Name nur aus `shared/…/brand/AppName.kt`; technische Kennungen (Paket
-`de.vincentsberger.iptvplayer`, Datenordner `FreeIPTVPlayer`, Debian-Paket `freeiptvplayer`, User-Agent, MSIX-Identität,
+`de.vincentsberger.iptvplayer`, Datenordner `FreeIPTVPlayer`, User-Agent, MSIX-Identität,
 iOS-`PRODUCT_NAME`) heißen bewusst weiter wie früher – sonst Abmeldung bzw. App doppelt nach dem Update. Enthält keine Inhalte; zum Ausprobieren gibt es den Demo-Server.
 
 ## Module

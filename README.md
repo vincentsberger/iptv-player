@@ -101,11 +101,14 @@ Läuft auf allen Geräten mit Android 5.1 oder neuer, also Fire OS und Google TV
 
 ### Linux (Debian/Ubuntu)
 
-Paket `freeiptvplayer_*_amd64.deb` aus dem [neuesten Release](https://github.com/vincentsberger/iptv-player/releases/latest) laden, dann:
+Paket `vistoplayer_*_amd64.deb` aus dem [neuesten Release](https://github.com/vincentsberger/iptv-player/releases/latest) laden, dann:
 
 ```bash
-sudo apt install vlc ./freeiptvplayer_*_amd64.deb
+sudo apt install vlc ./vistoplayer_*_amd64.deb
 ```
+
+Umstieg von einer Version vor 2.6.2 (Paket hieß `freeiptvplayer`): einmal `sudo apt remove freeiptvplayer` –
+Anmeldung und Einstellungen bleiben erhalten.
 
 ### Windows
 
