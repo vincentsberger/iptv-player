@@ -132,4 +132,26 @@ class ProfileStorageTest {
             assertEquals("1", repaired.activeProfileId)
         }
     }
+
+    @Test
+    fun watchedIsKeptPerProfile() {
+        storage.saveAccount(accountA)
+        storage.saveWatched(setOf("200:1"))
+        val anna = storage.addProfile("Anna")!!
+        storage.activeProfileId = anna.id
+        assertEquals(emptySet(), storage.watched())
+        storage.activeProfileId = "1"
+        assertEquals(setOf("200:1"), storage.watched())
+    }
+
+    @Test
+    fun removeProfileClearsWatched() {
+        val a = storage.saveAccount(accountA)
+        val anna = storage.addProfile("Anna")!!
+        storage.activeProfileId = anna.id
+        storage.saveWatched(setOf("200:1"))
+        storage.activeProfileId = "1"
+        storage.removeProfile(anna.id)
+        assertTrue(kv.values.keys.none { it == "a:$a:p:${anna.id}:watched" })
+    }
 }
