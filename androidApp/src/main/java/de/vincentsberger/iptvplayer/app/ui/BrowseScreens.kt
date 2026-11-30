@@ -332,7 +332,9 @@ fun SettingsScreen(vm: AppState) {
     // Je Profil: nach einem Profilwechsel auf dieser Seite darf „Rückgängig“ nicht den Verlauf des anderen Profils einsetzen.
     var confirmHistory by remember(vm.activeProfile.id) { mutableStateOf(false) }
     var undoHistory by remember(vm.activeProfile.id) { mutableStateOf<List<HistoryEntry>?>(null) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    val scroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
         PageHeader("Einstellungen", null, Icons.Rounded.Settings)
         Column(
             Modifier.padding(horizontal = 48.dp).width(720.dp).panel().padding(28.dp),
@@ -346,7 +348,15 @@ fun SettingsScreen(vm: AppState) {
             )
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TvButton("Listen neu laden", Modifier.testTag("settings:reload"), icon = Icons.Rounded.Refresh) { vm.reloadAll() }
+                // Oberster fokussierbarer Knopf: Darüber stehen Titel und Anbieter, die keinen Fokus bekommen. Ohne das hier
+                // scrollte ▲ nur so weit, dass der Knopf selbst sichtbar wird – der Seitenkopf bliebe verdeckt.
+                // Springen statt animieren: Kommt der Knopf von oberhalb des Bildes, startet der Fokus danach sein eigenes
+                // „ins Bild holen“, das eine laufende Animation abbräche; nach dem Sprung hat es nichts mehr zu tun.
+                TvButton(
+                    "Listen neu laden",
+                    Modifier.testTag("settings:reload").onFocusChanged { if (it.isFocused) scope.launch { scroll.scrollTo(0) } },
+                    icon = Icons.Rounded.Refresh,
+                ) { vm.reloadAll() }
                 // Fokus weg ohne zweiten Druck → Rückfrage verfällt; „Rückgängig“ bleibt.
                 // Ein Knopf mit wechselndem Text: drei getrennte Knöpfe würden beim Umschalten den Fokus verlieren.
                 val saved = undoHistory
