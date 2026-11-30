@@ -39,6 +39,7 @@ iOS-`PRODUCT_NAME`) heißen bewusst weiter wie früher – sonst Abmeldung bzw. 
 ./gradlew :androidApp:connectedDebugAndroidTest     # TV-UI-Tests, Emulator nötig, ~3 Min – nur einmal am Ende laufen lassen
 ```
 
+- `make` zeigt alle Aufgaben als Kurzbefehle (`make tv` startet Emulator + TV-App, `make check`, `make demo` …), Quelle: `Makefile`.
 - Lange Gradle-Ausgaben in Datei umleiten und nur Fehler/Tail lesen. Testergebnisse: `shared/build/test-results/desktopTest/`, `androidApp/build/outputs/androidTest-results/`.
 - detekt: neue Befunde beheben, nicht einfrieren. Baseline nur für verschobene Altbefunde neu erzeugen (`./gradlew detektBaseline`) und den Diff prüfen.
 - CI (`.github/workflows/ci.yml`): Android, Desktop, `lint` (detekt), `compile-ios` (iosUi + iOS-Tests kompilieren, unter Linux), Windows auf master.
