@@ -37,3 +37,6 @@ fun <T> AnimatedContentTransitionScope<T>.tabTransition(): ContentTransform =
 
 /** Dauer für alltägliche Zustandswechsel (Hover, Auswahl, Farbe) – kurz, ohne Federn. */
 const val STATE_MS = 160
+
+/** Überblenden vom Platzhalter zum Inhalt. */
+internal const val LOAD_FADE_MS = 200
