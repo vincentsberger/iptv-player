@@ -142,6 +142,9 @@ Schritt für Schritt: [`docs/IOS.md`](docs/IOS.md). Noch nicht dabei: Suche, Dow
 Nach dem Start erscheint die Übersicht der Playlist – **OK** auf „Weiter“ genügt. Was „neu“ auf der Startseite
 zeigt, legst du unter *Einstellungen → Listen → Startseite* fest (Filme bzw. Serien wählen).
 
+Profile legst du unter *Einstellungen → Profile* an. Ab zwei Profilen fragt die App beim Start und nach mehr als
+30 Minuten Pause „Wer schaut?“; gewechselt wird jederzeit über *Profil* unten in der Seitenleiste.
+
 | Tastatur (PC) | Wirkung |
 |---|---|
 | **↑ ↓ / Enter** | Sender wählen / ansehen (Live TV) |
