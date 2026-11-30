@@ -3,7 +3,7 @@
 Welche Oberfläche was kann. Die drei Oberflächen teilen nur die Logik (`shared`), nicht die UI – eine Funktion gilt
 erst als vorhanden, wenn die jeweilige Oberfläche sie anbietet.
 
-**Stand:** 29.11.2026, `master` nach #46 + #56 TV-Angleichung (aus dem Code erhoben). Offene PRs stehen unter [In Arbeit](#in-arbeit).
+**Stand:** 30.11.2026, `master` nach #66 + iPhone-Angleichung (aus dem Code erhoben). Offene PRs stehen unter [In Arbeit](#in-arbeit).
 
 ✅ vorhanden · 🟡 teilweise (Notiz) · ❌ fehlt · ➖ bewusst nicht / passt nicht zur Plattform
 
@@ -21,14 +21,14 @@ bewusst weggelassen, wird es ➖ mit Grund.
 | Mehrere Anbieter, Wechsel | ✅ | ✅ | ✅ | |
 | Anbieter entfernen mit Sicherheitsabfrage | ✅ | ✅ | ✅ | TV: zweiter Druck statt Dialog |
 | Profile (eigener Verlauf, Favoriten, Suchen je Person) | ✅ | ➖ | ➖ | „Wer schaut?“ beim Start und nach > 30 Min. Pause; PC/iPhone meist persönliche Geräte, Logik liegt in shared |
-| Hinweis bei unsicherem http-Server | ✅ | ✅ | ❌ | `insecureServerHint` liegt in shared |
+| Hinweis bei unsicherem http-Server | ✅ | ✅ | ✅ | `insecureServerHint` liegt in shared; iPhone auch unter dem M3U-Link |
 
 ## Laden & Start
 
 | Funktion | TV | PC | iPhone | Notiz |
 |---|:-:|:-:|:-:|---|
 | Zwischenspeicher (1×/Tag neu) | ✅ | ✅ | ✅ | |
-| Ladebildschirm: Gesamtbalken, je Bereich Schritt und Zähler („12.400 Einträge empfangen …“) | ✅ | ✅ | 🟡 | iPhone: eigene Fassung mit Gesamtbalken, ohne Zwischenstände (liegen in `shared` bereit) |
+| Ladebildschirm: Gesamtbalken, je Bereich Schritt und Zähler („12.400 Einträge empfangen …“) | ✅ | ✅ | ✅ | iPhone: eigene Fassung, Zwischenstand als Unterzeile je Bereich |
 | Text unter jedem Lade-Kreisel („Stream wird geladen …“, „Puffert …“) | ✅ | ✅ | ➖ | iPhone: eigene Ladeanzeigen, nicht Teil dieses Pakets |
 | Lade-Übersicht nach Login / bei Warnungen | ✅ | ✅ | ✅ | |
 | Start ohne Übersicht aus dem Zwischenspeicher | ✅ | ✅ | ✅ | |
@@ -82,8 +82,8 @@ bewusst weggelassen, wird es ➖ mit Grund.
 | Suche über alle Bereiche, zuletzt gesucht | ✅ | ✅ | ✅ | |
 | Kontextmenü | ✅ | ✅ | ✅ | TV: OK halten · PC: Rechtsklick · iPhone: lange drücken |
 | Kategorien ausblenden | ✅ | ✅ | ✅ | |
-| Sortierung A–Z / neueste zuerst | ✅ | ✅ | ✅ | TV/PC: „neueste zuerst“ ist in der Leiste über der Liste aufgegangen |
-| Leiste über der Liste: Sortieren (A–Z, Jahr, Bewertung, zuletzt hinzugefügt), Filter Genre/Jahrzehnt/Bewertung | ✅ | ✅ | ❌ | iPhone: Logik in `shared` bereit, Oberfläche folgt |
+| Sortierung A–Z / neueste zuerst | ✅ | ✅ | ✅ | „neueste zuerst“ ist in der Leiste über der Liste aufgegangen |
+| Leiste über der Liste: Sortieren (A–Z, Jahr, Bewertung, zuletzt hinzugefügt), Filter Genre/Jahrzehnt/Bewertung | ✅ | ✅ | ✅ | iPhone: wischbare Chip-Reihe über dem Raster, Wahl als Blatt von unten |
 | Trailer, „Ähnliche Titel“ | ❌ | ❌ | ✅ | |
 
 ## Player
@@ -99,10 +99,10 @@ bewusst weggelassen, wird es ➖ mit Grund.
 | Beschleunigtes Spulen | ✅ | ✅ | ❌ | iPhone: feste 10/30 s |
 | Info-Abzeichen (Auflösung, Ton, Sprache, UT) | ✅ | ✅ | 🟡 | iPhone: nur HD/4K aus dem Namen |
 | Verbindungsanzeige + Statistik | ✅ | ✅ | ✅ | |
-| Statistik: liefernder Server nach Weiterleitung | ✅ | 🟡 | ❌ | PC: nur HTTP-Weiterleitungen beim Öffnen (nicht HLS-Segmente, nicht gedrosselte Filme) · iPhone: ginge über das AVPlayer-Zugriffsprotokoll |
+| Statistik: liefernder Server nach Weiterleitung | ✅ | 🟡 | 🟡 | PC/iPhone (beide VLC): nur HTTP-Weiterleitungen beim Öffnen (nicht HLS-Segmente, nicht gedrosselte Filme) |
 | Schlaf-Timer | ✅ | ✅ | ✅ | |
 | Bandbreite begrenzen, sparsames Puffern | ✅ | ✅ | ➖ | Filme, Serien, Downloads (Aus/10/20/30 Mbit/s, je Gerät); Live nie · iPhone: AVPlayer regelt selbst |
-| „endet um“ | ✅ | ✅ | ❌ | iPhone: nur Restzeit |
+| „endet um“ | ✅ | ✅ | ✅ | iPhone: hinter der Restzeit |
 | Lautstärke in der App | ➖ | ✅ | ✅ | TV regelt die Fernbedienung · iPhone: Wischen rechts |
 | Ton-Verzögerung | ➖ | ✅ | ❌ | TV: ExoPlayer ohne fertige Funktion, kein Bedarf |
 | Vollbild umschalten | ➖ | ✅ | ✅ | |
@@ -128,8 +128,8 @@ bewusst weggelassen, wird es ➖ mit Grund.
 | Updates aus der App | ✅ | 🟡 | ➖ | PC: prüft und öffnet die Download-Seite, Store-Fassung über den Store · iPhone: Sideloading |
 | Tastenkürzel sichtbar | ✅ | ✅ | ➖ | TV: Tastenleiste je Element + Abschnitt „Fernbedienung“ in den Einstellungen |
 | Einstellungen in Abschnitten | ✅ | ✅ | ✅ | PC mit Inhaltsverzeichnis |
-| Farbthemen (4, je Profil) | ✅ | ✅ | ❌ | Standard Nachtblau & Petrol (neue Installationen; Bestand behält Anthrazit). iPhone fest im Standard-Thema Nachtblau & Petrol (keine Auswahl) |
-| Verlauf löschen: Rückfrage + Rückgängig | ✅ | ✅ | 🟡 | TV: zweiter Druck statt Dialog · iPhone: Rückfrage, kein Rückgängig (`restoreHistory` liegt in shared) |
+| Farbthemen (4, je Profil) | ✅ | ✅ | ✅ | Standard Nachtblau & Petrol (neue Installationen; Bestand behält Anthrazit). iPhone: Einstellungen → Darstellung (ohne Profile: gilt fürs Gerät) |
+| Verlauf löschen: Rückfrage + Rückgängig | ✅ | ✅ | ✅ | TV: zweiter Druck statt Dialog · iPhone: Rückfrage, dann „Rückgängig“ in der Einblendung |
 | App-Logo mit Einschalt-Animation | ✅ | ✅ | ✅ | Marke VistoPlayer (`Palette.Brand` = Nachtblau), Wortmarke „Visto“ + „Player“ in Akzentfarbe |
 | Diagnose kopieren | ❌ | ❌ | ❌ | geplant, siehe [ROADMAP.md](ROADMAP.md) |
 

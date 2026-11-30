@@ -21,26 +21,33 @@ import platform.Foundation.dataWithContentsOfFile
 import platform.posix.memcpy
 import androidx.compose.ui.unit.dp
 import de.vincentsberger.iptvplayer.shared.ColorTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 
-// Farben wie PC- und TV-App aus der gemeinsamen Palette (shared/Palette.kt, Kontraste dort per Test geprüft):
-// Akzent (Petrol) nur als Markierung. Das iPhone hat keine Themenwahl und folgt dem Standard-Thema. Schrift wie am PC: Archivo, Uhrzeiten und Nummern in IBM Plex Mono
+// Farben wie PC- und TV-App aus der gemeinsamen Palette des gewählten Farbthemas (shared/Palette.kt, Kontraste dort per Test geprüft):
+// Akzent nur als Markierung. Schrift wie am PC: Archivo, Uhrzeiten und Nummern in IBM Plex Mono
 // (beide OFL, aus dem App-Bundle – eingetragen in iosApp/xcode/project.yml). Fehlen die Dateien, bleibt es bei der
 // Systemschrift.
-/** Feste Palette des iPhones: Standard-Thema (seit VistoPlayer Nachtblau & Petrol, wie Icon und Startbild). */
-private val IosPalette = ColorTheme.DEFAULT.palette
+/**
+ * Aktive Palette (Farbthema des Profils; Start: Standard-Thema Nachtblau wie Icon und Startbild).
+ * Lesen in einer Composable abonniert den Wechsel – [AppTheme] setzt sie.
+ */
+var activePalette by mutableStateOf(ColorTheme.DEFAULT.palette)
+    private set
 
-val Bg = Color(IosPalette.bg)
-val Surface0 = Color(IosPalette.surface0)
-val Surface1 = Color(IosPalette.surface1)
-val Surface2 = Color(IosPalette.surface2)
-val Line = Color(IosPalette.line)
-val TextColor = Color(IosPalette.text)
-val TextSoft = Color(IosPalette.textSoft)
-val Muted = Color(IosPalette.muted)
-val Signal = Color(IosPalette.signal)
-val OnSignal = Color(IosPalette.onSignal)
-val Danger = Color(IosPalette.danger)
-val Shade = Color(IosPalette.shade)
+val Bg: Color get() = Color(activePalette.bg)
+val Surface0: Color get() = Color(activePalette.surface0)
+val Surface1: Color get() = Color(activePalette.surface1)
+val Surface2: Color get() = Color(activePalette.surface2)
+val Line: Color get() = Color(activePalette.line)
+val TextColor: Color get() = Color(activePalette.text)
+val TextSoft: Color get() = Color(activePalette.textSoft)
+val Muted: Color get() = Color(activePalette.muted)
+val Signal: Color get() = Color(activePalette.signal)
+val OnSignal: Color get() = Color(activePalette.onSignal)
+val Danger: Color get() = Color(activePalette.danger)
+val Shade: Color get() = Color(activePalette.shade)
 
 /** Schriftdatei aus dem App-Bundle, oder null (z. B. in Vorschauen ohne Bundle). */
 private fun bundleFont(name: String, weight: FontWeight): Font? {
@@ -78,7 +85,8 @@ private fun typography() = Typography().let { t ->
 }
 
 @Composable
-fun AppTheme(content: @Composable () -> Unit) {
+fun AppTheme(theme: ColorTheme, content: @Composable () -> Unit) {
+    if (activePalette !== theme.palette) activePalette = theme.palette // vor dem ersten Lesen unten – kein Rückwärts-Schreiben
     MaterialTheme(
         colorScheme = darkColorScheme(
             primary = Signal, onPrimary = OnSignal,

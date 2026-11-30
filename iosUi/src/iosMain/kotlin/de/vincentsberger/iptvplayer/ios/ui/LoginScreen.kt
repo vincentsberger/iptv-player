@@ -1,5 +1,7 @@
 package de.vincentsberger.iptvplayer.ios.ui
 
+import de.vincentsberger.iptvplayer.shared.data.insecureServerHint
+import de.vincentsberger.iptvplayer.ios.ui.design.SmallText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -154,10 +156,12 @@ fun LoginScreen(app: AppState) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             if (xtream) {
                 AppTextField(server, { server = it }, "Server", placeholder = "http://anbieter.example:8080", icon = Icons.Rounded.Dns, keyboard = KeyboardType.Uri, onIme = next)
+                insecureServerHint(server)?.let { SmallText(it) }
                 AppTextField(user, { user = it }, "Benutzername", placeholder = "Benutzername", icon = Icons.Rounded.Person, keyboard = KeyboardType.Ascii, onIme = next)
                 AppTextField(pass, { pass = it }, "Passwort", placeholder = "Passwort", icon = Icons.Rounded.Lock, secret = true, keyboard = KeyboardType.Password, onIme = next)
             } else {
                 AppTextField(m3u, { m3u = it }, "Link zur M3U-Playlist", placeholder = "http://anbieter.example/get.php?…", icon = Icons.Rounded.Link, keyboard = KeyboardType.Uri, onIme = next)
+                insecureServerHint(m3u)?.let { SmallText(it) }
             }
         }
 

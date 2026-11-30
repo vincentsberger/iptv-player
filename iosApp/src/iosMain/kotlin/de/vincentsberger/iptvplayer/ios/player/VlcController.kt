@@ -25,6 +25,8 @@ import de.vincentsberger.iptvplayer.ios.ui.player.PlayerState
 import de.vincentsberger.iptvplayer.shared.data.Item
 import de.vincentsberger.iptvplayer.shared.data.USER_AGENT
 import de.vincentsberger.iptvplayer.shared.player.stats.EngineStats
+import de.vincentsberger.iptvplayer.shared.player.stats.redirectTarget
+import kotlin.concurrent.AtomicReference
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -42,6 +44,9 @@ import platform.UIKit.UIApplication
 import platform.UIKit.UIColor
 import platform.UIKit.UIView
 import platform.darwin.NSObject
+import vlckit.VLCLogContext
+import vlckit.VLCLogLevel
+import vlckit.VLCLoggingProtocol
 import vlckit.VLCMedia
 import vlckit.VLCMediaPlayer
 import vlckit.VLCMediaPlayerDelegateProtocol
@@ -73,6 +78,19 @@ private class StateDelegate(private val onChange: () -> Unit) : NSObject(), VLCM
 }
 
 /**
+ * Hört das VLC-Protokoll nach „redirecting to: …“ ab (Debug-Stufe) – so erfährt die Statistik den Server, der nach
+ * Weiterleitungen wirklich liefert; libvlc selbst nennt nur die ursprüngliche Adresse. Meldungen kommen aus VLC-Threads.
+ */
+private class RedirectLogger(private val onTarget: (String) -> Unit) : NSObject(), VLCLoggingProtocol {
+    private var logLevel: VLCLogLevel = VLCLogLevel.kVLCLogLevelDebug
+    override fun level(): VLCLogLevel = logLevel
+    override fun setLevel(level: VLCLogLevel) { logLevel = level }
+    override fun handleMessage(message: String, logLevel: VLCLogLevel, context: VLCLogContext?) {
+        redirectTarget(message)?.let(onTarget)
+    }
+}
+
+/**
  * Wiedergabe über MobileVLCKit: eine UIView als Bildfläche, die über die ganze Lebenszeit dieselbe bleibt (Drehen
  * startet nichts neu). Zeit und Länge werden alle 250 ms abgefragt – daraus entsteht auch [lastProgressAt] für die
  * Hänger-Erkennung. Ton läuft auch bei Stummschalter (Audio-Session „Playback“), der Bildschirm bleibt beim Abspielen an.
@@ -86,6 +104,20 @@ class VlcController : PlayerEngine {
     private var poll: Job? = null
     /** stop() von uns (App im Hintergrund) ist kein Ende des Streams. */
     private var stoppedOnPurpose = false
+
+    /**
+     * Adresse, die den Stream nach Weiterleitungen liefert (für die Statistik). Mitgehört wird nur beim Öffnen ([play] bis
+     * „läuft“) – VLC reicht sonst jede Debug-Meldung an Kotlin durch, dauerhaft wäre das unnötige Last (wie am PC).
+     */
+    private val deliveredUrl = AtomicReference<String?>(null)
+    private val redirectLogger = RedirectLogger { deliveredUrl.value = it }
+    private var listening = false
+
+    private fun listenForRedirects(on: Boolean) {
+        if (on == listening) return
+        listening = on
+        player.libraryInstance.loggers = if (on) listOf(redirectLogger) else null
+    }
 
     override var state by mutableStateOf(PlayerState.IDLE); private set
     override var hasPicture by mutableStateOf(false); private set
@@ -110,6 +142,7 @@ class VlcController : PlayerEngine {
             VLCMediaPlayerStateStopped -> if (stoppedOnPurpose) PlayerState.IDLE else PlayerState.ENDED
             else -> return
         }
+        if (state != PlayerState.OPENING && state != PlayerState.BUFFERING) listenForRedirects(false)
         UIApplication.sharedApplication.idleTimerDisabled = state == PlayerState.PLAYING
     }
 
@@ -137,6 +170,8 @@ class VlcController : PlayerEngine {
         cachedStats = EngineStats(); statsReadAt = -STATS_INTERVAL_MS // Zähler und Spuren des vorigen Streams gelten nicht mehr
         lastProgressAt = 0L // erst Zeitfortschritt des neuen Streams zählt
         state = PlayerState.OPENING
+        deliveredUrl.value = null
+        listenForRedirects(true)
         player.media = media
         player.play()
         applyFit()
@@ -203,6 +238,7 @@ class VlcController : PlayerEngine {
             audioCodec = audio.entry(VLCMediaTracksInformationCodec).asLong()?.let(::fourCc),
             audioChannels = audio.entry(VLCMediaTracksInformationAudioChannelsNumber).asInt()?.takeIf { it > 0 },
             audioLanguage = (audio.entry(VLCMediaTracksInformationLanguage) as? String)?.takeIf { it.isNotBlank() },
+            deliveredUrl = deliveredUrl.value,
         )
     }
 
@@ -227,6 +263,7 @@ class VlcController : PlayerEngine {
     override fun stop() {
         stoppedOnPurpose = true
         poll?.cancel()
+        listenForRedirects(false)
         player.stop()
         state = PlayerState.IDLE
         UIApplication.sharedApplication.idleTimerDisabled = false

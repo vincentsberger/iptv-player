@@ -8,6 +8,7 @@ import de.vincentsberger.iptvplayer.shared.data.Item
 import de.vincentsberger.iptvplayer.shared.data.Storage
 import de.vincentsberger.iptvplayer.shared.player.PlaybackEngine
 import de.vincentsberger.iptvplayer.shared.player.stats.EngineStats
+import de.vincentsberger.iptvplayer.shared.player.stats.redirectTarget
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf

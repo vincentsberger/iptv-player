@@ -14,7 +14,7 @@ interface BrowseFilters {
     fun setBrowseOptions(s: Section, o: BrowseOptions)
     /** Genres eines Titels (aus der Liste des Anbieters, zerlegt); null = keine. */
     fun genresOf(item: Item): List<String>?
-    /** Früheren Schalter „neueste zuerst“ übernehmen – TV/PC einmal beim Start (das iPhone hat die Leiste noch nicht). */
+    /** Früheren Schalter „neueste zuerst“ übernehmen – jede Oberfläche einmal beim Start. */
     fun adoptNewestFirst()
 }
 

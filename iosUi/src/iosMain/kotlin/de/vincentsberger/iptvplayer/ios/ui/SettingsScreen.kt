@@ -59,6 +59,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.vincentsberger.iptvplayer.shared.AppState
+import de.vincentsberger.iptvplayer.shared.ColorTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.graphics.Color
 import de.vincentsberger.iptvplayer.shared.data.Section
 import de.vincentsberger.iptvplayer.shared.data.splitProviderTag
 import de.vincentsberger.iptvplayer.shared.flagOf
@@ -84,6 +88,7 @@ fun SettingsScreen(app: AppState, onBack: () -> Unit) {
         ) {
             de.vincentsberger.iptvplayer.ios.ui.design.H1("Einstellungen")
             Group("Anbieter") { Accounts(app, onLogout = { confirm = Confirm.LOGOUT }) }
+            Group("Darstellung") { ColorThemeChoice(app) }
 
             Group("Wiedergabe") {
                 Toggle("Mit dem letzten Sender starten", "Die App öffnet direkt den zuletzt gesehenen Live-Sender.", app.startWithLastChannel) {
@@ -102,8 +107,6 @@ fun SettingsScreen(app: AppState, onBack: () -> Unit) {
 
             Group("Listen") {
                 Toggle("Alphabetisch sortieren", "Sonst gilt die Reihenfolge deines Anbieters.", app.sortAz) { app.sortAz = it }
-                RowDivider()
-                Toggle("Filme und Serien: neueste zuerst", "Nach dem Jahr im Titel; ohne Jahr ans Ende.", app.sortByYear) { app.sortByYear = it }
                 RowDivider()
                 HiddenCategories(app)
             }
@@ -158,7 +161,11 @@ fun SettingsScreen(app: AppState, onBack: () -> Unit) {
                     confirm = null
                     when (c) {
                         Confirm.LOGOUT -> app.logout()
-                        Confirm.HISTORY -> app.clearHistory()
+                        Confirm.HISTORY -> {
+                            val saved = app.history.toList()
+                            app.clearHistory()
+                            Feedback.show("Verlauf gelöscht", undo = { app.restoreHistory(saved) })
+                        }
                     }
                 }) { Text(c.action, color = Danger) }
             },
@@ -201,6 +208,26 @@ private fun Accounts(app: AppState, onLogout: () -> Unit) {
         SecondaryButton("Anbieter hinzufügen", icon = Icons.Rounded.Add) { app.addAccount() }
     }
     TextButton(onLogout) { Text("Abmelden", color = Danger) }
+}
+
+/** Farbthema des Profils: Vorschau-Kästchen (Grund + Akzent) und Name; wirkt sofort. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ColorThemeChoice(app: AppState) {
+    Text("Farbthema", Modifier.padding(top = 10.dp))
+    FlowRow(Modifier.padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        ColorTheme.entries.forEach { theme ->
+            de.vincentsberger.iptvplayer.ios.ui.design.Chip(
+                theme.label, theme == app.colorTheme, { app.colorTheme = theme }, small = true,
+                leading = {
+                    Row(Modifier.size(width = 22.dp, height = 14.dp).clip(SmallCorner).border(1.dp, Line, SmallCorner)) {
+                        Box(Modifier.weight(2f).fillMaxHeight().background(Color(theme.palette.bg)))
+                        Box(Modifier.weight(1f).fillMaxHeight().background(Color(theme.palette.signal)))
+                    }
+                },
+            )
+        }
+    }
 }
 
 /** Ausgeblendete Kategorien mit „Einblenden“. Ausblenden: lange auf eine Kategorie in Live TV, Filme oder Serien drücken. */

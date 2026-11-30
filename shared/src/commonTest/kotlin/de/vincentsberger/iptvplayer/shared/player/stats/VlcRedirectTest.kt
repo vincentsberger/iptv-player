@@ -1,10 +1,10 @@
-package de.vincentsberger.iptvplayer.desktop.player
+package de.vincentsberger.iptvplayer.shared.player.stats
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-/** Weiterleitungen liest der PC-Player aus dem VLC-Protokoll – libvlc selbst nennt nur die ursprüngliche Adresse. */
+/** Weiterleitungen lesen PC- und iPhone-Player aus dem VLC-Protokoll – libvlc selbst nennt nur die ursprüngliche Adresse. */
 class VlcRedirectTest {
 
     @Test

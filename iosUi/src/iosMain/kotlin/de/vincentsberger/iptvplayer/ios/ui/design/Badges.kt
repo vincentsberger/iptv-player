@@ -61,8 +61,8 @@ fun LiveBadge(modifier: Modifier = Modifier, onImage: Boolean = false) {
 }
 
 /** Hintergrund der Logo-Kachel: hell, damit auch dunkle (transparente) Logos sichtbar bleiben (P18). */
-private val LogoTile = TextColor
-private val LogoInk = Bg
+private val LogoTile get() = TextColor
+private val LogoInk get() = Bg
 
 /**
  * Senderlogo auf heller Kachel. Bis das Bild da ist – oder ohne/bei kaputtem Logo – stehen die Initialen des

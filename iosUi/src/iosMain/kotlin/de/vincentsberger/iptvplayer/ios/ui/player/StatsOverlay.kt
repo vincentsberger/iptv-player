@@ -1,5 +1,6 @@
 package de.vincentsberger.iptvplayer.ios.ui.player
 
+import de.vincentsberger.iptvplayer.shared.player.stats.redirectNote
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -131,7 +132,13 @@ private fun StatsRows(s: PlaybackStats?) {
         StatsRow("Video") { Value(s?.let { videoLine(it.engine) } ?: STATS_DASH, Modifier.weight(1f)) }
         StatsRow("Audio") { Value(s?.let { audioLine(it.engine) } ?: STATS_DASH, Modifier.weight(1f)) }
         StatsRow("Stream") { Value(s?.let(::streamLine) ?: STATS_DASH, Modifier.weight(1f)) }
-        StatsRow("Server") { Value(s?.server ?: STATS_DASH, Modifier.weight(1f)) }
+        StatsRow("Server") {
+            // Server, der nach Weiterleitungen wirklich liefert; darunter, von wem weitergeleitet wurde.
+            Column(Modifier.weight(1f)) {
+                Value(s?.server ?: STATS_DASH)
+                s?.let(::redirectNote)?.let { Text(it, color = Muted, fontSize = 12.sp) }
+            }
+        }
     }
 }
 

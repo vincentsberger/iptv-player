@@ -1,5 +1,6 @@
 package de.vincentsberger.iptvplayer.ios.ui.player
 
+import de.vincentsberger.iptvplayer.shared.player.endsAt
 import de.vincentsberger.iptvplayer.ios.ui.TextSoft
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
@@ -284,7 +285,8 @@ internal fun BoxScope.PlayerControls(
                         modifier = Modifier.weight(1f),
                         colors = SliderDefaults.colors(thumbColor = TextColor, activeTrackColor = Signal, inactiveTrackColor = TextColor.copy(alpha = 0.25f)),
                     )
-                    Text("−" + formatTime((durationMs - shown).coerceAtLeast(0)), color = TextSoft, fontFamily = Mono, fontSize = 13.sp)
+                    val rest = "−" + formatTime((durationMs - shown).coerceAtLeast(0)) + " · endet ${endsAt(durationMs - shown)}"
+                    Text(rest, color = TextSoft, fontFamily = Mono, fontSize = 13.sp)
                 }
             }
         } else if (landscape) {

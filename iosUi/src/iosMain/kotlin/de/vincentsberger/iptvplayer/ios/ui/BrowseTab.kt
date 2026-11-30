@@ -66,6 +66,9 @@ import de.vincentsberger.iptvplayer.ios.ui.design.SectionHeader
 import de.vincentsberger.iptvplayer.ios.ui.design.SmallText
 import de.vincentsberger.iptvplayer.ios.ui.design.groupSegment
 import de.vincentsberger.iptvplayer.shared.AppState
+import de.vincentsberger.iptvplayer.shared.applyBrowseOptions
+import de.vincentsberger.iptvplayer.shared.effectiveBrowseOptions
+import de.vincentsberger.iptvplayer.shared.genreChoices
 import de.vincentsberger.iptvplayer.shared.formatCount
 import de.vincentsberger.iptvplayer.shared.posterFacts
 import de.vincentsberger.iptvplayer.shared.remainingLabel
@@ -256,22 +259,34 @@ private fun PosterRow(app: AppState, title: String, items: List<Item>, onAll: ()
 /** Raster einer gewählten Kategorie (Weiterschauen startet direkt). Ausblenden geht per langem Drücken in der Auswahl. */
 @Composable
 private fun Catalog(app: AppState, section: Section, selected: String) {
-    val items = app.browseItems(section, selected)
-    val resume = selected == AppState.BROWSE_CONTINUE
+    val base = app.browseItems(section, selected)
+    val resume = selected == AppState.BROWSE_CONTINUE // Weiterschauen: Verlaufsreihenfolge, kein Sortieren
+    val stored = app.browseOptions(section)
+    val genres = remember(base) { genreChoices(base, app::genresOf) }
+    val options = effectiveBrowseOptions(stored, genres, keepOrder = resume)
+    val items = remember(base, options) { applyBrowseOptions(base, options, app::genresOf) }
     Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
         TopBar(app, section, selected)
+        if (base.isNotEmpty()) BrowseOptionsBar(
+            options, genres, { app.setBrowseOptions(section, if (resume) it.copy(sort = stored.sort) else it) },
+            Modifier.padding(bottom = 8.dp), showSort = !resume,
+        )
         SmallText("${formatCount(items.size)} Titel", Modifier.padding(start = 16.dp, bottom = 8.dp))
         if (items.isEmpty()) {
             Centered {
                 Text(
-                    if (selected == AppState.BROWSE_FAV) "Noch keine Favoriten – lange auf einen Titel drücken." else "Hier gibt es keine Titel.",
+                    when {
+                        base.isNotEmpty() -> "Keine Titel passen zu den Filtern."
+                        selected == AppState.BROWSE_FAV -> "Noch keine Favoriten – lange auf einen Titel drücken."
+                        else -> "Hier gibt es keine Titel."
+                    },
                     color = Muted,
                 )
             }
             return
         }
         val gridState = rememberLazyGridState()
-        LaunchedEffect(selected) { gridState.scrollToItem(0) }
+        LaunchedEffect(selected, options) { gridState.scrollToItem(0) }
         val keys = stableKeys(items)
         PullToReload(app, Modifier.fillMaxSize()) { LazyVerticalGrid(
             GridCells.Adaptive(104.dp), Modifier.fillMaxSize(), gridState,

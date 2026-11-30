@@ -48,7 +48,7 @@ import de.vincentsberger.iptvplayer.ios.ui.OnSignal
 import de.vincentsberger.iptvplayer.ios.ui.Signal
 import de.vincentsberger.iptvplayer.ios.ui.Surface2
 import de.vincentsberger.iptvplayer.ios.ui.TextColor
-import de.vincentsberger.iptvplayer.shared.Palette
+import de.vincentsberger.iptvplayer.ios.ui.activePalette
 import de.vincentsberger.iptvplayer.shared.brand.BRAND_MARK_STATIC
 import de.vincentsberger.iptvplayer.shared.brand.BrandMark
 import de.vincentsberger.iptvplayer.shared.brand.BrandMarkFrame
