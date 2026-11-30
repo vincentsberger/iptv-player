@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Row
 import de.vincentsberger.iptvplayer.shared.isOpenDownload
 import de.vincentsberger.iptvplayer.shared.episodeMeta
+import de.vincentsberger.iptvplayer.shared.nextUpPosition
 import de.vincentsberger.iptvplayer.shared.data.EpisodeDetail
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -65,11 +66,9 @@ fun SeriesScreen(vm: AppState, series: Item) {
         if (seasons.isEmpty()) return@LaunchedEffect
         if (!jumped) {
             jumped = true
-            vm.lastEpisodeOf(series)?.let { last ->
-                seasons.forEachIndexed { si, s ->
-                    val ei = s.episodes.indexOfFirst { it.url == last.item.url }
-                    if (ei >= 0) { seasonIndex = si; focusEpisode = ei }
-                }
+            // Zuletzt gesehene Folge – ist sie fertig, die nächste ungesehene.
+            nextUpPosition(seasons, vm.lastEpisodeOf(series)?.item?.url, vm::isWatched)?.let {
+                seasonIndex = it.season; focusEpisode = it.episode
             }
         }
         delay(100)
@@ -176,6 +175,7 @@ fun SeriesScreen(vm: AppState, series: Item) {
                                     episode = ep,
                                     detail = vm.episodeDetail(ep),
                                     progress = vm.progressOf(ep),
+                                    watched = vm.isWatched(ep),
                                     modifier = (if (i == focusEpisode) Modifier.focusRequester(episodeFocus) else Modifier).testTag("episode:$i"),
                                     onFocus = { focusEpisode = i },
                                     onClick = { vm.open(season.episodes, i) },
@@ -192,18 +192,18 @@ fun SeriesScreen(vm: AppState, series: Item) {
 
 @Composable
 private fun EpisodeRow(
-    number: Int, episode: Item, detail: EpisodeDetail?, progress: Float, modifier: Modifier,
+    number: Int, episode: Item, detail: EpisodeDetail?, progress: Float, watched: Boolean, modifier: Modifier,
     onFocus: () -> Unit, onClick: () -> Unit, onOptions: () -> Unit,
 ) {
     Row(Modifier.width(1150.dp), verticalAlignment = Alignment.CenterVertically) {
         PosterCard(
             item = episode, favorite = false, progress = progress, onFocus = onFocus,
-            onClick = onClick, onLongClick = onOptions, modifier = modifier, wide = true,
+            onClick = onClick, onLongClick = onOptions, modifier = modifier, wide = true, watched = watched,
         )
         Column(Modifier.padding(start = 28.dp).weight(1f)) {
             Text("Folge ${number.toString().padStart(2, '0')}", color = Muted, fontFamily = Mono, fontSize = 15.sp)
             Text(episode.name, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
-            episodeMeta(detail?.durationSecs, progress)?.let {
+            episodeMeta(detail?.durationSecs, progress, watched)?.let {
                 Text(it, color = if (progress > 0f) Signal else Muted, fontSize = 15.sp, modifier = Modifier.padding(top = 4.dp))
             } ?: run { if (progress > 0f) Text("Weiterschauen", color = Signal, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp)) }
             detail?.plot?.let {

@@ -40,6 +40,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.ContextMenuItem
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Replay
@@ -85,7 +87,8 @@ import de.vincentsberger.iptvplayer.shared.Screen
 import de.vincentsberger.iptvplayer.shared.data.EpisodeDetail
 import de.vincentsberger.iptvplayer.shared.data.Item
 import de.vincentsberger.iptvplayer.shared.episodeMeta
-import de.vincentsberger.iptvplayer.shared.episodePosition
+import de.vincentsberger.iptvplayer.shared.nextUpPosition
+import de.vincentsberger.iptvplayer.shared.watchedActions
 import de.vincentsberger.iptvplayer.shared.movieFacts
 import de.vincentsberger.iptvplayer.shared.playLabel
 
@@ -283,7 +286,7 @@ private fun SeriesDetail(app: AppState, series: Item, primary: FocusRequester) {
     LaunchedEffect(seasons) {
         if (seasons.isNotEmpty() && !jumped) {
             jumped = true
-            episodePosition(seasons, last?.item?.url)?.let { seasonIndex = it.season }
+            nextUpPosition(seasons, last?.item?.url, app::isWatched)?.let { seasonIndex = it.season }
         }
     }
     Backdrop(backdropImage(series.backdrop, series.logo))
@@ -299,7 +302,7 @@ private fun SeriesDetail(app: AppState, series: Item, primary: FocusRequester) {
             Text(plot, color = TextColor, fontSize = 15.sp, lineHeight = 22.sp, modifier = Modifier.padding(top = 12.dp))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 18.dp)) {
-            val target = episodePosition(seasons, last?.item?.url)
+            val target = nextUpPosition(seasons, last?.item?.url, app::isWatched)
             if (season != null) {
                 PrimaryButton(if (target != null) "Weiterschauen" else "Abspielen", Icons.Rounded.PlayArrow, Modifier.focusRequester(primary)) {
                     if (target != null) app.open(seasons[target.season].episodes, target.episode) else app.open(season.episodes, 0)
@@ -317,16 +320,19 @@ private fun SeriesDetail(app: AppState, series: Item, primary: FocusRequester) {
             Box(Modifier.padding(horizontal = 36.dp, vertical = 20.dp)) { SeasonPicker(seasons, seasonIndex) { seasonIndex = it } }
             Column(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 season.episodes.forEachIndexed { i, ep ->
-                    EpisodeRow(i + 1, ep, app.episodeDetail(ep), app.progressOf(ep)) { app.open(season.episodes, i) }
+                    val actions = watchedActions(app, seasons, ep).map { ContextMenuItem(it.label, it.run) }
+                    WithContextMenu(actions) {
+                        EpisodeRow(i + 1, ep, app.episodeDetail(ep), app.progressOf(ep), app.isWatched(ep)) { app.open(season.episodes, i) }
+                    }
                 }
             }
         }
     }
 }
 
-/** Eine Folge: Bild (mit Fortschritt) links, rechts Nummer + Titel, Dauer/Restzeit und Handlung. */
+/** Eine Folge: Bild (mit Fortschritt bzw. Haken) links, rechts Nummer + Titel, Dauer/Restzeit/„Gesehen“ und Handlung. */
 @Composable
-private fun EpisodeRow(number: Int, episode: Item, detail: EpisodeDetail?, progress: Float, onPlay: () -> Unit) {
+private fun EpisodeRow(number: Int, episode: Item, detail: EpisodeDetail?, progress: Float, watched: Boolean, onPlay: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     Row(
@@ -341,10 +347,14 @@ private fun EpisodeRow(number: Int, episode: Item, detail: EpisodeDetail?, progr
             if (episode.logo != null) AsyncImage(episode.logo, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             if (hovered) Icon(Icons.Rounded.PlayArrow, "Abspielen", tint = TextColor, modifier = Modifier.align(Alignment.Center).size(44.dp))
             if (progress > 0f) ProgressBar(progress, Modifier.align(Alignment.BottomStart).fillMaxWidth())
+            if (watched) Box(
+                Modifier.align(Alignment.TopEnd).padding(6.dp).size(24.dp).background(Bg.copy(alpha = 0.85f), Corner),
+                Alignment.Center,
+            ) { Icon(Icons.Rounded.CheckCircle, "Gesehen", tint = Signal, modifier = Modifier.size(16.dp)) }
         }
         Column(Modifier.padding(start = 18.dp).weight(1f)) {
             Text(episode.name, color = TextColor, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            episodeMeta(detail?.durationSecs, progress)?.let { Text(it, color = Muted, fontSize = 14.sp, modifier = Modifier.padding(top = 2.dp)) }
+            episodeMeta(detail?.durationSecs, progress, watched)?.let { Text(it, color = Muted, fontSize = 14.sp, modifier = Modifier.padding(top = 2.dp)) }
             detail?.plot?.let {
                 Text(it, color = Muted, fontSize = 14.sp, lineHeight = 20.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 6.dp))

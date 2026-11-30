@@ -32,7 +32,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Undo
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.RemoveCircleOutline
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
@@ -68,6 +70,7 @@ import de.vincentsberger.iptvplayer.shared.DownloadInfo
 import de.vincentsberger.iptvplayer.app.download.Downloads
 import de.vincentsberger.iptvplayer.shared.AppState
 import de.vincentsberger.iptvplayer.shared.data.Category
+import de.vincentsberger.iptvplayer.shared.watchedActions
 import de.vincentsberger.iptvplayer.shared.data.Item
 import de.vincentsberger.iptvplayer.shared.data.Section
 import de.vincentsberger.iptvplayer.shared.data.splitProviderTag
@@ -217,8 +220,13 @@ fun itemMenu(vm: AppState, item: Item): OptionsMenu {
             })
         }
     }
+    val watchedEntries = watchedActions(vm, vm.seasons, item).map { a ->
+        MenuAction(a.label, if (a.watched) Icons.Rounded.CheckCircle else Icons.Rounded.RemoveCircleOutline) {
+            a.run(); Feedback.show(if (a.watched) "Als gesehen markiert" else "Als ungesehen markiert")
+        }
+    }
     val sub = when (item.section) { Section.LIVE -> "Sender"; Section.MOVIES -> "Film"; Section.SERIES -> if (item.isSeriesFolder) "Serie" else "Folge" }
-    return OptionsMenu(splitProviderTag(item.name).name, sub, actions)
+    return OptionsMenu(splitProviderTag(item.name).name, sub, actions + watchedEntries)
 }
 
 /** Optionen für eine Kategorie des Anbieters. */

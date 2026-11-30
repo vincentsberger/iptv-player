@@ -61,7 +61,7 @@ class Storage(private val kv: KeyValueStore) {
             Section.entries.map { "lastCat:${it.name}" } + Section.entries.map { "cacheMeta:${it.name}" } + listOf("dashboardCats", "accountStatus")
 
         /** Daten, die zu Anbieter **und** Profil gehören. */
-        private val PER_PROFILE_KEYS = listOf("favorites", "history", "recentSearches")
+        private val PER_PROFILE_KEYS = listOf("favorites", "history", "recentSearches", "watched")
     }
 
     // ---------- Anbieter ----------
@@ -279,6 +279,15 @@ class Storage(private val kv: KeyValueStore) {
 
     fun saveFavorites(keys: Set<String>) {
         kv.putString(pk("favorites"), buildJsonArray { keys.forEach { add(JsonPrimitive(it)) } }.toString())
+    }
+
+    /** Gesehene Folgen ([Item.watchKey]) des aktiven Profils – ohne Obergrenze, unabhängig vom kurzen Verlauf. */
+    fun watched(): Set<String> =
+        (parseJson(kv.getString(pk("watched")) ?: "[]") as? JsonArray)
+            ?.mapNotNull { (it as? JsonPrimitive)?.content }?.toSet().orEmpty()
+
+    fun saveWatched(keys: Set<String>) {
+        kv.putString(pk("watched"), buildJsonArray { keys.forEach { add(JsonPrimitive(it)) } }.toString())
     }
 
     fun history(): List<HistoryEntry> =

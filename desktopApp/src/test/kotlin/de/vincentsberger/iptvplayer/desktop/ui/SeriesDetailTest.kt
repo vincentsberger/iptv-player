@@ -162,4 +162,24 @@ class SeriesDetailTest {
         rule.waitForIdle()
         button("Abspielen").assertIsFocused()
     }
+
+    @Test
+    fun watchedEpisodeShowsGesehen() {
+        val app = testAppState()
+        app.setWatched(listOf(episode("2001", "Pilot")), true)
+        show(app)
+        rule.waitForIdle()
+        assertTrue(shown("45 min · Gesehen"))
+    }
+
+    @Test
+    fun continueTargetsNextUnwatchedEpisode() {
+        val app = testAppState()
+        app.saveProgress(episode("2001", "Pilot"), 2_650_000, 2_700_000)
+        show(app)
+        rule.waitForIdle()
+        button("Weiterschauen").performClick()
+        val player = assertIs<Screen.Player>(app.screen)
+        assertEquals("Der Zug", player.items[player.index].name)
+    }
 }

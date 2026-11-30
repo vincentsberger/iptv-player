@@ -82,6 +82,15 @@ data class Item(
     }
     /** Stabiler Schlüssel für Favoriten. */
     val favKey: String get() = "${section.name}:" + (if (url.isEmpty()) id else url)
+
+    /**
+     * Eine einzelne Folge einer Xtream-Serie (keine Serie als Ordner, kein Film, kein Sender). M3U-Serien zählen nicht:
+     * ohne Staffelliste gibt es keinen Ort für den Haken, und ihre Kennung ist nur ein Playlist-Index.
+     */
+    val isEpisode: Boolean get() = section == Section.SERIES && !isSeriesFolder && !id.startsWith(M3U_ID_PREFIX)
+
+    /** Schlüssel für „gesehen“: Serie + Folge, bewusst ohne URL – Xtream-URLs ändern sich mit dem Passwort. */
+    val watchKey: String get() = "$categoryId:$id"
 }
 
 /** Eine Staffel; [details] je Folgen-URL (Handlung, Dauer) für die Folgenliste – nur Folgen mit Infos. */

@@ -98,7 +98,12 @@ import de.vincentsberger.iptvplayer.shared.data.Item
 import de.vincentsberger.iptvplayer.shared.data.splitProviderTag
 import de.vincentsberger.iptvplayer.shared.data.stableKeys
 import de.vincentsberger.iptvplayer.shared.episodeMeta
-import de.vincentsberger.iptvplayer.shared.episodePosition
+import de.vincentsberger.iptvplayer.shared.nextUpPosition
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material.icons.rounded.CheckCircle
 import de.vincentsberger.iptvplayer.shared.movieFacts
 import de.vincentsberger.iptvplayer.shared.playLabel
 
@@ -207,7 +212,7 @@ fun SeriesScreen(app: AppState, series: Item) {
     var seasonIndex by remember(series.id) { mutableIntStateOf(0) }
     var jumped by remember(series.id) { mutableStateOf(false) }
     val last = app.lastEpisodeOf(series)
-    val target = episodePosition(seasons, last?.item?.url)
+    val target = nextUpPosition(seasons, last?.item?.url, app::isWatched)
     // Beim Öffnen gleich die Staffel der zuletzt gesehenen Folge zeigen.
     LaunchedEffect(seasons) {
         if (seasons.isNotEmpty() && !jumped) { jumped = true; target?.let { seasonIndex = it.season } }
@@ -297,7 +302,7 @@ fun SeriesScreen(app: AppState, series: Item) {
                 val keys = stableKeys(season.episodes)
                 itemsIndexed(season.episodes, key = { i, _ -> keys[i] }) { i, ep ->
                     EpisodeRow(
-                        i + 1, ep, app.episodeDetail(ep), app.progressOf(ep), current = ep.url == last?.item?.url,
+                        i + 1, ep, app.episodeDetail(ep), app.progressOf(ep), app.isWatched(ep), current = ep.url == last?.item?.url,
                         trailing = { DownloadButton(ep, compact = true, onMessage = { message = it }) },
                     ) { app.open(season.episodes, i) }
                 }
@@ -316,14 +321,20 @@ private fun BoxAction(icon: androidx.compose.ui.graphics.vector.ImageVector, des
     ) { Icon(icon, null, tint = TextColor, modifier = Modifier.size(21.dp)) }
 }
 
-/** Eine Folge: Vorschaubild 124×70 mit Fortschritt, Nummer + Titel, Dauer/Restzeit, Handlung (2 Zeilen), Download. */
+/**
+ * Eine Folge: Vorschaubild 124×70 mit Fortschritt bzw. Haken, Nummer + Titel, Dauer/Restzeit/„Gesehen“, Handlung (2 Zeilen),
+ * Download. Langes Drücken öffnet das Menü (gesehen/ungesehen, Favorit, Download).
+ */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun EpisodeRow(
-    number: Int, episode: Item, detail: EpisodeDetail?, progress: Float, current: Boolean,
+    number: Int, episode: Item, detail: EpisodeDetail?, progress: Float, watched: Boolean, current: Boolean,
     trailing: @Composable () -> Unit, onPlay: () -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().background(if (current) Surface1 else Bg).pressable(onClick = onPlay)
+        Modifier.fillMaxWidth().background(if (current) Surface1 else Bg)
+            .combinedClickable(remember { MutableInteractionSource() }, null, role = Role.Button,
+                onLongClick = { ContextMenu.show(episode, fromDetail = true) }, onClick = onPlay)
             .padding(start = 16.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -332,10 +343,14 @@ private fun EpisodeRow(
             if (!episode.logo.isNullOrBlank()) AsyncImage(episode.logo, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             else Icon(Icons.Rounded.PlayArrow, null, tint = Line, modifier = Modifier.align(Alignment.Center).size(26.dp))
             if (progress > 0f) ProgressBar(progress, Modifier.align(Alignment.BottomStart).fillMaxWidth())
+            if (watched) Box(
+                Modifier.align(Alignment.TopEnd).padding(4.dp).size(20.dp).background(Bg.copy(alpha = 0.85f), Corner),
+                Alignment.Center,
+            ) { Icon(Icons.Rounded.CheckCircle, "Gesehen", tint = Signal, modifier = Modifier.size(14.dp)) }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text("$number. ${episode.name}", color = TextColor, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            episodeMeta(detail?.durationSecs, progress)?.let { TinyText(it) }
+            episodeMeta(detail?.durationSecs, progress, watched)?.let { TinyText(it) }
             detail?.plot?.let { Text(it, color = TextSoft, fontSize = 11.5.sp, lineHeight = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis) }
         }
         Box(Modifier.size(36.dp), Alignment.Center) { trailing() }

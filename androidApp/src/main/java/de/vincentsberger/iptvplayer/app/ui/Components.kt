@@ -67,6 +67,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -537,6 +538,15 @@ private fun BoxScope.FavoriteBadge() {
     ) { Icon(Icons.Rounded.Star, tint = Signal, size = 16.dp) }
 }
 
+/** Gesehene Folge: Haken oben rechts (dort sitzt bei Folgen sonst nichts – Folgen haben keinen Favoriten-Stern). */
+@Composable
+private fun BoxScope.WatchedBadge() {
+    Box(
+        Modifier.align(Alignment.TopEnd).padding(8.dp).size(26.dp).background(Bg.copy(alpha = 0.85f), SmallCorner),
+        Alignment.Center,
+    ) { Icon(Icons.Rounded.CheckCircle, tint = Signal, size = 16.dp) }
+}
+
 /** Heruntergeladen: auch ohne Internet abspielbar. */
 @Composable
 private fun BoxScope.OfflineBadge() {
@@ -562,6 +572,8 @@ fun PosterCard(
     wide: Boolean = false,
     /** Im Grid: Zellbreite füllen und das Seitenverhältnis halten (feste Größe würde das Cover beschneiden). */
     fillCell: Boolean = false,
+    /** Gesehene Folge: Haken statt Favoriten-Stern. */
+    watched: Boolean = false,
 ) {
     Surface(
         onClick = onClick,
@@ -584,7 +596,7 @@ fun PosterCard(
                 Headline(item.name, 17.sp, Modifier.align(Alignment.BottomStart).padding(12.dp), maxLines = 4)
             }
         }
-        if (favorite) FavoriteBadge()
+        if (favorite) FavoriteBadge() else if (watched) WatchedBadge()
         if (Downloads.isDone(item.url)) OfflineBadge()
         // Jahr und Bewertung aus der Liste, auf dunklem Grund unten links (ohne Detailabfrage).
         if (item.logo != null) posterFacts(item)?.let {

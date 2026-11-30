@@ -7,7 +7,8 @@
 
 **Welche Daten verarbeitet die App?**
 Die App speichert die von dir eingegebenen Zugangsdaten (Server-Adresse, Benutzername, Passwort oder M3U-Link)
-sowie deine Favoriten ausschließlich lokal auf deinem Gerät – bei mehreren Anbietern getrennt je Anbieter.
+sowie deine Favoriten, deinen Verlauf, deine gesehenen Folgen und deine letzten Suchen ausschließlich lokal auf deinem Gerät – getrennt je
+Anbieter und, falls du Profile angelegt hast, je Profil. Profilnamen bleiben ebenfalls nur auf dem Gerät.
 Auf dem iPhone liegen die Zugangsdaten im Schlüsselbund (nur auf diesem Gerät, nicht im iCloud-Backup); auf Fire TV
 und Android TV ab Android 6 (Fire OS 6) sind sie samt Favoriten und Verlauf mit einem Schlüssel aus dem Android
 Keystore verschlüsselt, der das Gerät nie verlässt.
@@ -43,7 +44,8 @@ Die automatische Suche lässt sich in den Einstellungen abschalten. Aus einem Ap
 und übermittelt keine Daten an den Entwickler oder an Dritte.
 
 **Löschen:** Über „Entfernen“ (Einstellungen → Anbieter) werden die Daten dieses Anbieters samt
-zwischengespeicherter Listen gelöscht,
+zwischengespeicherter Listen gelöscht, über „Löschen“ bei einem Profil (Einstellungen → Profile) dessen Favoriten,
+Verlauf, gesehene Folgen und Suchen bei allen Anbietern,
 durch Deinstallieren der App alle gespeicherten Daten samt Downloads.
 
 **Inhalte:** Die App ist ein reiner Medienplayer und stellt selbst keine Inhalte bereit. Für die Inhalte und deren
