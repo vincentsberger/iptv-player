@@ -19,8 +19,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DownloadForOffline
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.RemoveCircleOutline
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material.icons.rounded.VisibilityOff
@@ -53,6 +55,7 @@ import de.vincentsberger.iptvplayer.shared.data.Item
 import de.vincentsberger.iptvplayer.shared.data.Section
 import de.vincentsberger.iptvplayer.shared.data.splitCategoryName
 import de.vincentsberger.iptvplayer.shared.downloadStartMessage
+import de.vincentsberger.iptvplayer.shared.watchedActions
 
 /**
  * Menü bei langem Drücken (Entwurf „18“, P13): statt sofort umzuschalten hebt sich der Titel an, der Hintergrund wird
@@ -114,6 +117,10 @@ private fun Menu(app: AppState, item: Item) {
         if (DownloadRules.canDownload(item) && IosDownloads.infoFor(item.url) == null) add(Triple("Herunterladen", Icons.Rounded.DownloadForOffline) {
             Feedback.show(downloadStartMessage(IosDownloads.start(item), IosDownloads.freeBytes()) ?: "Download gestartet", Icons.Rounded.DownloadForOffline)
         })
+        watchedActions(app, app.seasons, item).forEach { a ->
+            val icon = if (a.watched) Icons.Rounded.CheckCircle else Icons.Rounded.RemoveCircleOutline
+            add(Triple(a.label, icon) { a.run(); Feedback.show(if (a.watched) "Als gesehen markiert" else "Als ungesehen markiert", icon) })
+        }
         if (item.section != Section.LIVE && !ContextMenu.fromDetail) add(Triple("Details", Icons.Rounded.Info) { openDetails(app, item) })
     }
     Column(Modifier.width(250.dp).clip(Corner).background(Surface1).border(1.dp, Line, Corner)) {
