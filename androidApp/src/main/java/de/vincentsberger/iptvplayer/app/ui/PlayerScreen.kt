@@ -103,6 +103,9 @@ import de.vincentsberger.iptvplayer.shared.formatTime
 import de.vincentsberger.iptvplayer.shared.player.endsAt
 import de.vincentsberger.iptvplayer.shared.player.seekMultiplier
 import de.vincentsberger.iptvplayer.shared.epgProgress
+import android.os.Build
+import android.view.LayoutInflater
+import de.vincentsberger.iptvplayer.app.R
 
 private const val BUFFER_MS = 25_000
 private const val START_BUFFER_MS = 2_500
@@ -379,7 +382,12 @@ fun PlayerScreen(vm: AppState, items: List<Item>, startIndex: Int, startPosition
         AndroidView(
             modifier = Modifier.fillMaxSize(),
             factory = { ctx ->
-                PlayerView(ctx).apply {
+                val view = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
+                    LayoutInflater.from(ctx).inflate(R.layout.player_texture, null) as PlayerView
+                } else {
+                    PlayerView(ctx)
+                }
+                view.apply {
                     layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                     useController = false
                     isFocusable = false
