@@ -21,6 +21,8 @@ import de.vincentsberger.iptvplayer.shared.formatCount
 import de.vincentsberger.iptvplayer.shared.genreButtonLabel
 import de.vincentsberger.iptvplayer.shared.ratingButtonLabel
 import de.vincentsberger.iptvplayer.shared.sortButtonLabel
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 
 /**
  * Leiste über der Titel-Liste in Filmen/Serien: Sortieren, Genre (nur wenn genug Titel eins haben), Jahrzehnt,
@@ -37,7 +39,8 @@ fun BrowseOptionsBar(
         val actions = choices.mapIndexed { i, (label, pick) -> MenuAction(label, if (i == current) Icons.Rounded.Check else null, onClick = pick) }
         menu.current = OptionsMenu(title, null, actions, focus = current)
     }
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        // Waagerecht scrollbar: Passen nicht alle Knöpfe, rutschen sie nach rechts weg, statt sich hochkant zu quetschen.
+    Row(modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         if (showSort) BarButton(sortButtonLabel(options.sort), "browse:sort", Modifier.focusRequester(first)) {
             open("Sortieren", BrowseSort.entries.map { it.label to { onChange(options.copy(sort = it)) } }, options.sort.ordinal)
         }
