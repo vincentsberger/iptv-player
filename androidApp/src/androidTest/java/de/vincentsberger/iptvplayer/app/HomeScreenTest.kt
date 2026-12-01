@@ -117,18 +117,16 @@ class HomeScreenTest {
         rule.onNodeWithTag("category:1").assertIsFocused()
         assertEquals("1", vm.liveCategory)
 
-        press(Key.DirectionRight) // → in die Senderliste (welcher Sender, hängt von der Geometrie ab)
-        val key = vm.focusKey.orEmpty()
-        assertTrue("Fokus in der Senderliste von „Nachrichten“: $key", key.startsWith("live:1:"))
-        val idx = key.substringAfterLast(':').toInt()
-        rule.onNodeWithTag("channel:$idx").assertIsFocused()
+        press(Key.DirectionRight) // → in die Senderliste: noch nichts gewählt, also der oberste Sender
+        rule.settle()
+        rule.onNodeWithTag("channel:0").assertIsFocused()
 
-        press(if (idx == 0) Key.DirectionDown else Key.DirectionUp)
-        rule.onNodeWithTag("channel:${1 - idx}").assertIsFocused()
+        press(Key.DirectionDown)
+        rule.onNodeWithTag("channel:1").assertIsFocused()
 
         press(Key.DirectionCenter) // OK
         val player = vm.screen as Screen.Player
-        assertEquals(listOf("Das Erste", "ZDF")[1 - idx], player.items[player.index].name)
+        assertEquals("ZDF", player.items[player.index].name)
     }
 
     @Test

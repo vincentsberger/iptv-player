@@ -32,6 +32,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -110,6 +111,16 @@ private fun LiveContent(vm: AppState, categories: List<Category>) {
     var filter by rememberSaveable(vm.liveCategory) { mutableStateOf("") }
     var filterFocused by remember { mutableStateOf(false) }
     val shown = remember(channels, filter) { if (filter.isBlank()) channels else channels.filter { it.name.contains(filter.trim(), ignoreCase = true) } }
+    // ▶ aus den Kategorien: zum zuletzt gewählten Sender dieser Kategorie, sonst zum obersten sichtbaren – nicht
+    // geometrisch zu dem Sender, der zufällig auf gleicher Höhe steht.
+    val channelEntry = remember { FocusRequester() }
+    val entryIndex by remember {
+        derivedStateOf {
+            val visible = channelState.layoutInfo.visibleItemsInfo.map { it.index }
+            val last = vm.focusKey?.removePrefix("live:${vm.liveCategory}:")?.toIntOrNull()
+            last?.takeIf { it in visible } ?: channelState.firstVisibleItemIndex
+        }
+    }
 
     val specials = remember(vm.history.isNotEmpty()) {
         buildList {
@@ -170,7 +181,9 @@ private fun LiveContent(vm: AppState, categories: List<Category>) {
                 fun Entry(cat: Category) = CategoryItem(
                     name = cat.name,
                     selected = cat.id == vm.liveCategory,
-                    modifier = (if (cat.id == vm.liveCategory) Modifier.focusRequester(categoryFocus) else Modifier).testTag("category:${cat.id}"),
+                    modifier = (if (cat.id == vm.liveCategory) Modifier.focusRequester(categoryFocus) else Modifier)
+                        .focusProperties { if (shown.isNotEmpty()) right = channelEntry }
+                        .testTag("category:${cat.id}"),
                     onOptions = if (cat.id.startsWith("__")) null else ({ menu.current = categoryMenu(vm, Section.LIVE, cat) { vm.liveCategory = AppState.LIVE_ALL } }),
                     onFocus = { vm.liveCategory = cat.id },
                 )
@@ -217,7 +230,12 @@ private fun LiveContent(vm: AppState, categories: List<Category>) {
                             now = vm.nowFor(ch),
                             favorite = ch.favKey in vm.favorites,
                             // animateItem: beim Sortieren/Ausblenden gleiten Zeilen an ihren neuen Platz.
-                            modifier = Modifier.animateItem().then(if (key == restoreKey) Modifier.focusRequester(restore) else Modifier).testTag("channel:$i"),
+                            modifier = Modifier.animateItem()
+                                .then(if (key == restoreKey) Modifier.focusRequester(restore) else Modifier)
+                                .then(if (i == entryIndex) Modifier.focusRequester(channelEntry) else Modifier)
+                                // ◀ zur gewählten Kategorie: geometrisch läge dort eine andere, und Fokus wählt sie aus.
+                                .focusProperties { left = categoryFocus }
+                                .testTag("channel:$i"),
                             onFocus = { focused = ch; vm.focusKey = key },
                             onClick = { vm.open(shown, i) },
                             onLongClick = { menu.current = itemMenu(vm, ch) },

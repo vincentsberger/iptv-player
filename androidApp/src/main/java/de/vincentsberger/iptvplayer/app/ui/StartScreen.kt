@@ -24,12 +24,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LiveTv
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.focus.FocusRequester
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import de.vincentsberger.iptvplayer.shared.DownloadInfo
@@ -58,6 +61,9 @@ fun StartScreen(vm: AppState) {
 
 /** Neu-Reihen zeigen höchstens so viele Einträge; „Alle anzeigen“ öffnet den Rest. */
 private const val NEW_ROW_LIMIT = 30
+
+/** Nach rememberRowFocus (150 ms): erst dessen Wiederherstellung, dann der Startfokus. */
+private const val FIRST_FOCUS_DELAY_MS = 200L
 
 /** „Abo: läuft bis 14.03.2027 · 1 von 2 Verbindungen“ – rot, wenn das Abo in höchstens 7 Tagen abläuft. */
 @Composable
@@ -105,6 +111,16 @@ private fun StartScreenContent(vm: AppState) {
         }
     }.filter { it.second.isNotEmpty() }
 
+    // Startfokus auf die erste Karte der obersten Reihe – nicht auf die Seitenleiste: Ein Bereichswechsel soll eine
+    // bewusste Entscheidung sein. Zurück aus dem Player gilt weiter die gemerkte Karte ([rememberRowFocus]).
+    val firstCard = remember { FocusRequester() }
+    LaunchedEffect(rows.isNotEmpty()) {
+        if (rows.isEmpty()) return@LaunchedEffect
+        delay(FIRST_FOCUS_DELAY_MS)
+        val restored = rf.restoreKey != null && runCatching { rf.requester.requestFocus() }.isSuccess
+        if (!restored) runCatching { firstCard.requestFocus() }
+    }
+
     // Kopf der Startseite: scrollt mit den Reihen – sonst schnitte die feste Kopfzeile die erste Reihe an, sobald die
     // Liste scrollt, um die fokussierte Karte über die Tastenleiste zu heben.
     @Composable
@@ -139,7 +155,7 @@ private fun StartScreenContent(vm: AppState) {
         } else {
             LazyColumn(contentPadding = PaddingValues(bottom = 96.dp)) {
                 item(key = "header") { Column { Header() } }
-                items(rows, key = { it.first }) { (title, list, showAll) ->
+                itemsIndexed(rows, key = { _, row -> row.first }) { index, (title, list, showAll) ->
                     ContentRow(
                         title, list, "start:$title", rf.restoreKey, rf.requester,
                         vm.favorites, vm::progressOf, { _, key -> vm.focusKey = key },
@@ -147,6 +163,7 @@ private fun StartScreenContent(vm: AppState) {
                         if (title == "Weiterschauen") { l: List<Item>, i: Int -> vm.play(l, i) } else vm::open,
                         { menu.current = itemMenu(vm, it) },
                         showAll,
+                        firstCard = if (index == 0) firstCard else remember { FocusRequester() },
                     )
                 }
             }
