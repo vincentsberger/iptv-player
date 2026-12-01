@@ -34,14 +34,17 @@ import de.vincentsberger.iptvplayer.shared.data.Storage
  */
 @Composable
 fun IosApp(newPlayer: () -> PlayerEngine) {
-    val app = remember { AppState(Storage(IosKeyValueStore()), playlistCache = { IosPlaylistCache.forAccount(it) }, prewarm = Dispatchers.Default) }
+    val app = remember {
+        AppState(Storage(IosKeyValueStore()), playlistCache = { IosPlaylistCache.forAccount(it) }, prewarm = Dispatchers.Default)
+            .also { it.adoptNewestFirst() } // früheren Schalter „neueste zuerst“ in die Sortier-Leiste übernehmen
+    }
     setSingletonImageLoaderFactory { ctx -> ImageLoader.Builder(ctx).components { add(KtorNetworkFetcherFactory()) }.build() }
     // Lange im Hintergrund (> 1 h) zählt als neuer Start: Listen frisch laden, Startseite.
     AppLifecycleEffect(onForeground = { app.onAppResumed(it) })
     // Downloads der Hintergrund-Sitzung abholen und die Warteschlange fortsetzen.
     LaunchedEffect(Unit) { IosDownloads.start() }
 
-    AppTheme {
+    AppTheme(app.colorTheme) {
         Box(Modifier.fillMaxSize().background(Bg)) {
             // Offenes Kontextmenü: Inhalt darunter unscharf (Entwurf „18“).
             Box(Modifier.fillMaxSize().then(if (ContextMenu.isOpen) Modifier.blur(16.dp) else Modifier)) {

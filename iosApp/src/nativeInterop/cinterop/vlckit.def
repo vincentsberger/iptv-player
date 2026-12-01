@@ -2,5 +2,5 @@
 language = Objective-C
 modules = MobileVLCKit
 package = vlckit
-# Zustände als Konstanten (NSInteger), nicht als Kotlin-Enum – passt zum Vergleich mit player.state.
-nonStrictEnums = VLCMediaPlayerState
+# Zustände und Log-Stufen als Konstanten, nicht als Kotlin-Enum – passt zum Vergleich mit player.state, Namen wie im Header.
+nonStrictEnums = VLCMediaPlayerState VLCLogLevel

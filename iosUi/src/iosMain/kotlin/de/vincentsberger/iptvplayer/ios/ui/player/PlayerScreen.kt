@@ -1,5 +1,6 @@
 package de.vincentsberger.iptvplayer.ios.ui.player
 
+import de.vincentsberger.iptvplayer.shared.player.endsAt
 import de.vincentsberger.iptvplayer.ios.ui.TextSoft
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Arrangement
@@ -515,7 +516,8 @@ private fun BelowVideo(
                     ProgressBar((pos.toFloat() / dur), Modifier.padding(top = 8.dp).fillMaxWidth())
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(formatTime(pos), color = TextColor, fontFamily = Mono, fontSize = 13.sp)
-                        Text("−" + formatTime((dur - pos).coerceAtLeast(0)), color = Muted, fontFamily = Mono, fontSize = 13.sp)
+                        val rest = "−" + formatTime((dur - pos).coerceAtLeast(0)) + " · endet ${endsAt(dur - pos)}"
+                        Text(rest, color = Muted, fontFamily = Mono, fontSize = 13.sp)
                     }
                 }
                 Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(40.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {

@@ -57,6 +57,7 @@ import de.vincentsberger.iptvplayer.shared.OverviewRow
 import de.vincentsberger.iptvplayer.shared.brand.LoadStep
 import de.vincentsberger.iptvplayer.shared.brand.loadStep
 import de.vincentsberger.iptvplayer.shared.brand.loadingHeadline
+import de.vincentsberger.iptvplayer.shared.brand.loadPhaseText
 import de.vincentsberger.iptvplayer.shared.connectionsLabel
 import de.vincentsberger.iptvplayer.shared.countLabel
 import de.vincentsberger.iptvplayer.shared.countryNameOf
@@ -128,7 +129,8 @@ private fun SectionLoadRow(app: AppState, s: Section, isActive: Boolean) {
                     check()
                 }
             },
-            value = "lädt …",
+            // Zwischenstand aus dem Parser („12.400 Einträge empfangen …“) – als Unterzeile, rechts wäre er zu lang.
+            subtitle = raw?.progress?.let(::loadPhaseText) ?: "wird geladen …",
         )
         LoadStep.WAITING -> GroupRow(s.title, leading = icon, trailing = check, titleColor = Muted, value = "wartet")
     }
