@@ -25,4 +25,23 @@ class HttpCancelTest {
             accepted.forEach { it.close() }
         }
     }
+
+    @Test
+    fun cancelledRequestStopsWhileReadingBody() {
+        // Kopf kommt, dann stockt der Inhalt: Abbruch muss als Abbruch enden (null), nicht als rohe IOException („Socket closed“).
+        ServerSocket(0).use { server ->
+            val accepted = mutableListOf<java.net.Socket>()
+            thread(isDaemon = true) {
+                runCatching {
+                    while (true) {
+                        val s = server.accept().also { accepted += it }
+                        s.getOutputStream().apply { write("HTTP/1.1 200 OK\r\nContent-Length: 100000\r\n\r\n[{\"a\":1},".toByteArray()); flush() }
+                    }
+                }
+            }
+            val result = runBlocking { withTimeoutOrNull(500) { httpGetText("http://127.0.0.1:${server.localPort}/player_api.php") } }
+            assertNull(result)
+            accepted.forEach { it.close() }
+        }
+    }
 }
