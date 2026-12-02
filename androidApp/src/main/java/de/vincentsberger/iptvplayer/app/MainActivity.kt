@@ -1,6 +1,5 @@
 package de.vincentsberger.iptvplayer.app
 
-import kotlinx.coroutines.Dispatchers
 import de.vincentsberger.iptvplayer.app.download.Bandwidth
 import de.vincentsberger.iptvplayer.shared.UpdatePlatform
 import androidx.lifecycle.ViewModelProvider
@@ -31,6 +30,9 @@ import de.vincentsberger.iptvplayer.app.ui.Feedback
 import de.vincentsberger.iptvplayer.app.update.Updater
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.CompositionLocalProvider
+import de.vincentsberger.iptvplayer.app.ui.LocalLowEndDevice
+import de.vincentsberger.iptvplayer.shared.data.Repository
 import de.vincentsberger.iptvplayer.app.ui.screenTransition
 import de.vincentsberger.iptvplayer.app.ui.HomeScreen
 import de.vincentsberger.iptvplayer.app.ui.LoginScreen
@@ -47,7 +49,14 @@ import de.vincentsberger.iptvplayer.shared.data.Storage
 
 /** Hält den gemeinsamen App-Zustand über Konfigurationswechsel hinweg. */
 class AppHolder(app: Application) : AndroidViewModel(app) {
-    val state = AppState(Storage(AndroidKeyValueStore.secure(app)), playlistCache = { AndroidPlaylistCache.forAccount(app, it) }, prewarm = Dispatchers.Default)
+    // Sparmodus: Laden und Vorberechnen teilen sich weniger Kerne, damit die Oberfläche bedienbar bleibt.
+    private val work = (app as IptvApplication).work
+    val state = AppState(
+        Storage(AndroidKeyValueStore.secure(app)),
+        newRepository = { a, c -> Repository(a, playlistCache = c, work = work) },
+        playlistCache = { AndroidPlaylistCache.forAccount(app, it) },
+        prewarm = work,
+    )
         .also { it.adoptNewestFirst(); it.adoptThemeDefault() } // frühere Einstellungen übernehmen (Sortierung, Farbthema)
         // Nach einem Update einmal „Was ist neu“ (Ebene über der Startseite) oder, bei reinen Fehlerbehebungen, ein kurzer Hinweis.
         .also { s -> s.checkWhatsNew(Updater.currentVersion(app), Device.TV)?.let(Feedback::show) }
@@ -103,7 +112,7 @@ class MainActivity : ComponentActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContent {
             val vm = viewModel<AppHolder>().state
-            AppTheme(vm.colorTheme.palette) { TvChrome {
+            CompositionLocalProvider(LocalLowEndDevice provides (application as IptvApplication).lowEnd) { AppTheme(vm.colorTheme.palette) { TvChrome {
                 // Einmal am Tag im Hintergrund nach Updates suchen (nur selbst installierte Versionen).
                 val context = LocalContext.current
                 // „Bandbreite begrenzen“ gilt sofort für Wiedergabe und Downloads.
@@ -148,7 +157,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 ReleaseNotesLayer(vm)
-            } }
+            } } }
         }
     }
 }
