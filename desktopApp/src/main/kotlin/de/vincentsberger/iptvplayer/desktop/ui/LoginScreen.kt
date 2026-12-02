@@ -1,5 +1,6 @@
 package de.vincentsberger.iptvplayer.desktop.ui
 
+import de.vincentsberger.iptvplayer.shared.LoginEdit
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.focus.FocusRequester
@@ -78,16 +79,19 @@ fun LoginScreen(
     onCancel: (() -> Unit)? = null,
     onPaired: suspend (Account, String) -> Unit = { a, _ -> onLogin(a) },
     pairingHttp: HttpSource = PlatformHttp,
+    /** Zugangsdaten eines gespeicherten Anbieters ändern: Server/Benutzer vorbefüllt, Anlass als Hinweis. */
+    edit: LoginEdit? = null,
 ) {
-    var mode by remember { mutableStateOf(LoginMode.Xtream) }
+    val editXtream = edit?.account as? Account.Xtream
+    var mode by remember { mutableStateOf(if (edit?.account is Account.M3u) LoginMode.M3u else LoginMode.Xtream) }
     val xtream = mode == LoginMode.Xtream
-    var server by remember { mutableStateOf("") }
-    var user by remember { mutableStateOf("") }
+    var server by remember { mutableStateOf(editXtream?.server.orEmpty()) }
+    var user by remember { mutableStateOf(editXtream?.username.orEmpty()) }
     var pass by remember { mutableStateOf("") }
     var showPass by remember { mutableStateOf(false) }
-    var m3u by remember { mutableStateOf("") }
+    var m3u by remember { mutableStateOf((edit?.account as? Account.M3u)?.url.orEmpty()) }
     var busy by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
+    var error by remember { mutableStateOf(edit?.notice) }
     val scope = rememberCoroutineScope()
     var managerAddress by remember { mutableStateOf("") }
     val pairing = remember { PairingSession(pairingHttp, scope, pcDeviceName()) { a, n -> onPaired(a, n) } }
@@ -139,7 +143,7 @@ fun LoginScreen(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     // Mit onCancel: weiterer Anbieter, zurück zur Startseite möglich.
-                    Headline(if (onCancel != null) "Anbieter hinzufügen" else "Anmelden", 28.sp)
+                    Headline(when { edit != null -> "Zugangsdaten ändern"; onCancel != null -> "Anbieter hinzufügen"; else -> "Anmelden" }, 28.sp)
                     Text("Gib die Zugangsdaten deines Anbieters ein.", color = Muted, fontSize = 14.sp)
                 }
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {

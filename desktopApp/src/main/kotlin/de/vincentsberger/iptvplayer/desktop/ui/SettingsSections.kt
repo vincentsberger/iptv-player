@@ -1,5 +1,7 @@
 package de.vincentsberger.iptvplayer.desktop.ui
 
+import de.vincentsberger.iptvplayer.shared.data.Account
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -78,7 +80,14 @@ internal fun AccountSettings(app: AppState) {
             SecondaryButton("Wechseln", Icons.Rounded.SwapHoriz) { app.switchAccount(saved.id) }
         }
     }
-    SecondaryButton("Anbieter hinzufügen", Icons.Rounded.Add) { app.addAccount() }
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        // Passwort geändert, Server umgezogen: korrigieren, ohne Favoriten und Verlauf zu verlieren (gekoppelte Geräte: Manager).
+        val active = app.accounts.firstOrNull { it.id == app.activeAccountId }
+        if (active != null && (active.account as? Account.Xtream)?.paired != true) {
+            SecondaryButton("Zugangsdaten ändern", Icons.Rounded.Edit) { app.editAccount(active.id) }
+        }
+        SecondaryButton("Anbieter hinzufügen", Icons.Rounded.Add) { app.addAccount() }
+    }
     if (confirm) ConfirmDialog(
         title = "Anbieter entfernen?",
         text = "„${app.accountLabel}“ wird von diesem Gerät entfernt – mit Favoriten, Verlauf und gespeicherten Listen. " +

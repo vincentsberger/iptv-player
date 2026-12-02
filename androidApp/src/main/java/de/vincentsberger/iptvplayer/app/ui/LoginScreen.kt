@@ -1,5 +1,6 @@
 package de.vincentsberger.iptvplayer.app.ui
 
+import de.vincentsberger.iptvplayer.shared.LoginEdit
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -63,22 +64,27 @@ import de.vincentsberger.iptvplayer.shared.pairing.ManagerPairing
 import de.vincentsberger.iptvplayer.shared.pairing.PairingSession
 import de.vincentsberger.iptvplayer.shared.pairing.PairingUiState
 
-/** Anmeldung. Mit [onCancel] (weiterer Anbieter) gibt es „Abbrechen“ und Zurück führt zur Startseite. */
+/**
+ * Anmeldung. Mit [onCancel] (weiterer Anbieter) gibt es „Abbrechen“ und Zurück führt zur Startseite. Mit [edit] werden die
+ * Zugangsdaten eines gespeicherten Anbieters geändert: Server und Benutzer vorbefüllt, Anlass ([LoginEdit.notice]) als Hinweis.
+ */
 @Composable
 fun LoginScreen(
     onLogin: suspend (Account) -> Unit,
     onCancel: (() -> Unit)? = null,
     onPaired: suspend (Account, String) -> Unit = { a, _ -> onLogin(a) },
+    edit: LoginEdit? = null,
 ) {
-    var xtreamMode by rememberSaveable { mutableStateOf(true) }
+    val editXtream = edit?.account as? Account.Xtream
+    var xtreamMode by rememberSaveable { mutableStateOf(edit?.account !is Account.M3u) }
     var managerMode by rememberSaveable { mutableStateOf(false) }
     var managerAddress by rememberSaveable { mutableStateOf("") }
-    var server by rememberSaveable { mutableStateOf("") }
-    var user by rememberSaveable { mutableStateOf("") }
+    var server by rememberSaveable { mutableStateOf(editXtream?.server.orEmpty()) }
+    var user by rememberSaveable { mutableStateOf(editXtream?.username.orEmpty()) }
     var pass by rememberSaveable { mutableStateOf("") }
-    var m3u by rememberSaveable { mutableStateOf("") }
+    var m3u by rememberSaveable { mutableStateOf((edit?.account as? Account.M3u)?.url.orEmpty()) }
     var busy by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
+    var error by remember { mutableStateOf(edit?.notice) }
     val scope = rememberCoroutineScope()
     val firstField = remember { FocusRequester() }
     val pairing = remember { PairingSession(PlatformHttp, scope, tvDeviceName()) { a, n -> onPaired(a, n) } }
@@ -145,7 +151,9 @@ fun LoginScreen(
                     Kicker(APP_NAME)
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Headline(if (onCancel != null) "Anbieter hinzufügen" else "Anmelden", 28.sp)
+                    Headline(
+                        when { edit != null -> "Zugangsdaten ändern"; onCancel != null -> "Anbieter hinzufügen"; else -> "Anmelden" }, 28.sp,
+                    )
                     Text("Zugangsdaten eingeben – oder bequem mit dem Handy.", color = Muted, fontSize = 15.sp, lineHeight = 21.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

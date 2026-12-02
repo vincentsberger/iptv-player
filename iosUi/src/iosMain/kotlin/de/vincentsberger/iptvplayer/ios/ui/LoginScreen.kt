@@ -70,16 +70,19 @@ import platform.UIKit.UIDevice
 @Composable
 fun LoginScreen(app: AppState) {
     // 0 = Xtream Codes, 1 = M3U-Link, 2 = IPTV Manager (Kopplung per Code)
-    var mode by remember { mutableStateOf(0) }
+    // Zugangsdaten eines gespeicherten Anbieters ändern: Server/Benutzer vorbefüllt, Anlass als Hinweis.
+    val edit = app.loginEdit
+    val editXtream = edit?.account as? Account.Xtream
+    var mode by remember { mutableStateOf(if (edit?.account is Account.M3u) 1 else 0) }
     val xtream = mode == 0
     var managerAddress by remember { mutableStateOf("") }
-    var server by remember { mutableStateOf("") }
-    var user by remember { mutableStateOf("") }
+    var server by remember { mutableStateOf(editXtream?.server.orEmpty()) }
+    var user by remember { mutableStateOf(editXtream?.username.orEmpty()) }
     var pass by remember { mutableStateOf("") }
-    var m3u by remember { mutableStateOf("") }
+    var m3u by remember { mutableStateOf((edit?.account as? Account.M3u)?.url.orEmpty()) }
     var name by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
+    var error by remember { mutableStateOf(edit?.notice) }
     val scope = rememberCoroutineScope()
     val pairing = remember { PairingSession(PlatformHttp, scope, UIDevice.currentDevice.name.take(40).ifBlank { "iPhone" }) { a, n -> app.login(a, n) } }
     DisposableEffect(Unit) { onDispose { pairing.cancel() } }
@@ -118,7 +121,11 @@ fun LoginScreen(app: AppState) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             LogoMark(72.dp, Modifier.padding(bottom = 10.dp))
             Wordmark()
-            Text("Melde dich bei deinem Anbieter an. Die Zugangsdaten bleiben auf diesem iPhone.", color = Muted, fontSize = 16.sp, lineHeight = 22.sp)
+            Text(
+                if (edit != null) "Zugangsdaten ändern – Favoriten und Verlauf bleiben erhalten."
+                else "Melde dich bei deinem Anbieter an. Die Zugangsdaten bleiben auf diesem iPhone.",
+                color = Muted, fontSize = 16.sp, lineHeight = 22.sp,
+            )
         }
 
         Segmented(listOf("Xtream Codes", "M3U-Link", "IPTV Manager"), mode, { mode = it; error = null })

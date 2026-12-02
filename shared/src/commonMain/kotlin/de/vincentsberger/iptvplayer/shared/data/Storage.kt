@@ -101,6 +101,14 @@ class Storage(private val kv: KeyValueStore) {
         return id
     }
 
+    /** Zugangsdaten des Anbieters [id] ersetzen – Kennung und damit Favoriten, Verlauf usw. bleiben; wird aktiv. */
+    fun updateAccount(id: String, account: Account, name: String? = null) {
+        val existing = accounts()
+        if (existing.none { it.id == id }) { saveAccount(account, name); return }
+        writeAccounts(existing.map { if (it.id == id) SavedAccount(id, account, cleanName(name) ?: it.name) else it })
+        activeAccountId = id
+    }
+
     /** Anbieter samt Favoriten, Verlauf usw. löschen. War er aktiv, wird der erste verbliebene aktiv (oder keiner). */
     fun removeAccount(id: String) {
         PER_ACCOUNT_KEYS.forEach { kv.putString(key(id, it), null) }

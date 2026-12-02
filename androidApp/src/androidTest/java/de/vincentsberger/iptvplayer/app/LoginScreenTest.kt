@@ -1,5 +1,8 @@
 package de.vincentsberger.iptvplayer.app
 
+import androidx.compose.ui.test.assertTextContains
+import de.vincentsberger.iptvplayer.shared.LOGIN_REJECTED_NOTICE
+import de.vincentsberger.iptvplayer.shared.LoginEdit
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.performImeAction
@@ -40,6 +43,22 @@ class LoginScreenTest {
     }
 
     private fun clickLogin() = rule.onNode(hasText("Anmelden") and hasClickAction()).select()
+
+    @Test
+    fun editPrefillsServerAndUserAndShowsNotice() {
+        // Anbieter lehnt die gespeicherten Daten ab: Maske vorbefüllt, Passwort leer, Anlass sichtbar.
+        leaveTouchMode()
+        val edit = LoginEdit("x|tv.example|max", Account.Xtream("tv.example", "max", "alt"), LOGIN_REJECTED_NOTICE)
+        rule.setContent { AppTheme { LoginScreen({ logins += it }, onCancel = {}, edit = edit) } }
+        rule.onNodeWithText("Zugangsdaten ändern").assertExists()
+        rule.onNodeWithTag("login:server").assertTextContains("tv.example")
+        rule.onNodeWithTag("login:user").assertTextContains("max")
+        rule.onNodeWithText(LOGIN_REJECTED_NOTICE).assertExists()
+        rule.onNodeWithTag("login:pass").performTextInput("neu")
+        clickLogin()
+        rule.waitUntil(5_000) { logins.isNotEmpty() }
+        assertEquals(Account.Xtream("tv.example", "max", "neu"), logins.single())
+    }
 
     @Test
     fun modeSelectionHasFocusSoTheKeyboardStaysClosed() {

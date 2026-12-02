@@ -10,6 +10,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
 PORT = 8099
+PASSWORD = "demo"  # --password: geändertes Passwort beim Anbieter nachstellen (gespeichertes Konto wird abgelehnt)
 CLEAN = False  # --clean: alle Felder gefüllt, keine Lücken (README-Screenshots)
 FIXED_NOW = None  # --dump: feste Uhr, damit die Dateien bei jedem Lauf gleich sind
 DUMP_NOW = datetime.datetime(2026, 1, 1, 12, 0, 0)
@@ -377,7 +378,7 @@ def episode(host, sid, season, e):
 
 def api(host, action, q):
     # Zugang wie beim echten Anbieter prüfen: falsche Daten → auf jede Aktion nur {"user_info": {"auth": 0}} (statt Liste).
-    if (q.get("username", ["demo"])[0], q.get("password", ["demo"])[0]) != ("demo", "demo"):
+    if (q.get("username", ["demo"])[0], q.get("password", [PASSWORD])[0]) != ("demo", PASSWORD):
         return {"user_info": {"auth": 0}}
     if action is None:
         return login_info(host, q)
@@ -496,13 +497,14 @@ def dump(directory, host="http://demo.local:8099"):
 
 
 def main():
-    global PORT, CLEAN
+    global PORT, CLEAN, PASSWORD
     ap = argparse.ArgumentParser(description="Demo-Xtream-Server")
     ap.add_argument("port", nargs="?", type=int, default=8099)
     ap.add_argument("--clean", action="store_true", help="alle Felder gefüllt, keine Lücken (für Screenshots)")
     ap.add_argument("--dump", metavar="DIR", help="alle Antworten als JSON-Dateien ablegen und beenden")
+    ap.add_argument("--password", default="demo", help="Passwort für Benutzer demo (Standard: demo)")
     args = ap.parse_args()
-    PORT, CLEAN = args.port, args.clean
+    PORT, CLEAN, PASSWORD = args.port, args.clean, args.password
     if args.dump:
         names = dump(args.dump)
         print(f"{len(names)} Antworten in {args.dump}")
@@ -513,7 +515,7 @@ def main():
 def serve():
     if not all(os.path.exists(os.path.join(HERE, f)) for f in ("vod.mp4", "live.ts")):
         print("Hinweis: Testvideos fehlen – erst ./make_videos.sh ausführen, sonst schlägt die Wiedergabe fehl.")
-    print(f"Demo-Server läuft auf Port {PORT} (Benutzer demo / Passwort demo{', ohne Lücken' if CLEAN else ''})")
+    print(f"Demo-Server läuft auf Port {PORT} (Benutzer demo / Passwort {PASSWORD}{', ohne Lücken' if CLEAN else ''})")
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
 
 

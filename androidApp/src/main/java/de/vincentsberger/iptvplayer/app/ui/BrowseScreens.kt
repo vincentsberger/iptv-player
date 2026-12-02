@@ -1,5 +1,7 @@
 package de.vincentsberger.iptvplayer.app.ui
 
+import de.vincentsberger.iptvplayer.shared.data.Account
+import androidx.compose.material.icons.rounded.Edit
 import de.vincentsberger.iptvplayer.shared.brand.APP_NAME
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
@@ -391,7 +393,14 @@ fun SettingsScreen(vm: AppState) {
                     TvButton("Wechseln", Modifier.testTag("account:switch:${saved.id}"), icon = Icons.Rounded.SwapHoriz) { vm.switchAccount(saved.id); Feedback.show("Gewechselt zu ${labelOf(saved.account)}") }
                 }
             }
-            TvButton("Anbieter hinzufügen", Modifier.testTag("account:add"), icon = Icons.Rounded.Add) { vm.addAccount() }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                // Passwort geändert, Server umgezogen: korrigieren, ohne Favoriten und Verlauf zu verlieren (gekoppelte Geräte: Manager).
+                val active = vm.accounts.firstOrNull { it.id == vm.activeAccountId }
+                if (active != null && (active.account as? Account.Xtream)?.paired != true) {
+                    TvButton("Zugangsdaten ändern", Modifier.testTag("account:edit"), icon = Icons.Rounded.Edit) { vm.editAccount(active.id) }
+                }
+                TvButton("Anbieter hinzufügen", Modifier.testTag("account:add"), icon = Icons.Rounded.Add) { vm.addAccount() }
+            }
         }
         ProfileSettings(vm)
         ColorThemeSettings(vm)

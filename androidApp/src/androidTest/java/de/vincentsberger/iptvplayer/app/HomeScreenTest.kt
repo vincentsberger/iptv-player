@@ -427,6 +427,16 @@ class HomeScreenTest {
     }
 
     @Test
+    fun settingsOpenPrefilledLoginToChangeCredentials() {
+        show()
+        tab(Tab.SETTINGS)
+        rule.onNodeWithTag("account:edit").select()
+        rule.waitForIdle()
+        assertEquals(Screen.Login, vm.screen)
+        assertEquals(vm.activeAccountId, vm.loginEdit?.id)
+    }
+
+    @Test
     fun longPressOnAChannelOffersFavoriteAndShowsFeedback() {
         show()
         rule.onNodeWithTag("channel:0").performSemanticsAction(SemanticsActions.OnLongClick)

@@ -38,6 +38,7 @@ fun ScreenLayers(app: AppState, player: @Composable (Screen.Player) -> Unit) {
                         onLogin = { app.login(it) },
                         onCancel = if (app.canCancelLogin) app::back else null,
                         onPaired = { a, n -> app.login(a, n) },
+                        edit = app.loginEdit,
                     )
                     Screen.Home -> holder.SaveableStateProvider("home") { HomeScreen(app) }
                     is Screen.Player -> player(s)
