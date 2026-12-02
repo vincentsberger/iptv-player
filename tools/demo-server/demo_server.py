@@ -376,6 +376,9 @@ def episode(host, sid, season, e):
 
 
 def api(host, action, q):
+    # Zugang wie beim echten Anbieter prüfen: falsche Daten → auf jede Aktion nur {"user_info": {"auth": 0}} (statt Liste).
+    if (q.get("username", ["demo"])[0], q.get("password", ["demo"])[0]) != ("demo", "demo"):
+        return {"user_info": {"auth": 0}}
     if action is None:
         return login_info(host, q)
     if action == "get_live_categories":
@@ -477,7 +480,8 @@ def dump(directory, host="http://demo.local:8099"):
     saved, FIXED_NOW = FIXED_NOW, DUMP_NOW
     try:
         os.makedirs(directory, exist_ok=True)
-        files = {"login.json": api(host, None, {})}
+        files = {"login.json": api(host, None, {}),
+                 "auth-failed.json": api(host, "get_live_categories", {"username": ["demo"], "password": ["falsch"]})}
         for action in LIST_ACTIONS:
             files[f"{action}.json"] = api(host, action, {})
         for action, ids in DUMP_IDS.items():

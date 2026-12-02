@@ -1,5 +1,6 @@
 package de.vincentsberger.iptvplayer.shared.data
 
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -31,7 +32,7 @@ class XtreamClient(account: Account.Xtream, private val http: HttpSource = Platf
         var unreachable: TvException? = null
         for (candidate in candidates) {
             val text = try {
-                http.getText(api(server = candidate))
+                loginText(candidate)
             } catch (e: TvException) {
                 if (isRevoked(e)) throw TvException(REVOKED)
                 unreachable = e  // z. B. kein https auf diesem Server: nächste Adresse probieren
@@ -41,8 +42,12 @@ class XtreamClient(account: Account.Xtream, private val http: HttpSource = Platf
             checkLogin(text)
             return
         }
-        throw unreachable ?: TvException("Server nicht erreichbar")
+        throw unreachable ?: TvException(UNREACHABLE_MESSAGE)
     }
+
+    /** Anmelde-Antwort von [candidate] – höchstens LOGIN_TIMEOUT_MS: eine kleine Antwort; wer so lange schweigt, antwortet nicht. */
+    private suspend fun loginText(candidate: String): String =
+        withTimeoutOrNull(LOGIN_TIMEOUT_MS) { http.getText(api(server = candidate)) } ?: throw TvException(UNREACHABLE_MESSAGE)
 
     /** Abo-Daten aus der letzten Anmeldung. */
     var accountInfo: AccountInfo? = null
@@ -66,7 +71,7 @@ class XtreamClient(account: Account.Xtream, private val http: HttpSource = Platf
         val json = parseJson(text) as? JsonObject
             ?: throw TvException("Unerwartete Antwort. Stimmt die Server-Adresse?")
         val info = json.obj("user_info") ?: throw TvException("Unerwartete Antwort vom Server")
-        if (info.str("auth").toIntOrNull() != 1) throw TvException(if (paired) REVOKED else "Benutzername oder Passwort falsch")
+        if (info.str("auth").toIntOrNull() != 1) throw TvException(if (paired) REVOKED else WRONG_CREDENTIALS)
         val status = info.str("status")
         if (status.isNotEmpty() && !status.equals("Active", ignoreCase = true)) {
             throw TvException("Dein Konto ist nicht aktiv (Status: $status)")
@@ -99,7 +104,7 @@ class XtreamClient(account: Account.Xtream, private val http: HttpSource = Platf
     /** Kategorien stückweise; abgeschnittene/kaputte Antwort → [TvException] ([JsonArrayScanner]). */
     fun parseCategories(reader: CharReader): List<Category> =
         mutableListOf<Category>().also { out ->
-            JsonArrayScanner.forEachObject(reader) { out += Category(it.str("category_id"), it.str("category_name")) }
+            JsonArrayScanner.forEachObject(reader, ::rejectIfAuthFailed) { out += Category(it.str("category_id"), it.str("category_name")) }
         }
 
     /** Einträge stückweise: je Objekt sofort ein [Item], der Rest wird verworfen ([JsonArrayScanner]). */
@@ -110,9 +115,17 @@ class XtreamClient(account: Account.Xtream, private val http: HttpSource = Platf
             Section.SERIES -> ::seriesItem
         }
         return mutableListOf<Item>().also { out ->
-            JsonArrayScanner.forEachObject(reader) { o -> convert(o)?.let { out += it; if (out.size % COUNT_STEP == 0) onCount(out.size) } }
+            JsonArrayScanner.forEachObject(reader, ::rejectIfAuthFailed) { o ->
+                convert(o)?.let { out += it; if (out.size % COUNT_STEP == 0) onCount(out.size) }
+            }
             onCount(out.size)
         }
+    }
+
+    /** Liste erwartet, Objekt bekommen: `user_info.auth` ≠ 1 heißt abgelehnter Zugang (Start ohne neue Anmeldung) – sonst leer. */
+    private fun rejectIfAuthFailed(text: String) {
+        val info = (runCatching { parseJson(text) }.getOrNull() as? JsonObject)?.obj("user_info") ?: return
+        if (info.str("auth").toIntOrNull() != 1) throw TvException(if (paired) REVOKED else WRONG_CREDENTIALS)
     }
 
     private fun liveItem(it: JsonObject): Item? {
@@ -304,6 +317,12 @@ class XtreamClient(account: Account.Xtream, private val http: HttpSource = Platf
 
 /** Meldung, wenn der IPTV Manager einen gekoppelten Geräte-Zugang gesperrt oder gelöscht hat. */
 const val REVOKED = "Zugang wurde entzogen – neu koppeln"
+
+private const val LOGIN_TIMEOUT_MS = 10_000L
+private const val UNREACHABLE_MESSAGE = "Server nicht erreichbar"
+
+/** Anbieter lehnt Benutzer/Passwort ab (`user_info.auth` ≠ 1) – auch ein abgelaufenes Abo antwortet so. */
+const val WRONG_CREDENTIALS = "Benutzername oder Passwort falsch"
 
 private const val HTTP_UNAUTHORIZED = 401
 private const val HTTP_FORBIDDEN = 403

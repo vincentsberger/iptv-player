@@ -17,6 +17,19 @@ class DumpTest(unittest.TestCase):
                 self.assertEqual(Path(a, n).read_bytes(), Path(b, n).read_bytes(), n)
 
 
+class AuthTest(unittest.TestCase):
+    def test_wrong_password_is_rejected(self):
+        wrong = {"username": ["demo"], "password": ["falsch"]}
+        self.assertEqual(demo_server.api("http://h", "get_live_streams", wrong), {"user_info": {"auth": 0}})
+        self.assertEqual(demo_server.api("http://h", None, wrong), {"user_info": {"auth": 0}})
+        self.assertEqual(demo_server.api("http://h", None, {"username": ["demo"], "password": ["demo"]})["user_info"]["auth"], 1)
+
+    def test_dump_has_auth_failed_response(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertIn("auth-failed.json", demo_server.dump(d))
+            self.assertEqual(json.loads(Path(d, "auth-failed.json").read_text()), {"user_info": {"auth": 0}})
+
+
 # Felder je Aktion laut Spec (Abschnitt „Demo-Server – Felder“) – jedes kommt in mindestens einem Eintrag vor.
 LIVE_FIELDS = {"num", "name", "stream_type", "stream_id", "stream_icon", "epg_channel_id", "added", "is_adult", "category_id",
                "category_ids", "custom_sid", "tv_archive", "direct_source", "tv_archive_duration"}

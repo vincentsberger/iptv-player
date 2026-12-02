@@ -11,12 +11,22 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** Lücke korrekt erkannt: null oder echter Text – nie "", nur Leerzeichen oder "null". */
 private fun String?.isNullOrFilled() = this == null || (isNotBlank() && this != "null")
+
+private val idParam = Regex("""[?&](?:vod_id|series_id|stream_id)=(\d+)""")
+
+/** Datei zur Anfrage – Schema von `demo_server.py --dump`: `<action>[-<id>].json`, ohne Aktion `login.json`. */
+private fun fileFor(url: String): String {
+    val action = FakeHttp.actionOf(url)
+    if (action == "login") return "login.json"
+    return idParam.find(url)?.let { "$action-${it.groupValues[1]}.json" } ?: "$action.json"
+}
 
 /**
  * Schickt alle Antworten des Demo-Servers (`make demo-fixtures`, Lücken und Eigenheiten echter Anbieter) durch den
@@ -34,14 +44,6 @@ class DemoServerResponsesTest {
 
     private fun fixture(name: String): String =
         checkNotNull(javaClass.getResource("/demo-server/$name")) { "Fehlt: $name – make demo-fixtures" }.readText()
-
-    private val idParam = Regex("""[?&](?:vod_id|series_id|stream_id)=(\d+)""")
-
-    private fun fileFor(url: String): String {
-        val action = FakeHttp.actionOf(url)
-        if (action == "login") return "login.json"
-        return idParam.find(url)?.let { "$action-${it.groupValues[1]}.json" } ?: "$action.json"
-    }
 
     private fun client() = XtreamClient(Account.Xtream("demo.local:8099", "demo", "demo"), FakeHttp { fixture(fileFor(it)) })
 
@@ -124,6 +126,12 @@ class DemoServerResponsesTest {
         assertTrue(items.getValue(Section.MOVIES).any { it.categoryId == orphanCategory })
         assertTrue(cats.getValue(Section.LIVE).any { it.id == emptyLiveCategory })
         assertTrue(items.getValue(Section.LIVE).any { !it.hasEpg }, "Sender ohne epg_channel_id")
+    }
+
+    @Test
+    fun authFailedFixtureIsAnError() = runTest {
+        // So antwortet der Demo-Server (wie echte Anbieter) auf Listen bei falschem Passwort – nie eine leere Liste.
+        assertEquals(WRONG_CREDENTIALS, assertFailsWith<TvException> { client().parseCategories(fixture("auth-failed.json")) }.message)
     }
 
     @Test
