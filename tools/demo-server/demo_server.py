@@ -187,6 +187,16 @@ def api(host, action, q):
     if action == "get_series":
         return [{"series_id": 2000 + k, "name": n, "category_id": c, "cover": f"{host}/img/s{k}.png", "last_modified": added(k)}
                 for k, (n, c) in enumerate(SERIES)]
+    if action == "get_vod_info":
+        # Film-Details: langer Text (Detailseite muss scrollen) und wechselnde Altersfreigaben (FSK-Zahl oder „PG-13“).
+        k = int(q.get("vod_id", ["1000"])[0]) - 1000
+        name = MOVIES[k % len(MOVIES)][0]
+        plot = " ".join(f"{name}: " + PROGRAMS[(k + i) % len(PROGRAMS)] + " – eine Geschichte über Mut, Freundschaft und"
+                        " die Frage, was am Ende wirklich zählt." for i in range(8))
+        age = {"age": ["0", "6", "12", "16", "18"][k % 5]} if k % 3 else {"mpaa_rating": "PG-13"}
+        return {"info": {"name": name, "plot": plot, "genre": "Drama, Abenteuer", "releasedate": f"{2010 + k % 15}-05-01",
+                         "rating": f"{6 + k % 4}.{k % 10}", "duration_secs": 5400 + k * 60, "director": "Demo Regie",
+                         "cast": ", ".join(f"Darsteller {i}" for i in range(1, 25)), "country": "Deutschland", **age}}
     if action == "get_series_info":
         sid = int(q.get("series_id", ["2000"])[0])
         eps = {}

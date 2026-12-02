@@ -164,11 +164,13 @@ class XtreamClient(account: Account.Xtream, private val http: HttpSource = Platf
     private fun mediaInfoOf(json: JsonObject): MediaInfo? {
         val info = json["info"] as? JsonObject ?: return null
         val date = listOf("releasedate", "releaseDate", "release_date").map { info.str(it) }.firstOrNull { it.isNotBlank() }
+        val (age, certification) = ageRatingOf(info)
         return MediaInfo(
             year = date?.take(4)?.takeIf { y -> y.length == 4 && y.all(Char::isDigit) },
             rating = info.str("rating").replace(',', '.').toDoubleOrNull(),
             durationSecs = info.str("duration_secs").toIntOrNull(),
-            age = Regex("""\d+""").find(info.str("age"))?.value?.toIntOrNull(),
+            age = age,
+            certification = certification,
             genres = info.str("genre").split(',', '/').map { it.trim() }.filter { it.isNotEmpty() },
             plot = (info.str("plot").ifBlank { info.str("description") }).trim().ifBlank { null },
             director = info.str("director").trim().ifBlank { null },
@@ -178,7 +180,7 @@ class XtreamClient(account: Account.Xtream, private val http: HttpSource = Platf
             backdrop = firstHttpUrl(info["backdrop_path"]),
             trailer = info.str("youtube_trailer").ifBlank { info.str("trailer") }.trim().ifBlank { null },
         ).takeIf {
-            it.year != null || it.ratingLabel != null || it.durationLabel != null || it.age != null || it.genres.isNotEmpty() ||
+            it.year != null || it.ratingLabel != null || it.durationLabel != null || it.fskLabel != null || it.genres.isNotEmpty() ||
                 it.plot != null || it.director != null || it.cast.isNotEmpty() || it.backdrop != null || it.trailer != null
         }
     }
@@ -308,3 +310,21 @@ private const val HTTP_FORBIDDEN = 403
 
 /** Felder, unter denen Anbieter die Handlung einer Folge liefern – in dieser Reihenfolge geprüft. */
 private val PLOT_KEYS = listOf("plot", "description", "overview")
+
+/**
+ * Altersfreigabe: Anbieter nennen das Feld unterschiedlich – das erste befüllte gilt. Zahl → FSK-Alter, sonst die
+ * Angabe wie geliefert (kurz genug für die Infozeile), sonst nichts.
+ */
+private fun ageRatingOf(info: JsonObject): Pair<Int?, String?> {
+    val raw = AGE_KEYS.map { info.str(it).trim() }.firstOrNull { it.isNotEmpty() } ?: return null to null
+    val age = AGE_NUMBER.matchEntire(raw)?.groupValues?.get(1)?.toIntOrNull()
+    return age to raw.takeIf { age == null && it.length <= MAX_CERTIFICATION_LENGTH }
+}
+
+private val AGE_KEYS = listOf("age", "mpaa_rating", "certification", "content_rating")
+
+/** Altersfreigabe als Zahl: „12“, „16+“, „FSK 18“, „ab 6“ – „PG-13“ dagegen ist keine FSK und bleibt Text. */
+private val AGE_NUMBER = Regex("""(?i)(?:FSK\s*|ab\s+)?(\d{1,2})\s*\+?""")
+
+/** Längere Angaben sind eher Beschreibungen als eine Freigabe – die passen nicht in die Infozeile. */
+private const val MAX_CERTIFICATION_LENGTH = 12
