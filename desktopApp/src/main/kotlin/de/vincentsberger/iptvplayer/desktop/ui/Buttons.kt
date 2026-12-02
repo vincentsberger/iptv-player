@@ -30,9 +30,9 @@ fun PrimaryButton(text: String, icon: ImageVector? = null, modifier: Modifier = 
 }
 
 @Composable
-fun SecondaryButton(text: String, icon: ImageVector? = null, danger: Boolean = false, onClick: () -> Unit) {
+fun SecondaryButton(text: String, icon: ImageVector? = null, danger: Boolean = false, modifier: Modifier = Modifier, onClick: () -> Unit) {
     OutlinedButton(
-        onClick, Modifier.handCursor(), shape = Corner,
+        onClick, modifier.handCursor(), shape = Corner,
         border = BorderStroke(1.dp, if (danger) Danger else Line),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = if (danger) Danger else TextColor),
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),

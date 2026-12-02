@@ -577,7 +577,6 @@ private fun UpdateSettings(vm: AppState) {
     val allowed = remember { Updater.allowed(context) }
     var checking by remember { mutableStateOf(false) }
     SettingsPanel("App") {
-        Text("Version $current", fontSize = 17.sp, fontWeight = FontWeight.Medium)
         if (!allowed) {
             Text("Updates bekommst du über den App-Store.", color = Muted, fontSize = 16.sp)
             return@SettingsPanel

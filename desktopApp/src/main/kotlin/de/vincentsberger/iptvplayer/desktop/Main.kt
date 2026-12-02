@@ -28,6 +28,7 @@ import de.vincentsberger.iptvplayer.desktop.ui.AppTheme
 import de.vincentsberger.iptvplayer.desktop.ui.desktopPalette
 import de.vincentsberger.iptvplayer.desktop.ui.PlayerScreen
 import de.vincentsberger.iptvplayer.shared.AppState
+import de.vincentsberger.iptvplayer.desktop.ui.ReleaseNotesHost
 import de.vincentsberger.iptvplayer.shared.brand.APP_NAME
 import de.vincentsberger.iptvplayer.shared.data.FileKeyValueStore
 import de.vincentsberger.iptvplayer.shared.data.FilePlaylistCache
@@ -145,6 +146,7 @@ fun main() {
                             onTitle = { playing = it },
                         )
                     }
+                    ReleaseNotesHost(app)
                 }
             } }
         }
