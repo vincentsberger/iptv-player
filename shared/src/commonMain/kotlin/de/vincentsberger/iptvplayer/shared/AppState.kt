@@ -437,7 +437,7 @@ class AppState(
 
     private fun restartLoading(forceNetwork: Boolean, showOverview: Boolean = false) {
         val acc = repo?.account ?: return
-        repo = repoFor(acc)
+        repo = repoFor(acc, store.activeAccountId ?: accountId(acc))
         sections.clear()
         epg.clear()
         startLoading(tab, forceNetwork, showOverview)

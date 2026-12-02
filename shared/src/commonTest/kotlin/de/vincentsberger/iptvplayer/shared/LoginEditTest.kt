@@ -1,6 +1,7 @@
 package de.vincentsberger.iptvplayer.shared
 
 import de.vincentsberger.iptvplayer.shared.data.Account
+import de.vincentsberger.iptvplayer.shared.data.NoPlaylistCache
 import de.vincentsberger.iptvplayer.shared.data.Section
 import de.vincentsberger.iptvplayer.shared.testing.SampleData
 import de.vincentsberger.iptvplayer.shared.testing.testAppState
@@ -61,6 +62,20 @@ class LoginEditTest {
         assertEquals(listOf(fresh.url), app.favoriteItems(Section.MOVIES).map { it.url }, "Favorit gefunden")
         assertEquals(fresh.url, app.history.single().item.url, "Weiterschauen spielt mit den neuen Zugangsdaten")
         assertTrue(app.progressOf(fresh) > 0f, "Fortschritt bleibt")
+    }
+
+    @Test
+    fun reloadAfterChangedUserNameKeepsCacheOfSameAccount() = runTest {
+        // Zwischenspeicher hängt an der Kennung des Anbieters, nicht an den Zugangsdaten – sonst liest der nächste Start den alten.
+        val cacheIds = mutableListOf<String>()
+        val app = testAppState(playlistCache = { id -> cacheIds += id; NoPlaylistCache })
+        val id = app.activeAccountId!!
+        app.editAccount(id)
+        app.login(Account.Xtream(SampleData.account.server, "neuer-name", "pass"))
+
+        cacheIds.clear()
+        app.reloadFromNetwork()
+        assertEquals(listOf(id), cacheIds)
     }
 
     @Test
