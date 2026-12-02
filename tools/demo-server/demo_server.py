@@ -515,7 +515,9 @@ def main():
 def serve():
     if not all(os.path.exists(os.path.join(HERE, f)) for f in ("vod.mp4", "live.ts")):
         print("Hinweis: Testvideos fehlen – erst ./make_videos.sh ausführen, sonst schlägt die Wiedergabe fehl.")
-    print(f"Demo-Server läuft auf Port {PORT} (Benutzer demo / Passwort {PASSWORD}{', ohne Lücken' if CLEAN else ''})")
+    # Ein eigenes Passwort (--password) nicht ausgeben – nur das bekannte Standard-Passwort.
+    password_hint = "demo" if PASSWORD == "demo" else "wie bei --password angegeben"
+    print(f"Demo-Server läuft auf Port {PORT} (Benutzer demo / Passwort {password_hint}{', ohne Lücken' if CLEAN else ''})")
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
 
 
