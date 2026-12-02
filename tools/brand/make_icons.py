@@ -76,19 +76,55 @@ def icon_svg(corner=96):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">\n{bg}\n{svg_paths(GLYPH)}\n</svg>\n'
 
 
+def rect(x, y, w, h):
+    return f"M{x},{y}H{x + w}V{y + h}H{x}Z"
+
+
+# Fernseher vom Ladebildschirm, statisch (Zustand „fertig“) im ViewBox 240 × 200 – wie `BRAND_MARK_STATIC` in der App:
+# Antenne, Gehäuse, Bild aus (leichte Tönung), Fortschrittsbalken. Sichtbar von x=18…222, y=14…194 (halbe Linienbreite).
+TV_MARK = [  # (Pfad, Füllung, Linie, Linienbreite)
+    ("M84,20L120,52L156,20", None, TEXT, 12),
+    (rrect(24, 56, 192, 132, 16), None, TEXT, 12),
+    (rect(52, 140, 81.6, 18), SIGNAL, None, 0),
+    (rect(133.6, 140, 54.4, 18), SURFACE2, None, 0),
+]
+TV_SCREEN = rect(30, 62, 180, 120)  # Bildfläche, mit FOCUS_BG zu 6 % getönt
+TV_SCREEN_ALPHA = 0.06
+
+
 def launch_logo_svg():
-    """Statisches Logo im ViewBox 240 × 200 (Gehäuse, Antenne, Bild aus, Balken) – wie `BRAND_MARK_STATIC` in der App."""
-    body = rrect(24, 56, 192, 132, 16)
+    """Statisches Logo im ViewBox 240 × 200 – für den iOS-LaunchScreen."""
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200">\n'
-            f'  <rect x="30" y="62" width="180" height="120" fill="{FOCUS_BG}" fill-opacity="0.06"/>\n'
-            f'  <path d="M84 20 L120 52 L156 20" fill="none" stroke="{TEXT}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>\n'
-            f'  <path d="{body}" fill="none" stroke="{TEXT}" stroke-width="12" stroke-linejoin="round"/>\n'
-            f'  <rect x="52" y="140" width="81.6" height="18" fill="{SIGNAL}"/>\n'
-            f'  <rect x="133.6" y="140" width="54.4" height="18" fill="{SURFACE2}"/>\n</svg>\n')
+            f'  <path d="{TV_SCREEN}" fill="{FOCUS_BG}" fill-opacity="{TV_SCREEN_ALPHA}"/>\n{svg_paths(TV_MARK)}\n</svg>\n')
+
+
+def tv_banner_parts(w, h):
+    """TV-Banner: Fernseher oben, Schriftzug „VistoPlayer“ darunter, zusammen mittig."""
+    mark_h = h * 0.44                    # sichtbare Höhe des Fernsehers
+    ms = mark_h / 180                    # 180 = sichtbare Höhe im 240er-ViewBox
+    size = h * 0.2                       # Schriftgröße
+    gap = h * 0.08
+    cap = size * 0.72                    # Versalhöhe von Archivo (für die optische Mitte)
+    top = (h - (mark_h + gap + cap)) / 2
+    mx, my = (w - 204 * ms) / 2 - 18 * ms, top - 14 * ms
+    baseline = top + mark_h + gap + cap
+    tw = wordmark(0, 0, size, NAME_LEAD + NAME_TAIL)[1]
+    tx = (w - tw) / 2
+    lead, lw = wordmark(tx, baseline, size, NAME_LEAD)
+    tail, _ = wordmark(tx + lw, baseline, size, NAME_TAIL)
+    return mx, my, ms, (lead, tail)
+
+
+def tv_banner_svg(w, h):
+    mx, my, ms, text = tv_banner_parts(w, h)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}">\n  <rect width="{w}" height="{h}" fill="{BG}"/>\n'
+            f'  <g transform="translate({mx:.2f} {my:.2f}) scale({ms:.5f})">\n'
+            f'    <path d="{TV_SCREEN}" fill="{FOCUS_BG}" fill-opacity="{TV_SCREEN_ALPHA}"/>\n{svg_paths(TV_MARK, "    ")}\n  </g>\n'
+            f'  <path d="{text[0]}" fill="{TEXT}"/>\n  <path d="{text[1]}" fill="{SIGNAL}"/>\n</svg>\n')
 
 
 def banner_parts(w, h):
-    """Zeichen links, Schriftzug rechts, zusammen mittig – für TV-Banner (320×180) und MSIX-Kachel (310×150)."""
+    """Zeichen links, Schriftzug rechts, zusammen mittig – für die MSIX-Kachel (310×150)."""
     def measure(gh):
         gs = gh / (402 - 78)           # 512er-Raster: sichtbar von y=78 bis 402, x=82 bis 430
         size = gh * 0.62
@@ -119,7 +155,9 @@ def android_paths(items, indent="        "):
     out = []
     for d, fill, stroke, width in items:
         a = f'{indent}<path android:pathData="{d}"'
-        if fill: a += f' android:fillColor="{fill}"'
+        # Ohne Füllung ausdrücklich transparent: Android 5 (Fire OS 5) füllt reine Konturen sonst grau – das Zeichen wird
+        # zur Kachel.
+        a += f' android:fillColor="{fill or "#00000000"}"'
         if stroke:
             a += (f' android:strokeColor="{stroke}" android:strokeWidth="{width}"'
                   ' android:strokeLineCap="round" android:strokeLineJoin="round"')
@@ -141,12 +179,14 @@ def android_icon():
 
 
 def android_banner():
-    gx, gy, gs, text = banner_parts(320, 180)
+    mx, my, ms, text = tv_banner_parts(320, 180)
+    tint = "#" + f"{round(TV_SCREEN_ALPHA * 255):02X}" + FOCUS_BG[1:]
     return (HEAD + '<vector xmlns:android="http://schemas.android.com/apk/res/android"\n'
             '    android:width="320dp" android:height="180dp"\n    android:viewportWidth="320" android:viewportHeight="180">\n'
             f'    <path android:pathData="M0,0h320v180h-320z" android:fillColor="{BG}" />\n'
-            f'    <group android:translateX="{gx:.2f}" android:translateY="{gy:.2f}" android:scaleX="{gs:.5f}" android:scaleY="{gs:.5f}">\n'
-            f'{android_paths(GLYPH, "        ")}\n    </group>\n'
+            f'    <group android:translateX="{mx:.2f}" android:translateY="{my:.2f}" android:scaleX="{ms:.5f}" android:scaleY="{ms:.5f}">\n'
+            f'        <path android:pathData="{TV_SCREEN}" android:fillColor="{tint}" />\n'
+            f'{android_paths(TV_MARK, "        ")}\n    </group>\n'
             f'    <path android:pathData="{text[0]}" android:fillColor="{TEXT}" />\n'
             f'    <path android:pathData="{text[1]}" android:fillColor="{SIGNAL}" />\n</vector>\n')
 
@@ -170,7 +210,7 @@ def write(rel, text):
 
 def main():
     write("docs/brand/icon.svg", icon_svg())
-    write("docs/brand/banner.svg", banner_svg(320, 180))
+    write("docs/brand/banner.svg", tv_banner_svg(320, 180))
     write("androidApp/src/main/res/drawable/ic_launcher.xml", android_icon())
     write("androidApp/src/main/res/drawable/banner.xml", android_banner())
 
