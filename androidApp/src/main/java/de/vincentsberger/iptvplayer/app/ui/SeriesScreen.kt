@@ -32,6 +32,7 @@ import de.vincentsberger.iptvplayer.shared.isOpenDownload
 import de.vincentsberger.iptvplayer.shared.episodeMeta
 import de.vincentsberger.iptvplayer.shared.nextUpPosition
 import de.vincentsberger.iptvplayer.shared.data.EpisodeDetail
+import de.vincentsberger.iptvplayer.shared.data.MediaInfo
 import de.vincentsberger.iptvplayer.shared.data.Season
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -101,6 +102,7 @@ fun SeriesScreen(vm: AppState, series: Item) {
 
     Box(Modifier.fillMaxSize()) {
         KeyHintBar(Modifier.align(Alignment.BottomStart).zIndex(1f))
+        if (infoOpen) vm.seriesInfoFor(series)?.let { SeriesInfoOverlay(series.name, seriesFacts(seasons, it), it) { infoOpen = false } }
         Column(Modifier.fillMaxSize().padding(top = if (plotFocused) 56.dp else 34.dp)) {
             // Sparmodus: Kopf wechselt die Größe ohne Animation.
             Column(Modifier.padding(horizontal = 64.dp).then(if (lowEnd) Modifier else Modifier.animateContentSize())) {
@@ -231,6 +233,11 @@ fun SeriesScreen(vm: AppState, series: Item) {
 
 /** Vorschaubild einer Folge – klein genug, dass auf 960 × 540 dp knapp drei Folgen untereinander passen. */
 private val EpisodeThumb = DpSize(180.dp, 101.dp)
+
+/** Zusatzzeile der Ebene „ganze Beschreibung“: „2 Staffeln · 7 Folgen · 2017 · Krimi · ★ 8,4“ – nur, was vorhanden ist. */
+internal fun seriesFacts(seasons: List<Season>, info: MediaInfo?): String =
+    listOfNotNull(seasons.takeIf { it.isNotEmpty() }?.let(::seasonCountLabel), info?.year, info?.genresLabel, info?.ratingLabel?.let { "★ $it" })
+        .joinToString(" · ")
 
 /** „2 Staffeln · 7 Folgen“ */
 private fun seasonCountLabel(seasons: List<Season>): String =

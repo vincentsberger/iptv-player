@@ -9,7 +9,9 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertWidthIsEqualTo
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.isFocused
@@ -254,6 +256,40 @@ class SeriesScreenTest {
         show(seriesState(LONG_PLOT)) { it.saveProgress(ep5, 120_000, 600_000) }
         rule.onNodeWithTag("episode:4").assertIsFocused().assertIsDisplayed()
         assertFalse(rule.hasText("Mehr"))
+    }
+
+    /** Von der ersten Folge über die Staffelwahl zur Beschreibung und OK. */
+    private fun openFullDescription() {
+        press(Key.DirectionUp)
+        press(Key.DirectionUp)
+        press(Key.DirectionCenter)
+    }
+
+    @Test
+    fun okOnPlotOpensFullDescription() {
+        show(seriesState(LONG_PLOT))
+        openFullDescription()
+        rule.onNodeWithTag("seriesinfo:close").assertIsFocused()
+        rule.onNode(hasText(LONG_PLOT) and hasAnyAncestor(hasTestTag("seriesinfo:text"))).assertExists()
+        assertTrue(rule.hasText("2 Staffeln · 7 Folgen · 2017 · Krimi"))
+    }
+
+    @Test
+    fun backClosesOnlyTheLayer() {
+        show(seriesState(LONG_PLOT))
+        openFullDescription()
+        InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        rule.waitForIdle()
+        rule.onAllNodesWithTag("seriesinfo:close").assertCountEquals(0)
+        rule.onNodeWithTag("series:plot").assertIsFocused()
+    }
+
+    @Test
+    fun longTextKeepsCloseVisible() {
+        show(seriesState(LONG_PLOT.repeat(4)))
+        openFullDescription()
+        rule.onNodeWithTag("seriesinfo:close").assertIsDisplayed()
+        assertTrue(rule.hasText("▲▼ blättern"))
     }
 
     private companion object {
