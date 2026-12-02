@@ -376,6 +376,11 @@ class Storage(private val kv: KeyValueStore) {
         set(v) = kv.putString("updateCheck", if (v) null else "0")
 
     /** Zeitpunkt der letzten Update-Suche (ms). */
+    /** Version, deren „Was ist neu“ zuletzt gezeigt (oder bewusst übersprungen) wurde – je Gerät, nicht je Profil. */
+    var lastSeenVersion: String?
+        get() = kv.getString("lastSeenVersion")
+        set(v) = kv.putString("lastSeenVersion", v)
+
     var lastUpdateCheck: Long
         get() = kv.getString("lastUpdateCheck")?.toLongOrNull() ?: 0
         set(v) = kv.putString("lastUpdateCheck", v.toString())

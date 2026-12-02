@@ -37,7 +37,9 @@ import de.vincentsberger.iptvplayer.app.ui.LoginScreen
 import de.vincentsberger.iptvplayer.app.ui.PlayerScreen
 import de.vincentsberger.iptvplayer.app.ui.MovieScreen
 import de.vincentsberger.iptvplayer.app.ui.SeriesScreen
+import de.vincentsberger.iptvplayer.app.ui.ReleaseNotesLayer
 import de.vincentsberger.iptvplayer.shared.AppState
+import de.vincentsberger.iptvplayer.shared.Device
 import de.vincentsberger.iptvplayer.shared.Screen
 import de.vincentsberger.iptvplayer.shared.data.AndroidKeyValueStore
 import de.vincentsberger.iptvplayer.shared.data.AndroidPlaylistCache
@@ -47,6 +49,8 @@ import de.vincentsberger.iptvplayer.shared.data.Storage
 class AppHolder(app: Application) : AndroidViewModel(app) {
     val state = AppState(Storage(AndroidKeyValueStore.secure(app)), playlistCache = { AndroidPlaylistCache.forAccount(app, it) }, prewarm = Dispatchers.Default)
         .also { it.adoptNewestFirst(); it.adoptThemeDefault() } // frühere Einstellungen übernehmen (Sortierung, Farbthema)
+        // Nach einem Update einmal „Was ist neu“ (Ebene über der Startseite) oder, bei reinen Fehlerbehebungen, ein kurzer Hinweis.
+        .also { s -> s.checkWhatsNew(Updater.currentVersion(app), Device.TV)?.let(Feedback::show) }
     override fun onCleared() = state.close()
 }
 
@@ -143,6 +147,7 @@ class MainActivity : ComponentActivity() {
                         is Screen.Player -> PlayerScreen(vm, s.items, s.index, s.startPosition, onBack = vm::back)
                     }
                 }
+                ReleaseNotesLayer(vm)
             } }
         }
     }

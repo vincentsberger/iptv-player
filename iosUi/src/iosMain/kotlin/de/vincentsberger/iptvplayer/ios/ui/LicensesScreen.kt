@@ -1,5 +1,7 @@
 package de.vincentsberger.iptvplayer.ios.ui
 
+import de.vincentsberger.iptvplayer.shared.Device
+import de.vincentsberger.iptvplayer.shared.OpenSourceLicenses
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,7 +23,7 @@ import platform.Foundation.NSString
 import platform.Foundation.NSUTF8StringEncoding
 import platform.Foundation.stringWithContentsOfFile
 
-/** LGPL-Hinweise für MobileVLCKit und die App selbst – liegen als Texte im App-Bundle. */
+/** Open-Source-Bibliotheken der App, dann die LGPL-Hinweise für MobileVLCKit und die App selbst (Texte im App-Bundle). */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun LicensesScreen(onBack: () -> Unit) {
@@ -30,6 +32,11 @@ fun LicensesScreen(onBack: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         ScreenHeader("Lizenzen", onBack)
         Column(Modifier.verticalScroll(rememberScrollState()).windowInsetsPadding(WindowInsets.navigationBars).padding(20.dp)) {
+            // Erst die Übersicht aller Bibliotheken, darunter die Volltexte, die die LGPL verlangt.
+            OpenSourceLicenses.forDevice(Device.IPHONE).forEach {
+                Text("${it.name} · ${it.license}", fontSize = 14.sp)
+                Text(it.url, color = Muted, fontSize = 12.sp, modifier = Modifier.padding(bottom = 10.dp))
+            }
             texts.forEach { Text(it, color = Muted, fontSize = 12.sp, fontFamily = Mono, modifier = Modifier.padding(bottom = 24.dp)) }
         }
     }

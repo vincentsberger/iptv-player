@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.vincentsberger.iptvplayer.shared.AppState
+import de.vincentsberger.iptvplayer.shared.DeviceNotes
 import de.vincentsberger.iptvplayer.shared.UpdatePlatform
 import kotlinx.coroutines.launch
 
@@ -49,7 +50,6 @@ internal fun UpdateSettings(app: AppState) {
     var checking by remember { mutableStateOf(false) }
     var upToDate by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Version ${appVersion.ifEmpty { "(Entwicklung)" }}", color = TextColor)
         if (isStoreBuild) {
             Text(STORE_UPDATES_TEXT, color = Muted)
             return@Column
@@ -57,6 +57,7 @@ internal fun UpdateSettings(app: AppState) {
         val update = app.availableUpdate
         if (update != null) {
             Text("Version ${update.version} ist verfügbar.", color = TextColor)
+            update.notes?.let { UpdatePreview(it) }
             PrimaryButton("Download-Seite öffnen", Icons.Rounded.SystemUpdate) { openInBrowser(update.pageUrl) }
         } else {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -93,3 +94,14 @@ internal fun UpdateHint(version: String, onOpen: () -> Unit) {
 
 /** Welche Release-Datei für diese PC-App zählt (.msi unter Windows, sonst .deb). */
 internal val DesktopUpdates = UpdatePlatform.desktop(System.getProperty("os.name").orEmpty())
+
+/** Vorschau im Update-Hinweis: höchstens fünf Punkte der angebotenen Version für den PC. */
+@Composable
+private fun UpdatePreview(notes: DeviceNotes) {
+    val points = notes.new + notes.improved + notes.fixed
+    Kicker("Das ist neu")
+    points.take(PREVIEW_POINTS).forEach { Text("•  $it", color = TextSoft, fontSize = 14.sp) }
+    if (points.size > PREVIEW_POINTS) Text("… und weitere", color = Muted, fontSize = 13.sp)
+}
+
+private const val PREVIEW_POINTS = 5

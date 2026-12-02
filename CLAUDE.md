@@ -57,9 +57,11 @@ iOS-`PRODUCT_NAME`) heißen bewusst weiter wie früher – sonst Abmeldung bzw. 
 
 ## Release
 
-1. `appVersion` in `gradle.properties` anheben, Commit `Version X.Y.Z` auf master.
+1. `appVersion` in `gradle.properties` anheben und Eintrag in `CHANGELOG.md` (Claude entwirft ihn in Nutzersprache aus
+   `tools/release/draft-changelog.sh`, Vincent gibt frei), beides im Commit `Version X.Y.Z` auf master; `make release-check`.
+   Die Release-Notizen entstehen daraus (`tools/release/release-notes.py`) – nie Installationsanleitung hineinschreiben, die steht im README.
 2. `git tag vX.Y.Z && git push origin master vX.Y.Z` → `release.yml` baut **TV-App und PC** (nur was sich seit dem
-   vorigen Tag geändert hat: APK, .deb, .msi), prüft das Signaturzertifikat, schreibt die Notizen aus den PRs.
+   vorigen Tag geändert hat: APK, .deb, .msi), prüft das Signaturzertifikat, schreibt die Notizen aus `CHANGELOG.md`.
    **iOS baut der Tag-Lauf nie** (macOS-Runner wartet oft lange und hielte das Release auf) – bei geändertem
    iPhone-Code steht ein Hinweis im Lauf.
 3. iPhone nachliefern, **erst wenn Lauf 2 fertig ist** (nie parallel – sonst legen zwei Läufe dasselbe Release an):

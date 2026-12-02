@@ -22,7 +22,7 @@ LOGIN_USER   ?= demo
 LOGIN_PASS   ?= demo
 
 .DEFAULT_GOAL := help
-.PHONY: help test compile lint check desktop emulator emulator-stop tv tv-releases tv-login tv-start tv-uninstall tv-test logcat demo icons
+.PHONY: help test compile lint check release-check desktop emulator tv tv-releases tv-login tv-start tv-uninstall tv-test logcat demo icons
 
 help: ## Diese Übersicht
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  \033[1m%-13s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -39,6 +39,9 @@ lint: ## Statische Analyse (detekt)
 	./gradlew detekt
 
 check: test compile lint ## Alles vor einem PR: test + compile + lint
+
+release-check: ## CHANGELOG-Eintrag für appVersion prüfen (vor dem Release-Tag)
+	python3 tools/release/release-notes.py check "$$(grep '^appVersion=' gradle.properties | cut -d= -f2)"
 
 # ---------- PC ----------
 

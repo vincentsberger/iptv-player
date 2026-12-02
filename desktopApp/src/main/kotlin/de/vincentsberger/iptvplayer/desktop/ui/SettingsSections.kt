@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.vincentsberger.iptvplayer.shared.AppState
+import de.vincentsberger.iptvplayer.shared.brand.APP_NAME
 import de.vincentsberger.iptvplayer.shared.ColorTheme
 import de.vincentsberger.iptvplayer.shared.data.HistoryEntry
 import de.vincentsberger.iptvplayer.shared.data.Section
@@ -148,12 +149,12 @@ internal fun AppSettings(app: AppState) {
     ColorThemeChoice(app)
     SettingsSubheading("Updates", "updates")
     UpdateSettings(app)
+    SettingsSubheading("Neuigkeiten", "news")
+    NewsSettings(app)
     SettingsSubheading("Tastenkürzel", "shortcuts")
     ShortcutList()
-    Text(
-        "Wiedergabe mit VLC (libVLC, LGPL) · Diese App enthält keine Inhalte.",
-        color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 12.dp),
-    )
+    SettingsSubheading("Über $APP_NAME", "about")
+    AboutSettings()
 }
 
 /** „Bandbreite begrenzen“ als Chips (Aus / 10 / 20 / 30 Mbit/s), je Gerät; wirkt sofort. */

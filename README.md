@@ -59,7 +59,8 @@ der bisherige Download-Link funktioniert weiter.
 - **Profile** für mehrere Personen mit eigenen Favoriten, eigenem Verlauf und eigenem **Farbthema** (TV und PC:
   Nachtblau & Petrol als Standard, Anthrazit & Bernstein, Schiefer & Eisblau, OLED-Schwarz)
 - **Länderfilter** für Live TV (z. B. nur DE/AT/CH), Schlaf-Timer, Kategorien ausblenden, A–Z-Sortierung, „endet um“-Anzeige, beschleunigtes Spulen
-- **Updates direkt aus der App** (selbst installierte Versionen)
+- **Updates direkt aus der App** (selbst installierte Versionen) – mit Vorschau, was die neue Version bringt, und
+  einmal **„Was ist neu“** nach dem Update; alle Änderungen im Versionsverlauf und in [`CHANGELOG.md`](CHANGELOG.md)
 
 **Am PC (Windows/Linux)**
 - Gleiche Daten und Logik, Oberfläche für Maus und Tastatur, Wiedergabe über VLC
@@ -120,6 +121,8 @@ Anmeldung und Einstellungen bleiben erhalten.
 **Ohne Installation (portabel):** `VistoPlayer-*-windows-portable.zip` entpacken und `VistoPlayer\VistoPlayer.exe` starten –
 keine Adminrechte nötig, VLC ist ebenfalls enthalten. Anmeldung und Einstellungen liegen wie beim Installer
 verschlüsselt unter `%APPDATA%\FreeIPTVPlayer` und gehören zum Windows-Benutzer, nicht zum Ordner.
+
+`VistoPlayer-*.msix` im Release (falls vorhanden) ist nur für den Microsoft Store gedacht und lässt sich so nicht installieren.
 
 Selbst bauen: siehe [Entwicklung](#entwicklung) und [`docs/PUBLISHING.md`](docs/PUBLISHING.md) (MSI und Microsoft-Store-Paket).
 
@@ -217,9 +220,16 @@ Sendern, Filmen, Serien und Testvideos mit mehreren Ton- und Untertitelspuren.
 Ein Release entsteht automatisch, sobald ein Versions-Tag gepusht wird:
 
 ```bash
-# appVersion in gradle.properties anheben und committen, dann:
+# appVersion in gradle.properties anheben, Eintrag in CHANGELOG.md schreiben, beides zusammen committen, dann:
+make release-check
 git tag v1.4.0 && git push origin v1.4.0
 ```
+
+**Release-Notizen** entstehen aus [`CHANGELOG.md`](CHANGELOG.md): je Version eine Kurzfassung und je Gerät
+(Fire TV / Android TV, PC, iPhone) *Neu*, *Verbessert* und *Behoben*, dazu optional *Bekannte Probleme* und *Danke*.
+Dieselbe Datei steckt in den Apps – sie zeigen nach einem Update einmal „Was ist neu“ und unter *Einstellungen → App*
+den Versionsverlauf. Den Entwurf liefert [`tools/release/draft-changelog.sh`](tools/release/draft-changelog.sh) (alle seit dem
+letzten Tag gemergten PRs). Ohne Eintrag für die Version bricht schon die CI auf `master` ab, spätestens der Release-Lauf.
 
 Der Workflow [`release.yml`](.github/workflows/release.yml) prüft Tag und Version und stellt sicher, dass die CI
 (Linux und Windows) für genau diesen Commit grün ist – war sie es auf `master` schon, wird sie nicht wiederholt.
@@ -232,7 +242,8 @@ mit dem vorigen Tag: Änderungen nur in `iosApp/`/`iosUi/` bauen nur die `.ipa`,
 Release aus dem vorigen – mit ihrer alten Version im Namen (`VistoPlayer-2.7.0.apk` in Release 2.8.0). Ausnahme ist
 die `.ipa`: Sie liegt nur im Release ihrer Version, die SideStore-Quelle und der Release-Text verweisen sonst auf die vorige. TV- und PC-App
 lesen ihre Version aus diesem Namen und melden deshalb kein Update, wenn sich für sie nichts geändert hat. Die
-Release-Notizen nennen, was neu gebaut und was übernommen wurde. Scheitert nur der iPhone-Bau, gilt weiter die `.ipa` des
+Release-Notizen schreiben bei übernommenen Geräten „Keine Änderungen – es bleibt bei Version …“; steht für ein
+übernommenes Gerät doch etwas im Eintrag, bricht der Lauf ab, bevor gebaut wird. Scheitert nur der iPhone-Bau, gilt weiter die `.ipa` des
 vorigen Releases. Von Hand (z. B. alles neu bauen): *Actions → Release → Run workflow*, den Tag wählen und bei
 „platforms“ `all` oder z. B. `android ios` eintragen. Vorab prüfen: `tools/release/plan-platforms.sh v1.8.0`.
 

@@ -1,5 +1,5 @@
 # Release bei einem Versions-Tag:
-#   1. appVersion in gradle.properties anheben und committen
+#   1. appVersion in gradle.properties anheben, Eintrag in CHANGELOG.md (daraus entsteht der Release-Text), committen
 #   2. git tag v1.3.0 && git push origin v1.3.0
 #      oder am Handy auf github.com: Releases → Draft a new release → neuer Tag v1.3.0 → Publish
 # Baut die signierte TV-App (APK), das Linux-Paket (.deb), den Windows-Installer (.msi), das MSIX für den Microsoft Store
@@ -46,6 +46,9 @@ jobs:
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
+      # Ohne Eintrag in CHANGELOG.md kein Release – die Notizen entstehen daraus (tools/release/release-notes.py).
+      - name: CHANGELOG-Eintrag vorhanden?
+        run: python3 tools/release/release-notes.py check "$(grep '^appVersion=' gradle.properties | cut -d= -f2)"
 
   # Welche Plattformen werden neu gebaut? (siehe Kopf und tools/release/plan-platforms.sh)
   plan:
@@ -78,6 +81,12 @@ jobs:
           fi
           echo "$plan"
           { echo "$plan"; echo "ios_pending=$pending"; } >> "$GITHUB_OUTPUT"
+          # Übernommenes Gerät mit Änderungen im Eintrag → abbrechen, bevor gebaut wird. Nur im Tag-Lauf: Im Nachlauf
+          # (platforms=ios) stammen TV und PC aus dem Release dieses Tags und gelten als neu gebaut.
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            python3 tools/release/release-notes.py check "${GITHUB_REF_NAME#v}" \
+              --plan "$(echo "$plan" | grep -E '^(android|desktop|ios)=' | paste -sd,),ios_pending=$pending"
+          fi
 
   # Die komplette CI (Linux + Windows) für genau den getaggten Commit – gebaut wird erst, wenn sie grün ist.
   # Der Tag zeigt fast immer auf einen master-Commit, den die CI schon grün getestet hat – dann nicht noch einmal
@@ -325,6 +334,8 @@ jobs:
       && (needs.plan.outputs.desktop != 'true' || (needs.linux.result == 'success' && needs.windows.result == 'success')) }}
     runs-on: ubuntu-latest
     steps:
+      # CHANGELOG.md und tools/release/release-notes.py für den Release-Text – vor dem Herunterladen, Checkout leert das Verzeichnis.
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         continue-on-error: true # ein reines iPhone-Release mit gescheitertem Bau hat gar keine Artefakte
         with:
@@ -345,8 +356,9 @@ jobs:
             if compgen -G "assets/$1" > /dev/null; then echo "$2" >> built.txt; return; fi
             # Zuerst aus dem schon bestehenden Release dieses Tags (zweiter Lauf, z. B. nur iOS): Sonst ersetzte die
             # Datei des vorigen Tags die gerade veröffentlichte, und „VistoPlayer.apk“ zeigte wieder auf die alte
-            # Version – die Apps meldeten kein Update mehr (so geschehen bei 2.1.0). Im ersten Lauf gebaut = neu.
-            if from "$GITHUB_REF_NAME" "$1"; then echo "$2" >> built.txt; return; fi
+            # Version – die Apps meldeten kein Update mehr (so geschehen bei 2.1.0). Mit Dateinamen: Ob neu gebaut oder im
+            # Tag-Lauf übernommen, entscheidet release-notes.py an der Version darin.
+            if from "$GITHUB_REF_NAME" "$1"; then echo "$2 ($(basename "$(compgen -G "assets/$1" | head -1)"))" >> built.txt; return; fi
             [ "$3" = nur-diese-version ] && return
             if [ -n "$PREVIOUS" ] && from "$PREVIOUS" "$1"; then
               echo "$2 ($(basename "$(compgen -G "assets/$1" | head -1)"))" >> kept.txt
@@ -439,54 +451,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.version.outputs.version }}
         run: |
-          {
-            echo "<!-- release-plan:start -->"
-            built=$(paste -sd, built.txt | sed 's/,/, /g')
-            echo "**Neu gebaut:** ${built:-nichts}"
-            if [ -s kept.txt ]; then
-              echo
-              echo "**Unverändert übernommen:** $(paste -sd, kept.txt | sed 's/,/, /g') – Apps ab dieser Version melden dafür kein Update."
-            fi
-            if [ -s ios.md ]; then echo; cat ios.md; fi
-            echo
-          } > plan.md
-          cat > notes.md <<'EOF'
-          ## Installieren
-
-          **Fire TV / Android TV:** In der App „Downloader“ diese Adresse eingeben:
-          `https://github.com/vincentsberger/iptv-player/releases/latest/download/VistoPlayer.apk`
-          Ab Version 1.4.0 aktualisiert sich die App auch selbst (Einstellungen → App).
-
-          **Linux (Debian/Ubuntu):** VLC wird für die Wiedergabe gebraucht:
-          ```
-          sudo apt install vlc ./vistoplayer_*_amd64.deb
-          ```
-
-          **iPhone (Vorabversion):** `VistoPlayer-*.ipa` ist unsigniert und wird per Sideloading installiert –
-          Anleitung: https://github.com/vincentsberger/iptv-player/blob/master/docs/IOS.md
-
-          **Windows 10/11:** `VistoPlayer-*.msi` ausführen – die Wiedergabe-Engine (VLC) ist enthalten,
-          eine eigene VLC-Installation ist nicht nötig. Der Installer ist nicht signiert: Bei der SmartScreen-Warnung „Weitere Informationen → Trotzdem ausführen“ wählen.
-          Ohne Installation: `VistoPlayer-*-windows-portable.zip` entpacken und `VistoPlayer\VistoPlayer.exe` starten.
-          `VistoPlayer-*.msix` (falls vorhanden) ist nur für den Microsoft Store gedacht und lässt sich so nicht installieren.
-          EOF
-          echo "<!-- release-plan:end -->" >> notes.md
-          { cat plan.md; cat notes.md; } > notes-full.md && mv notes-full.md notes.md
-          # Release schon da (z. B. am Handy über „Draft a new release“ angelegt, was den Tag erzeugt)?
-          # Dann nur Dateien anhängen und die Installationshinweise vor den vorhandenen Text setzen.
+          # Der Text entsteht vollständig aus CHANGELOG.md am Tag (dieselbe Fassung, die in den Apps steckt) – auch im
+          # Nachlauf für das iPhone. Ein von Hand geschriebener Release-Text wird dabei ersetzt; Korrekturen erst nach dem
+          # iOS-Nachlauf von Hand auf GitHub und zusätzlich in CHANGELOG.md auf master. Installationshinweise stehen im README.
+          python3 tools/release/release-notes.py render "$VERSION" \
+            --built built.txt --kept kept.txt --ios ios.md --assets assets > notes.md
+          cat notes.md
+          # Release schon da (zweiter Lauf, oder am Handy über „Draft a new release“ angelegt, was den Tag erzeugt)?
+          # Dann Dateien abgleichen und den Text ersetzen.
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json body -q .body > existing.md
-            # Zweiter Lauf: den Teil des ersten Laufs ersetzen statt ihn doppelt zu führen. Ohne Marken (Releases vor
-            # 2.3.1) beginnt er mit „**Neu gebaut:**“ und reicht bis vor die erzeugten Notizen („## What's Changed“).
-            python3 - <<'PY'
-          import re
-          body = open("existing.md").read()
-          body = re.sub(r"<!-- release-plan:start -->.*?<!-- release-plan:end -->\n*", "", body, flags=re.S)
-          if body.startswith("**Neu gebaut:**") and "## What's Changed" in body:
-              body = body[body.index("## What's Changed"):]
-          open("existing.md", "w").write(body)
-          PY
-            { cat notes.md; echo; cat existing.md; } > combined.md
             # assets/ ist der vollständige Satz. --clobber ersetzt nur gleichnamige Dateien: Eine übernommene Datei mit
             # alter Version im Namen (z. B. VistoPlayer-2.7.0.ipa nach dem iOS-Nachlauf) bliebe sonst neben der neuen liegen.
             gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' |
@@ -499,11 +472,10 @@ jobs:
             gh release upload "$GITHUB_REF_NAME" assets/* --repo "$GITHUB_REPOSITORY" --clobber
             gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
               --title "VistoPlayer $VERSION" \
-              --notes-file combined.md
+              --notes-file notes.md
           else
             gh release create "$GITHUB_REF_NAME" assets/* \
               --repo "$GITHUB_REPOSITORY" \
               --title "VistoPlayer $VERSION" \
-              --notes-file notes.md \
-              --generate-notes
+              --notes-file notes.md
           fi

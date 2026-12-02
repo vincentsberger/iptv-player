@@ -50,6 +50,7 @@ Noch nicht entschieden. Größere Vorhaben warten auf Bedarf (Rückmeldung gern 
 - **Live-TV pausieren und zurückspulen** (TV · PC) – ein Zwischenspeicher für den laufenden Sender.
 - **Bild-in-Bild** (TV · PC · iPhone) – Sender in einem kleinen Fenster weiterlaufen lassen.
 - **Aufnahme** (TV · PC) – Sendungen aus dem Programm aufnehmen und später ansehen.
+- **Testversionen** (TV · PC · iPhone) – ein Vorab-Kanal für Tester, die neue Versionen vor allen anderen bekommen.
 - **Mehrere Sender gleichzeitig** (TV · PC) – z. B. vier Spiele nebeneinander; hängt an der Verbindungszahl des Anbieters.
 - **AirPlay** (iPhone) – Wiedergabe auf Apple TV oder AirPlay-Fernseher.
 - **„Verbindung prüfen“** (TV · PC) – im Statistik-Panel: Leitung (Vergleich mit neutralem CDN, nur auf Knopfdruck),

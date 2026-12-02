@@ -128,4 +128,48 @@ class UpdatesTest {
     fun networkErrorsMeanNoUpdate() = runTest {
         assertNull(Updates.newerThan("1.0.0", http = FakeHttp { error("offline") }))
     }
+
+    // ---------- Vorschau: was bringt das angebotene Update? ----------
+
+    private fun releaseJson(tag: String, apk: String, body: String) = """{"tag_name":"v$tag","html_url":"https://example.org/v$tag","body":"$body",
+        "assets":[{"name":"VistoPlayer-$apk.apk","browser_download_url":"https://example.org/$apk.apk"}]}"""
+
+    private val tvBody = """Kurzfassung.\n\n### Fire TV / Android TV\n#### Neu\n- Vorschau im Update-Hinweis\n\n### PC (Windows/Linux)\nKeine Änderungen."""
+
+    @Test
+    fun notesFromBodyWhenOwnFileIsCurrent() = runTest {
+        val http = FakeHttp { releaseJson("2.7.0", "2.7.0", tvBody) }
+        val update = Updates.newerThan("2.6.0", UpdatePlatform.ANDROID, http)
+        assertEquals(listOf("Vorschau im Update-Hinweis"), update?.notes?.new)
+        assertEquals(1, http.requests.size)
+    }
+
+    @Test
+    fun notesFromTagReleaseWhenOwnFileIsKept() = runTest {
+        val http = FakeHttp { url ->
+            if (url.endsWith("/releases/tags/v2.7.0")) releaseJson("2.7.0", "2.7.0", tvBody)
+            else releaseJson("2.8.0", "2.7.0", """### Fire TV / Android TV\nKeine Änderungen – es bleibt bei Version 2.7.0.""")
+        }
+        val update = Updates.newerThan("2.6.0", UpdatePlatform.ANDROID, http)
+        assertEquals("2.7.0", update?.version)
+        assertEquals(listOf("Vorschau im Update-Hinweis"), update?.notes?.new)
+    }
+
+    @Test
+    fun secondCallFailsKeepsUpdate() = runTest {
+        val http = FakeHttp { url ->
+            if (url.contains("/tags/")) error("offline") else releaseJson("2.8.0", "2.7.0", "")
+        }
+        val update = Updates.newerThan("2.6.0", UpdatePlatform.ANDROID, http)
+        assertEquals("2.7.0", update?.version)
+        assertNull(update?.notes)
+    }
+
+    @Test
+    fun oldBodyWithoutSectionsGivesNull() = runTest {
+        val old = """## Installieren\n\n**Fire TV / Android TV:** In der App „Downloader“ diese Adresse eingeben"""
+        val update = Updates.newerThan("2.6.0", UpdatePlatform.ANDROID, FakeHttp { releaseJson("2.7.0", "2.7.0", old) })
+        assertEquals("2.7.0", update?.version)
+        assertNull(update?.notes)
+    }
 }

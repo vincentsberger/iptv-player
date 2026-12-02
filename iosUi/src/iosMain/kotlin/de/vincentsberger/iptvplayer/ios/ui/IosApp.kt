@@ -23,6 +23,7 @@ import coil3.network.ktor3.KtorNetworkFetcherFactory
 import de.vincentsberger.iptvplayer.ios.ui.player.PlayerEngine
 import de.vincentsberger.iptvplayer.ios.ui.player.PlayerScreen
 import de.vincentsberger.iptvplayer.shared.AppState
+import de.vincentsberger.iptvplayer.shared.Device
 import de.vincentsberger.iptvplayer.shared.Screen
 import de.vincentsberger.iptvplayer.shared.data.IosKeyValueStore
 import de.vincentsberger.iptvplayer.shared.data.IosPlaylistCache
@@ -37,6 +38,8 @@ fun IosApp(newPlayer: () -> PlayerEngine) {
     val app = remember {
         AppState(Storage(IosKeyValueStore()), playlistCache = { IosPlaylistCache.forAccount(it) }, prewarm = Dispatchers.Default)
             .also { it.adoptNewestFirst() } // früheren Schalter „neueste zuerst“ in die Sortier-Leiste übernehmen
+            // Nach einem Update einmal „Was ist neu“ (Blatt) oder, bei reinen Fehlerbehebungen, ein kurzer Hinweis.
+            .also { s -> appVersion().takeIf { it != "?" }?.let { s.checkWhatsNew(it, Device.IPHONE) }?.let { Feedback.show(it) } }
     }
     setSingletonImageLoaderFactory { ctx -> ImageLoader.Builder(ctx).components { add(KtorNetworkFetcherFactory()) }.build() }
     // Lange im Hintergrund (> 1 h) zählt als neuer Start: Listen frisch laden, Startseite.
@@ -60,6 +63,7 @@ fun IosApp(newPlayer: () -> PlayerEngine) {
             }
             }
             ContextMenuHost(app)
+            ReleaseNotesSheet(app)
             // Rückmeldungen über allem, oberhalb der Tab-Leiste.
             // 96 pt über dem unteren Rand wie im Entwurf: Sicherheitsabstand (34) + 62.
             FeedbackHost(Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing).padding(bottom = 62.dp))
