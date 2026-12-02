@@ -28,10 +28,10 @@ ohne neue Geräte optisch schlechter zu stellen.
 
 ### Teil A – für alle Geräte (unsichtbar)
 
-- **Stabile Keys** in `ContentRow` (`items(items.size)` → Key je Karte), ebenso `ProgrammePanel`, `SeriesScreen`-Folgen.
-- **Tastenhinweise:** `keyHints` schreibt den Zustand nur, wenn sich die Hinweise tatsächlich ändern (Vergleich vor dem
-  Setzen; `KeyHint` ist data class). Zwischen zwei Karten derselben Art passiert dann nichts. `composed` durch
-  `Modifier.Node` oder ein `remember`-freies `onFocusChanged` ersetzen, wo es ohne Verhaltensänderung geht.
+- **Tastenhinweise:** `keyHints` nutzt `composed` – je Karte eigene Composition-Arbeit. Umbau auf `Modifier.Node`
+  (`CompositionLocalConsumerModifierNode` liest `LocalKeyHints`), Verhalten gleich.
+  *Geprüft und verworfen:* Gleichheitsprüfung vor dem Setzen – `mutableStateOf` vergleicht schon strukturell, gleiche
+  Hinweise lösen keinen Neuaufbau aus. Keys für `ContentRow` – bei unveränderlichen Reihen ohne Wirkung.
 - **Hintergrund** (`DepthBackground`): drei Vollbild-Ebenen → ein `drawBehind` mit gecachten Brushes
   (`drawWithCache`), optisch identisch.
 - **Dauer-Animationen** (Live-Punkt, Schimmer, Spinner, Logo): Alpha/Rotation nur in der Zeichenphase lesen
@@ -40,7 +40,8 @@ ohne neue Geräte optisch schlechter zu stellen.
   Speicher-Cache-Anteil dort kleiner. (Überblendung ist in Coil 2 standardmäßig aus – nichts zu tun.)
 - **Baseline Profile** für Fire OS 6/7 (API 24+): Modul `:baselineprofile` mit Macrobenchmark, Profil auf dem
   API-34-Emulator erzeugt und eingecheckt, `profileinstaller` in der App. Auf Fire OS 5 wirkungslos (ART kompiliert dort
-  bei der Installation vollständig vor). Eigener, abtrennbarer Schritt am Ende.
+  bei der Installation vollständig vor). Eigener Plan nach den ersten beiden PRs (braucht Anmeldung am Demo-Server im
+  Profil-Lauf).
 
 ### Teil B – Sparmodus (nur schwache Geräte)
 
@@ -50,7 +51,8 @@ ohne neue Geräte optisch schlechter zu stellen.
   - Karten/Flächen mit Fokus: `focusedScale = 1f` (nur Rahmen/Farbwechsel zeigt den Fokus).
   - `DepthBackground`: einfarbig `Bg`.
   - Live-Punkt statisch, Lade-Schimmer statisch (gleiche Fläche, keine Bewegung), Logo-Animation aus.
-  - Animierte Breiten (Seitenleiste, Kategorienspalte) springen ohne Animation.
+  - Animierte Breiten (Seitenleiste, Kategorienspalte, Abdunkelung) springen ohne Animation.
+  - Bildschirmwechsel (`screenTransition`) ohne Übergang.
 - Zentraler Helfer statt verstreuter `if`s, z. B. `tvScale()` für alle `ClickableSurfaceDefaults.scale(...)`.
 
 ### Teil C – Daten und Laden entlasten
@@ -68,8 +70,8 @@ Anlass: echte Anbieter haben ~60.000 Filme; was pro Tastendruck über alle Eintr
   Die Plattform reicht den Dispatcher hinein; PC/iPhone unverändert.
 - **Bilder:** im eigenen Coil-`ImageLoader` (Teil A) bei Sparmodus `decoderDispatcher` auf 2 parallel begrenzen;
   Bild-Festplattencache für alle ausdrücklich deckeln (z. B. 100 MB – alte Sticks haben 8 GB).
-- **Speichermangel:** `onTrimMemory` (ab `TRIM_MEMORY_RUNNING_LOW` bzw. im Hintergrund) leert den Bild-Cache im
-  Arbeitsspeicher – senkt das Risiko, dass Fire OS die App beendet und sie kalt neu starten muss.
+- *Geprüft und verworfen:* `onTrimMemory` selbst behandeln – Coil 2 meldet sich schon selbst als
+  `ComponentCallbacks2` an und verkleinert seinen Speicher-Cache bei Speichermangel.
 - **Nicht aufgenommen:** TMDB-Cover-Adressen auf kleinere Größe umschreiben – erst prüfen, welche Adressen Anbieter
   tatsächlich liefern.
 
@@ -86,6 +88,6 @@ Anlass: echte Anbieter haben ~60.000 Filme; was pro Tastendruck über alle Eintr
 
 - Genaue Form des `keyHints`-Umbaus und welche Flächen den Skalierungs-Helfer bekommen.
 - Schnitt der PRs. Empfehlung: (1) Teil A + B, Label `platform:tv`; (2) Suche/Filter aus Teil C, Label
-  `platform:mehrere` (berührt `shared`); (3) Baseline Profile, `platform:tv`. Parsen/Bilder/`onTrimMemory` aus Teil C
+  `platform:mehrere` (berührt `shared`); (3) Baseline Profile, `platform:tv`. Parsen und Bilder aus Teil C
   gehen mit in (1).
 - `PLATTFORMEN.md`: Zeile ergänzen, falls es dort eine Rubrik für Geräteunterstützung gibt.
