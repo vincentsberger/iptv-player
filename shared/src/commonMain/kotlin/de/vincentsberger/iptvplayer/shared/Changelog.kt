@@ -86,7 +86,7 @@ object Changelog {
         }
     }
 
-    /** Alle Versionen der Datei, in Dateireihenfolge (neueste oben). Überschriften ohne Versionsnummer beenden einen Eintrag. */
+    /** Alle Versionen der Datei, in Dateireihenfolge (neueste oben). Überschriften ohne gültigen Versionskopf beenden einen Eintrag. */
     fun parse(markdown: String): List<ReleaseNotes> {
         val out = mutableListOf<ReleaseNotes>()
         var current: Builder? = null
@@ -95,7 +95,9 @@ object Changelog {
             val v = VERSION_HEADING.find(text)
             when {
                 v != null -> { flush(); current = Builder(v.groupValues[1], v.groupValues[2].ifBlank { null }) }
-                current == null || isTopLevel(text) -> flush()
+                // Auch ein verunglückter Versionskopf („2.6.9 – … (Hotfix)“) beendet den Eintrag – sonst landeten seine Punkte
+                // in der Version darüber. tools/release/release-notes.py check meldet ihn als Fehler.
+                current == null || isTopLevel(text) || text.firstOrNull()?.isDigit() == true -> flush()
                 else -> current?.heading(text)
             }
         }, builder = { current })

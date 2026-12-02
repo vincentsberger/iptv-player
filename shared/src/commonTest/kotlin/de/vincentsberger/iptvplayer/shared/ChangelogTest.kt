@@ -144,4 +144,22 @@ class ChangelogTest {
         assertEquals(Device.PC, UpdatePlatform.WINDOWS.device())
         assertEquals(Device.PC, UpdatePlatform.LINUX.device())
     }
+
+    @Test
+    fun malformedVersionHeadingEndsEntry() {
+        val entries = Changelog.parse(
+            """
+            ## 2.7.0 – 2026-12-10
+            ### PC (Windows/Linux)
+            #### Neu
+            - Neu am PC
+            ## 2.6.9 – 2026-12-01 (Hotfix)
+            ### PC (Windows/Linux)
+            #### Behoben
+            - Alter Fehler
+            """.trimIndent(),
+        )
+        assertEquals(listOf("2.7.0"), entries.map { it.version })
+        assertEquals(DeviceNotes(new = listOf("Neu am PC")), entries[0].forDevice(Device.PC))
+    }
 }

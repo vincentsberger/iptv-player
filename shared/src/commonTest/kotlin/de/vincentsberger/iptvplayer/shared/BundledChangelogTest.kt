@@ -5,9 +5,12 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class BundledChangelogTest {
+    /** Ohne feste Versionsnummer – sonst schlüge der Test beim nächsten Release-Commit fehl („Unveröffentlicht“ → „## X.Y.Z“). */
     @Test
-    fun bundledParses() {
-        assertTrue(BundledChangelog.entries.isNotEmpty())
-        assertEquals("2.6.4", BundledChangelog.entries.first().version)
+    fun bundledParsesNewestFirst() {
+        val versions = BundledChangelog.entries.map { it.version }
+        assertTrue(versions.isNotEmpty())
+        assertEquals(versions.distinct(), versions)
+        assertTrue(versions.zipWithNext().all { (a, b) -> Updates.isNewer(a, b) }, "neueste Version oben: $versions")
     }
 }

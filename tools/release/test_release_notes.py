@@ -129,5 +129,36 @@ class RenderTest(unittest.TestCase):
         self.assertNotIn("folgt in Kürze", text)
 
 
+    def test_render_second_run_keeps_old_version(self):
+        # Zweiter Lauf (nur iOS): Die Datei kommt aus dem Release dieses Tags, ist aber die im Tag-Lauf übernommene alte.
+        text = render(built=["TV-App (VistoPlayer-2.7.0.apk)", "Linux (vistoplayer_2.6.3-1_amd64.deb)",
+                             "Windows (VistoPlayer-2.6.3.msi)", "Windows (portabel) (VistoPlayer-2.6.3-windows-portable.zip)"])
+        self.assertIn("### PC (Windows/Linux)\n\nKeine Änderungen – es bleibt bei Version 2.6.3.", text)
+
+
+class LintTest(unittest.TestCase):
+    def errors(self, changelog):
+        return rn.check(changelog, "2.7.0")
+
+    def test_clean_changelog_passes(self):
+        self.assertEqual([], self.errors(CHANGELOG))
+
+    def test_unknown_device_heading_fails(self):
+        self.assertTrue(self.errors(CHANGELOG.replace("### iPhone", "### iPhone (Vorabversion)")))
+
+    def test_malformed_version_heading_fails(self):
+        self.assertTrue(self.errors(CHANGELOG.replace("## 2.6.4 – 2026-12-01", "## 2.6.4 – 2026-12-01 (Hotfix)")))
+
+    def test_malformed_version_heading_ends_entry(self):
+        entries = rn.parse(CHANGELOG.replace("## 2.6.4 – 2026-12-01", "## 2.6.4 – 2026-12-01 (Hotfix)"))
+        self.assertNotIn("Etwas am PC", str(entries["2.7.0"]))
+
+    def test_unindented_continuation_fails(self):
+        self.assertTrue(self.errors(CHANGELOG.replace("  weitergeht", "weitergeht")))
+
+    def test_bullet_without_kind_fails(self):
+        self.assertTrue(self.errors(CHANGELOG.replace("### iPhone\n#### Neu\n", "### iPhone\n")))
+
+
 if __name__ == "__main__":
     unittest.main()

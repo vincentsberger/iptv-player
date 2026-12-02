@@ -28,9 +28,14 @@ TOP_LEVEL = {"Änderungen", "Unveröffentlicht"}
 LABELS = {"TV-App": "tv", "Linux": "pc", "Windows": "pc", "Windows (portabel)": "pc", "iPhone": "iphone"}
 
 
-def parse(markdown):
-    """{version: {"summary": str, "tv": {"Neu": [...]}, …, "known": [...], "thanks": [...]}} – Punkte mit Markdown."""
-    entries, cur, device, kind, in_summary, last = {}, None, None, None, True, None
+def parse(markdown, problems=None):
+    """{version: {"summary": str, "tv": {"Neu": [...]}, …, "known": [...], "thanks": [...]}} – Punkte mit Markdown.
+
+    Was der Parser still verwerfen würde (Tippfehler in Überschriften, Punkte ohne Abschnitt, nicht eingerückte
+    Fortsetzungszeilen), landet in [problems] – `check` macht daraus Fehler, damit keine Notiz unbemerkt verloren geht.
+    """
+    entries, cur, device, kind, in_summary, last, version = {}, None, None, None, True, None, None
+    note = (lambda msg: problems.append(f"{version}: {msg}")) if problems is not None else (lambda msg: None)
     for raw in markdown.splitlines():
         line = raw.rstrip()
         trimmed = line.strip()
@@ -46,8 +51,13 @@ def parse(markdown):
             v = VERSION_HEADING.match(text)
             if v:
                 cur = {"summary": [], "known": [], "thanks": [], **{d: {} for d, _ in DEVICES}}
-                entries[v.group(1)] = cur
+                version = v.group(1)
+                entries[version] = cur
                 device, kind, in_summary = None, None, True
+            elif text[:1].isdigit():
+                # Verunglückter Versionskopf: beendet den Eintrag, sonst landeten seine Punkte in der Version darüber.
+                note(f"Überschrift „{text}“ ist kein Versionskopf – Form „## X.Y.Z – JJJJ-MM-TT“.")
+                cur = None
             elif cur is None or text in TOP_LEVEL:
                 cur = None
             else:
@@ -62,6 +72,7 @@ def parse(markdown):
                 elif text == "Danke":
                     device, kind = None, "thanks"
                 else:
+                    note(f"Unbekannte Überschrift „{text}“ – Abschnitt wird nicht angezeigt.")
                     device, kind = None, None
             continue
         if cur is None:
@@ -76,10 +87,14 @@ def parse(markdown):
                 last = cur[kind]
             if last is not None:
                 last.append(b.group(1))
+            else:
+                note(f"Punkt „{b.group(1)}“ steht in keinem Abschnitt (Gerät → Neu/Verbessert/Behoben) – wird nicht angezeigt.")
         elif line != trimmed and last:
             last[-1] += " " + trimmed
         elif in_summary:
             cur["summary"].append(trimmed)
+        else:
+            note(f"Text „{trimmed}“ gehört zu keinem Punkt – Fortsetzungszeilen einrücken.")
     for e in entries.values():
         e["summary"] = " ".join(e["summary"])
     return entries
@@ -91,37 +106,51 @@ def has_changes(entry, device):
 
 def check(changelog, version, plan=None):
     """Liste der Fehler (leer = in Ordnung)."""
-    entry = parse(changelog).get(version)
+    problems = []
+    entry = parse(changelog, problems).get(version)
     if entry is None:
         return [f"CHANGELOG.md hat keinen Eintrag „## {version}“ – vor dem Release ergänzen (tools/release/draft-changelog.sh)."]
+    problems = [f"CHANGELOG.md {p}" for p in problems]
     if not plan:
-        return []
+        return problems
     flags = dict(p.split("=", 1) for p in plan.replace(" ", ",").split(",") if "=" in p)
     built = {"tv": flags.get("android") == "true", "pc": flags.get("desktop") == "true",
              "iphone": flags.get("ios") == "true" or flags.get("ios_pending") == "true"}
-    return [f"{title}: Änderungen in CHANGELOG.md {version}, aber nicht neu gebaut – Eintrag oder Bauplan prüfen."
-            for d, title in DEVICES if not built[d] and has_changes(entry, d)]
+    return problems + [f"{title}: Änderungen in CHANGELOG.md {version}, aber nicht neu gebaut – Eintrag oder Bauplan prüfen."
+                       for d, title in DEVICES if not built[d] and has_changes(entry, d)]
 
 
 def sha256_bytes(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def kept_versions(kept):
-    """Gerät → alte Version aus kept.txt-Zeilen wie „Linux (vistoplayer_2.6.3-1_amd64.deb)“."""
-    out = {}
-    for line in kept:
-        label = line.split(" (", 1)[0].strip()
-        m = re.search(r"\d+\.\d+\.\d+", line)
-        if label in LABELS and m:
-            out.setdefault(LABELS[label], m.group(0))
-    return out
+def asset_line(line):
+    """„Linux (vistoplayer_2.6.3-1_amd64.deb)“ → („Linux“, „2.6.3“); „Windows (portabel)“ ohne Datei → (…, None)."""
+    line = line.strip()
+    m = re.match(r"^(.*) \(([^()]*\d+\.\d+\.\d+[^()]*)\)$", line)
+    if not m:
+        return line, None
+    return m.group(1), re.search(r"\d+\.\d+\.\d+", m.group(2)).group(0)
+
+
+def classify(version, built, kept):
+    """(neu gebaute Geräte, Gerät → alte Version). Entscheidend ist die Version im Dateinamen: Im zweiten Lauf (nur iOS)
+    kommen auch im Tag-Lauf übernommene alte Dateien aus dem Release dieses Tags und stehen deshalb in built.txt."""
+    new, old = set(), {}
+    for line in [*built, *kept]:
+        label, v = asset_line(line)
+        if label not in LABELS:
+            continue
+        if v is None or v == version:
+            new.add(LABELS[label])
+        else:
+            old.setdefault(LABELS[label], v)
+    return new - set(old), old
 
 
 def render(changelog, version, built, kept, ios, assets_dir):
     entry = parse(changelog)[version]
-    built_devices = {LABELS[b.strip()] for b in built if b.strip() in LABELS}
-    old = kept_versions(kept)
+    built_devices, old = classify(version, built, kept)
     ios_line = re.sub(r"^\*\*iPhone:\*\*\s*", "", ios.strip())
     ios_line = ios_line[:1].upper() + ios_line[1:]
     out = [entry["summary"], ""] if entry["summary"] else []

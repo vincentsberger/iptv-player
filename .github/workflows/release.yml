@@ -356,8 +356,9 @@ jobs:
             if compgen -G "assets/$1" > /dev/null; then echo "$2" >> built.txt; return; fi
             # Zuerst aus dem schon bestehenden Release dieses Tags (zweiter Lauf, z. B. nur iOS): Sonst ersetzte die
             # Datei des vorigen Tags die gerade veröffentlichte, und „VistoPlayer.apk“ zeigte wieder auf die alte
-            # Version – die Apps meldeten kein Update mehr (so geschehen bei 2.1.0). Im ersten Lauf gebaut = neu.
-            if from "$GITHUB_REF_NAME" "$1"; then echo "$2" >> built.txt; return; fi
+            # Version – die Apps meldeten kein Update mehr (so geschehen bei 2.1.0). Mit Dateinamen: Ob neu gebaut oder im
+            # Tag-Lauf übernommen, entscheidet release-notes.py an der Version darin.
+            if from "$GITHUB_REF_NAME" "$1"; then echo "$2 ($(basename "$(compgen -G "assets/$1" | head -1)"))" >> built.txt; return; fi
             [ "$3" = nur-diese-version ] && return
             if [ -n "$PREVIOUS" ] && from "$PREVIOUS" "$1"; then
               echo "$2 ($(basename "$(compgen -G "assets/$1" | head -1)"))" >> kept.txt
