@@ -651,12 +651,24 @@ class AppState(
     /** Treffer je Bereich (nur Bereiche mit Treffern) – entstehen verzögert im Hintergrund, siehe [searchScope]. */
     var searchResults by mutableStateOf<Map<Section, List<Item>>>(emptyMap()); private set
 
+    /** Suchtext (getrimmt), zu dem [searchResults] gehören. */
+    private var searchedQuery by mutableStateOf("")
+
+    /**
+     * Suche steht noch aus (Tipp-Pause oder Suche läuft): [searchResults] passt noch nicht zum Suchtext. Die Oberfläche
+     * zeigt dann kein „Keine Treffer“ – sonst blitzte es bei jedem neuen Begriff kurz auf.
+     */
+    val searchPending: Boolean get() = query.trim().let { it.length >= 2 && it != searchedQuery }
+
     /** Namensindex je Bereich; nur im Sucher gelesen und geschrieben (ein Thread), neu bei neuer Liste. */
     private val searchIndexes = HashMap<Section, SearchIndex>()
 
     private fun searchIndex(s: Section): SearchIndex {
         val items = section(s).items
-        return searchIndexes[s]?.takeIf { it.items === items } ?: SearchIndex(items).also { searchIndexes[s] = it }
+        // Gleicher Inhalt in neuer Liste (Lade-Zwischenstand bei aktiver Sortierung/Filter baut sie neu) → alter Index,
+        // sonst sähe der Sucher alle 250 ms „neue“ Listen. Die Einträge sind dieselben Objekte: Vergleich nur über Zeiger.
+        val known = searchIndexes[s]?.takeIf { it.items === items || (it.items.size == items.size && it.items == items) }
+        return known ?: SearchIndex(items).also { searchIndexes[s] = it }
     }
 
     /**
@@ -669,17 +681,26 @@ class AppState(
         // Sucht neu, sobald sich Suchtext oder Listen ändern (z. B. Katalog kommt erst nach der Eingabe an);
         // collectLatest bricht eine laufende Suche dabei ab – ein veraltetes Ergebnis kann nie stehen bleiben.
         searchScope.launch {
+            // Zuletzt abgewarteter Suchtext: Nur ein neuer Text wartet die Tipp-Pause ab; ändern sich bloß die Listen,
+            // wird sofort gesucht (sonst setzte jeder Lade-Zwischenstand die Wartezeit zurück).
+            var settled = ""
             snapshotFlow { query.trim() to Section.entries.map(::searchIndex) }.collectLatest { (q, indexes) ->
                 if (q.length < 2) {
+                    settled = q
                     searchResults = emptyMap()
+                    searchedQuery = q
                     return@collectLatest
                 }
                 val r = repo
-                delay(searchDelayMs)
+                if (q != settled) delay(searchDelayMs)
+                settled = q
                 val found = withContext(searchWork) {
                     Section.entries.zip(indexes).associate { (s, index) -> s to index.find(q, SEARCH_LIMIT) }.filterValues { it.isNotEmpty() }
                 }
-                if (repo === r) searchResults = found
+                if (repo === r) {
+                    searchResults = found
+                    searchedQuery = q
+                }
             }
         }
     }

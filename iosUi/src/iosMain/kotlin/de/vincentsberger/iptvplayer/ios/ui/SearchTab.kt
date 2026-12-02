@@ -102,6 +102,7 @@ fun SearchTab(app: AppState) {
         when {
             app.query.trim().length < 2 -> EmptySearch(app)
             results.isEmpty() && loading -> de.vincentsberger.iptvplayer.ios.ui.design.ChannelRowsSkeleton(count = 5)
+            results.isEmpty() && app.searchPending -> Box(Modifier.fillMaxWidth()) // Tipp-Pause: noch kein „Keine Treffer“
             results.isEmpty() -> EmptyState(Icons.Rounded.SearchOff, "Keine Treffer", "Versuche einen anderen Suchbegriff.")
             else -> SectionedItems(app, results.toList(), query = app.query.trim(), onOpen = { keyboard?.hide(); app.rememberSearch() })
         }

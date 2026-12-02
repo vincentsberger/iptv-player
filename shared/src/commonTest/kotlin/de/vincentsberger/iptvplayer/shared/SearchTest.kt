@@ -94,6 +94,39 @@ class SearchTest {
     }
 
     @Test
+    fun pendingWhileWaitingSoUiShowsNoFalseEmptyState() = runTest {
+        // Review-Befund 1: Während der Wartezeit darf die Oberfläche nicht „Keine Treffer“ zeigen.
+        val app = app()
+        type(app, "arr")
+        advanceTimeBy(100)
+        assertTrue(app.searchPending, "Suche steht noch aus")
+        advanceUntilIdle()
+        assertEquals(false, app.searchPending)
+        type(app, "a")
+        assertEquals(false, app.searchPending, "unter 2 Zeichen gibt es nichts zu suchen")
+    }
+
+    @Test
+    fun listChangeSearchesWithoutWaitingAgain() = runTest {
+        // Review-Befund 2: Ändern sich nur die Listen (Laden, Neuladen), sofort suchen – sonst startet jeder
+        // Lade-Zwischenstand die Wartezeit neu und die Suche kommt während des Ladens nie zum Zug.
+        var withArrival = false
+        val http = FakeHttp { url -> if (FakeHttp.actionOf(url) == "get_vod_streams" && !withArrival) "[]" else SampleData.respond(url) }
+        val app = testAppState(http = http, scope = this, searchWork = StandardTestDispatcher(testScheduler), searchDelayMs = 300)
+        app.selectTab(Tab.SEARCH)
+        advanceUntilIdle()
+        type(app, "arr")
+        advanceUntilIdle()
+
+        withArrival = true
+        app.reloadFromNetwork()
+        runCurrent()
+        app.awaitSearch()
+        runCurrent()
+        assertEquals(listOf("Arrival"), app.movieHits(), "ohne erneute 300 ms Wartezeit")
+    }
+
+    @Test
     fun providerRemovalDropsOldResults() = runTest {
         val app = app()
         type(app, "arr")

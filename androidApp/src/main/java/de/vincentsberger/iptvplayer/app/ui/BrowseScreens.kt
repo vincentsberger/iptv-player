@@ -310,6 +310,7 @@ fun SearchScreen(vm: AppState) {
                 EmptyView("Was möchtest du sehen?", "Gib mindestens zwei Buchstaben ein. Gesucht wird in Live TV, Filmen und Serien.", Icons.Rounded.Search)
             }
             results.isEmpty() && loading -> Box(Modifier.fillMaxSize(), Alignment.Center) { Spinner("Listen werden geladen …") }
+            results.isEmpty() && vm.searchPending -> Box(Modifier.fillMaxSize()) // Tipp-Pause: noch kein „Keine Treffer“
             results.isEmpty() -> EmptyView("Keine Treffer", "Versuche einen anderen Suchbegriff.", Icons.Rounded.SearchOff)
             else -> LazyColumn(contentPadding = PaddingValues(bottom = 48.dp)) {
                 items(results.entries.toList(), key = { it.key.name }) { (section, list) ->
