@@ -199,6 +199,8 @@ data class MediaInfo(
     val backdrop: String? = null,
     /** Trailer roh (YouTube-ID oder Adresse) – siehe trailerUrl. */
     val trailer: String? = null,
+    /** Freigabe ohne FSK-Zahl, wie geliefert („PG-13“, „R“) – nur, wenn [age] fehlt. */
+    val certification: String? = null,
 ) {
     /** „8,3“ – 10er-Skala, eine Nachkommastelle; 0 oder fehlend → null. */
     val ratingLabel: String? get() = rating?.takeIf { it > 0 }?.let {
@@ -212,7 +214,8 @@ data class MediaInfo(
         if (min >= 60) "${min / 60} h ${min % 60} min" else "$min min"
     }
 
-    val fskLabel: String? get() = age?.let { "FSK $it" }
+    /** „FSK 12“; ohne Zahl die Angabe des Anbieters („PG-13“). */
+    val fskLabel: String? get() = age?.let { "FSK $it" } ?: certification
 
     /** Höchstens drei Genres, kommagetrennt. */
     val genresLabel: String? get() = genres.take(3).takeIf { it.isNotEmpty() }?.joinToString(", ")

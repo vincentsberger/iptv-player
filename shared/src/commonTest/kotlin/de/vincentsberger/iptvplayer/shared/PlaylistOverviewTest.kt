@@ -21,6 +21,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 /** Start aus dem Zwischenspeicher oder dem Netz – und die Übersicht danach (erstes Laden, „Neu laden“, Warnungen). */
@@ -169,6 +170,29 @@ class PlaylistOverviewTest {
         app.onAppResumed(61 * 60 * 1000L)
         assertEquals(Screen.Home, app.screen)
         assertNull(app.overview, "Neustart wie ein gewöhnlicher Start: ohne Übersicht")
+    }
+
+    @Test
+    fun resumeWithin24HoursKeepsLoadedLists() {
+        val http = SampleData.http()
+        val app = app(http)
+        app.continueFromOverview()
+        val lists = app.section(Section.MOVIES)
+        now += 2 * hour
+        app.onAppResumed(2 * hour)
+        assertSame(lists, app.section(Section.MOVIES), "Listen im Speicher bleiben – kein erneutes Einlesen")
+        assertTrue(app.startupDone)
+    }
+
+    @Test
+    fun resumeAfter24HoursReloadsFromNetwork() {
+        val http = SampleData.http()
+        val app = app(http)
+        app.continueFromOverview()
+        val before = listRequests(http)
+        now += 25 * hour
+        app.onAppResumed(25 * hour)
+        assertTrue(listRequests(http) > before)
     }
 
     @Test

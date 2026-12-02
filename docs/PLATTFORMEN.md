@@ -32,6 +32,7 @@ bewusst weggelassen, wird es ➖ mit Grund.
 | Text unter jedem Lade-Kreisel („Stream wird geladen …“, „Puffert …“) | ✅ | ✅ | ➖ | iPhone: eigene Ladeanzeigen, nicht Teil dieses Pakets |
 | Lade-Übersicht nach Login / bei Warnungen | ✅ | ✅ | ✅ | |
 | Start ohne Übersicht aus dem Zwischenspeicher | ✅ | ✅ | ✅ | |
+| Rückkehr nach > 1 h: geladene Listen behalten, solange jünger als 24 h | ✅ | ➖ | ➖ | nur TV kennt den Neustart nach langer Pause |
 | Beim Start letzten Sender abspielen | ✅ | ✅ | ✅ | |
 
 ## Startseite
@@ -39,6 +40,7 @@ bewusst weggelassen, wird es ➖ mit Grund.
 | Funktion | TV | PC | iPhone | Notiz |
 |---|:-:|:-:|:-:|---|
 | Weiterschauen | ✅ | ✅ | ✅ | |
+| Weiterschauen: Titel und Folge/Restzeit unter der Karte | ✅ | ❌ | ✅ | |
 | Neues der letzten 7 Tage aus gewählten Kategorien | ✅ | ✅ | ✅ | nur Xtream (`supportsDashboard`) |
 | Favoriten-Reihen (Live, Filme, Serien) | ✅ | ✅ | ✅ | |
 | Zuletzt gesehene Sender, Offline-Reihe | ✅ | 🟡 | ✅ | PC: ohne Offline-Reihe (keine Downloads) |
@@ -72,6 +74,8 @@ bewusst weggelassen, wird es ➖ mit Grund.
 |---|:-:|:-:|:-:|---|
 | Raster mit Kategorien und Genres | ✅ | ✅ | ✅ | |
 | Detailseite vor dem Abspielen | ✅ | ✅ | ✅ | PC als Detail-Fenster über der Seite |
+| Detailseite scrollt (ganzer Text, ganze Besetzung) | ✅ | ✅ | ✅ | TV: ▼ von den Knöpfen in den Textblock, dort ▼/▲ |
+| Altersfreigabe (FSK-Zahl oder Angabe wie „PG-13“) | ✅ | ✅ | ✅ | aus `age`, `mpaa_rating`, `certification`, `content_rating` |
 | Info-Karte beim Überfahren | ➖ | ➖ | ➖ | PC: durch ruhigen Hover + Detail-Fenster ersetzt (#41) |
 | Staffeln/Folgen, Sprung zur zuletzt gesehenen Folge | ✅ | ✅ | ✅ | |
 | Gesehene Folgen (Haken, von Hand umschaltbar, auch je Staffel) | ✅ | ✅ | ✅ | automatisch ab 95 %, je Profil; TV *OK halten*, PC Rechtsklick, iPhone lange drücken · Sprung zur nächsten ungesehenen Folge |

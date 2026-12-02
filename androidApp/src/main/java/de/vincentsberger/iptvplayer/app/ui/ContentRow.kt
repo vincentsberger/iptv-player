@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -18,9 +19,16 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.tv.material3.Text
 import de.vincentsberger.iptvplayer.shared.data.Item
 import de.vincentsberger.iptvplayer.shared.data.Section
+
+/** Kartenbreiten aus [PosterCard] – die Beschriftung darunter bleibt so breit wie die Karte. */
+private val PosterWidth = 150.dp
+private val WideCardWidth = 260.dp
 
 /** Höhe, auf die „Alle anzeigen“ in einer Kartenreihe mittig gesetzt wird. */
 private val PosterHeightForShowAll = 200.dp
@@ -47,6 +55,8 @@ fun ContentRow(
     onShowAll: (() -> Unit)? = null,
     /** Fokus auf die erste Karte – z. B. für den Startfokus der Seite. */
     firstCard: FocusRequester = remember { FocusRequester() },
+    /** Optional: Titel und Untertitel unter jeder Karte (z. B. „Weiterschauen“: Serie + „S2 · F3 · Folge“). */
+    caption: ((Int, Item) -> Pair<String, String?>)? = null,
 ) {
     Column(Modifier.padding(top = 6.dp)) {
         SectionTitle(title, Modifier.padding(start = 48.dp))
@@ -64,11 +74,14 @@ fun ContentRow(
                 if (item.section == Section.LIVE) {
                     LogoCard(item, item.favKey in favorites, { onFocus(item, key) }, { onClick(items, i) }, { onLongClick(item) }, mod)
                 } else {
-                    PosterCard(
-                        item, item.favKey in favorites, progressOf(item), { onFocus(item, key) },
-                        { onClick(items, i) }, { onLongClick(item) }, mod,
-                        wide = item.section == Section.SERIES && !item.isSeriesFolder,
-                    )
+                    val wide = item.section == Section.SERIES && !item.isSeriesFolder
+                    Column(if (caption != null) Modifier.width(if (wide) WideCardWidth else PosterWidth) else Modifier) {
+                        PosterCard(
+                            item, item.favKey in favorites, progressOf(item), { onFocus(item, key) },
+                            { onClick(items, i) }, { onLongClick(item) }, mod, wide = wide,
+                        )
+                        caption?.invoke(i, item)?.let { (title, subtitle) -> CardCaption(title, subtitle) }
+                    }
                 }
             }
             if (onShowAll != null) item {
@@ -77,5 +90,14 @@ fun ContentRow(
                 }
             }
         }
+    }
+}
+
+/** Titel (eine Zeile) und gedämpfter Untertitel unter einer Karte; Abstand oben, weil die fokussierte Karte wächst. */
+@Composable
+private fun CardCaption(title: String, subtitle: String?) {
+    Column(Modifier.padding(top = 12.dp)) {
+        Text(title, color = TextColor, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        subtitle?.let { Text(it, color = Muted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
     }
 }

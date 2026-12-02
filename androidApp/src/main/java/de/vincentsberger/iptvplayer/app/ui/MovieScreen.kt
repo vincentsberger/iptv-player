@@ -6,14 +6,21 @@ import de.vincentsberger.iptvplayer.shared.DownloadStartResult
 import de.vincentsberger.iptvplayer.shared.DownloadTap
 import de.vincentsberger.iptvplayer.shared.downloadTap
 import de.vincentsberger.iptvplayer.shared.isOpenDownload
+import androidx.compose.foundation.border
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -25,15 +32,24 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
@@ -44,15 +60,24 @@ import de.vincentsberger.iptvplayer.shared.AppState
 import de.vincentsberger.iptvplayer.shared.data.Item
 import de.vincentsberger.iptvplayer.shared.movieFacts
 import de.vincentsberger.iptvplayer.shared.playLabel
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
-/** Film-Detailseite: erst entscheiden, dann abspielen. Fokus startet auf „Abspielen“/„Weiterschauen“. */
+/**
+ * Film-Detailseite: erst entscheiden, dann abspielen. Fokus startet auf „Abspielen“/„Weiterschauen“.
+ * Passt der Text nicht auf den Bildschirm, führt ▼ von den Knöpfen in den Textblock; dort scrollen ▼/▲ die Seite.
+ */
 @Composable
 fun MovieScreen(vm: AppState, movie: Item) {
     val info = vm.mediaInfoFor(movie)
     val resumeAt = vm.resumePositionOf(movie)
     val playFocus = remember { FocusRequester() }
     LaunchedEffect(movie.url) { delay(100); runCatching { playFocus.requestFocus() } }
+    val scroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    val step = with(LocalDensity.current) { ScrollStep.toPx() }
+    var textFocused by remember { mutableStateOf(false) }
 
     Box(Modifier.fillMaxSize()) {
         KeyHintBar(Modifier.align(Alignment.BottomStart).zIndex(1f))
@@ -60,7 +85,7 @@ fun MovieScreen(vm: AppState, movie: Item) {
             if (movie.logo != null) {
                 AsyncImage(movie.logo, null, contentScale = ContentScale.Crop, modifier = Modifier.size(220.dp, 326.dp).clip(Corner))
             }
-            Column(Modifier.padding(start = 40.dp).width(820.dp)) {
+            Column(Modifier.padding(start = 40.dp).width(820.dp).fillMaxHeight().verticalScroll(scroll)) {
                 Kicker("Film", Signal)
                 Headline(movie.name, 40.sp, Modifier.padding(top = 6.dp), maxLines = 2)
                 info?.originalTitle?.let { Text(it, color = Muted, fontSize = 17.sp, modifier = Modifier.padding(top = 2.dp)) }
@@ -109,21 +134,48 @@ fun MovieScreen(vm: AppState, movie: Item) {
                         }
                     }
                 }
-                info?.plot?.let {
-                    Text(it, color = TextColor, fontSize = 18.sp, lineHeight = 27.sp, maxLines = 6, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 26.dp))
+                // Nur fokussierbar, wenn es etwas zu scrollen gibt – sonst wäre es ein toter Halt für die Fernbedienung.
+                Column(
+                    Modifier.padding(top = 14.dp)
+                        .focusProperties { canFocus = scroll.maxValue > 0 }
+                        .onFocusChanged { textFocused = it.isFocused }
+                        .onPreviewKeyEvent { e -> e.type == KeyEventType.KeyDown && scrollByKey(e.key, scroll, scope, step) }
+                        .focusable()
+                        .border(2.dp, if (textFocused) Signal else Color.Transparent, Corner)
+                        .padding(12.dp)
+                        .testTag("movie:text"),
+                ) {
+                    info?.plot?.let { Text(it, color = TextColor, fontSize = 18.sp, lineHeight = 27.sp) }
+                    info?.director?.let { Credit("Regie", it) }
+                    info?.cast?.takeIf { it.isNotEmpty() }?.let { Credit("Besetzung", it.joinToString(", ")) }
+                    if (info == null) Text("Infos werden geladen …", color = Muted, fontSize = 16.sp)
                 }
-                info?.director?.let { Credit("Regie", it) }
-                info?.cast?.takeIf { it.isNotEmpty() }?.let { Credit("Besetzung", it.take(8).joinToString(", ")) }
-                if (info == null) Text("Infos werden geladen …", color = Muted, fontSize = 16.sp, modifier = Modifier.padding(top = 26.dp))
             }
         }
     }
+}
+
+/** So weit scrollt ein Druck auf ▼/▲ im Textblock (gut drei Zeilen). */
+private val ScrollStep = 160.dp
+
+/**
+ * ▼/▲ im Textblock: scrollen, solange es in die Richtung weitergeht. Oben angekommen gibt ▲ den Fokus an die Knöpfe
+ * zurück (false = Taste nicht verbraucht); unten verschluckt ▼ die Taste, damit der Fokus nicht ins Leere springt.
+ */
+private fun scrollByKey(key: Key, scroll: ScrollState, scope: CoroutineScope, step: Float): Boolean {
+    val (delta, canMove) = when (key) {
+        Key.DirectionDown -> step to scroll.canScrollForward
+        Key.DirectionUp -> -step to scroll.canScrollBackward
+        else -> return false
+    }
+    if (canMove) scope.launch { scroll.animateScrollBy(delta) }
+    return canMove || key == Key.DirectionDown
 }
 
 @Composable
 private fun Credit(label: String, text: String) {
     Column(Modifier.padding(top = 16.dp)) {
         Kicker(label)
-        Text(text, color = TextColor, fontSize = 17.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+        Text(text, color = TextColor, fontSize = 17.sp, modifier = Modifier.padding(top = 4.dp))
     }
 }

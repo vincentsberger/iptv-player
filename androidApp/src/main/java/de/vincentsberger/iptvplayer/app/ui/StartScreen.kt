@@ -38,9 +38,12 @@ import androidx.compose.ui.unit.dp
 import de.vincentsberger.iptvplayer.shared.DownloadInfo
 import de.vincentsberger.iptvplayer.app.download.Downloads
 import de.vincentsberger.iptvplayer.shared.AppState
+import de.vincentsberger.iptvplayer.shared.data.HistoryEntry
 import de.vincentsberger.iptvplayer.shared.data.Item
 import de.vincentsberger.iptvplayer.shared.data.Section
 import java.util.Calendar
+import de.vincentsberger.iptvplayer.shared.remainingLabel
+import de.vincentsberger.iptvplayer.shared.data.splitProviderTag
 import de.vincentsberger.iptvplayer.shared.standLabel
 
 /** Begrüßung nach Tageszeit – die Startseite soll nicht wie eine Liste wirken. */
@@ -98,9 +101,10 @@ private fun StartScreenContent(vm: AppState) {
     val hour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
     // Reihen mit optionalem „Alle anzeigen“ (Neu-Reihen öffnen Filme/Serien mit „Neu (7 Tage)“).
     // Reihenfolge und Auswahl aus den Einstellungen („Startseite“).
+    val resume = vm.continueWatchingAll
     val rows: List<Triple<String, List<Item>, (() -> Unit)?>> = vm.homeRows.mapNotNull { row ->
         when (row) {
-            HomeRow.CONTINUE -> Triple(row.title, vm.continueWatchingAll.map { it.item }, null)
+            HomeRow.CONTINUE -> Triple(row.title, resume.map { it.item }, null)
             HomeRow.NEW_MOVIES -> if (vm.supportsDashboard) Triple(row.title, vm.newMovies.take(NEW_ROW_LIMIT), { vm.showNewInBrowse(Section.MOVIES) }) else null
             HomeRow.NEW_EPISODES -> if (vm.supportsDashboard) Triple(row.title, vm.newEpisodes.take(NEW_ROW_LIMIT), { vm.showNewInBrowse(Section.SERIES) }) else null
             HomeRow.RECENT_CHANNELS -> Triple(row.title, vm.recentChannels, null)
@@ -160,13 +164,23 @@ private fun StartScreenContent(vm: AppState) {
                         title, list, "start:$title", rf.restoreKey, rf.requester,
                         vm.favorites, vm::progressOf, { _, key -> vm.focusKey = key },
                         // „Weiterschauen“ spielt direkt – die Entscheidung ist schon gefallen; sonst Film → Detailseite.
-                        if (title == "Weiterschauen") { l: List<Item>, i: Int -> vm.play(l, i) } else vm::open,
+                        if (title == HomeRow.CONTINUE.title) { l: List<Item>, i: Int -> vm.play(l, i) } else vm::open,
                         { menu.current = itemMenu(vm, it) },
                         showAll,
                         firstCard = if (index == 0) firstCard else remember { FocusRequester() },
+                        caption = if (title == HomeRow.CONTINUE.title) { i, item -> continueCaption(vm, item, resume.getOrNull(i)) } else null,
                     )
                 }
             }
         }
     }
+}
+
+/**
+ * Beschriftung unter „Weiterschauen“: Filme ihr Name und die Restzeit; Folgen der Serienname und „S2 · F3 · Titel“
+ * (ist die Folge in keiner geladenen Staffel zu finden, ihr eigener Titel) – wie in der Pause-Info.
+ */
+private fun continueCaption(vm: AppState, item: Item, entry: HistoryEntry?): Pair<String, String?> {
+    val (title, episode) = vm.pauseTitles(item)
+    return splitProviderTag(title).name to (episode ?: entry?.let(::remainingLabel))
 }

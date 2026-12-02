@@ -391,14 +391,24 @@ class AppState(
     /** „Neu laden“: alle Listen frisch aus dem Netz, danach wieder die Übersicht. */
     fun reloadFromNetwork() = restartLoading(forceNetwork = true, showOverview = true)
 
-    /** Rückkehr in die App (Android TV): nach mehr als einer Stunde im Hintergrund wie ein neuer Start behandeln. */
+    /**
+     * Rückkehr in die App (Android TV): nach mehr als einer Stunde im Hintergrund wie ein neuer Start behandeln –
+     * Startseite, ggf. letzter Sender. Neu geladen wird dabei nur, wenn die Listen älter als 24 h sind oder beim letzten
+     * Mal gescheitert waren: Die geladenen Listen liegen noch im Speicher, und schon das Einlesen aus dem
+     * Zwischenspeicher dauert auf schwachen Geräten (Fire OS 5) lange.
+     */
     fun onAppResumed(backgroundMillis: Long) {
         // Fragt die App, wer schaut, schließt sie den Player – sonst liefe danach der Film der vorigen Person weiter.
         if (profileStore.onAppResumed(backgroundMillis) && repo != null) { stack.clear(); stack.add(Screen.Home) }
         if (backgroundMillis <= RESUME_RESTART_MS || repo == null) return
         stack.clear(); stack.add(Screen.Home)
         startChannelPending = store.startWithLastChannel
-        restartLoading(forceNetwork = false)
+        if (listsLoadedAndFresh()) startLastChannelIfWanted() else restartLoading(forceNetwork = false)
+    }
+
+    /** Alle Bereiche fehlerfrei geladen und jünger als 24 h ([isFresh]) – dann braucht es kein erneutes Laden. */
+    private fun listsLoadedAndFresh(): Boolean = startupDone && overview == null && Section.entries.all { s ->
+        sections[s]?.let { !it.loading && it.error == null } == true && isFresh(store.cacheMeta(s))
     }
 
     private fun restartLoading(forceNetwork: Boolean, showOverview: Boolean = false) {

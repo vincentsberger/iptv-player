@@ -56,9 +56,14 @@ class MediaInfoTest {
     }
 
     @Test
-    fun fskOnlyForNumbers() = runTest {
-        assertEquals("FSK 16", client("get_vod_info" to """{"info":{"age":"16+"}}""").first.vodInfo(movie)!!.fskLabel)
-        assertNull(client("get_vod_info" to """{"info":{"age":"PG","plot":"x"}}""").first.vodInfo(movie)!!.fskLabel)
+    fun ageRating() = runTest {
+        suspend fun label(info: String) = client("get_vod_info" to """{"info":{$info,"plot":"x"}}""").first.vodInfo(movie)!!.fskLabel
+        assertEquals("FSK 16", label(""""age":"16+""""))
+        assertEquals("FSK 12", label(""""age":"","mpaa_rating":"FSK 12""""))
+        assertEquals("FSK 6", label(""""certification":"ab 6""""))
+        assertEquals("PG-13", label(""""age":"PG-13""""), "keine FSK-Zahl: Angabe wie geliefert")
+        assertNull(label(""""age":"""""))
+        assertNull(label(""""age":"Freigegeben für Jugendliche ab dem vollendeten 16. Lebensjahr""""))
     }
 
     @Test
