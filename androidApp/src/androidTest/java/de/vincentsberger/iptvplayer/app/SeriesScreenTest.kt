@@ -193,4 +193,74 @@ class SeriesScreenTest {
         // Kleinere Vorschaubilder, damit auf 960 × 540 dp mehrere Folgen zu sehen sind.
         rule.onNodeWithTag("episode:0").assertWidthIsEqualTo(180.dp).assertHeightIsEqualTo(101.dp)
     }
+
+    /**
+     * Serie mit Beschreibung und [episodes] Folgen in Staffel 1 (Staffel 2 hat eine Folge, wenn [seasons] = 2).
+     * [downloadable] = false: Folgen als .m3u8 – nicht ladbar, die Staffel-Reihe hat dann keinen Knopf.
+     */
+    private fun seriesState(plot: String, episodes: Int = 6, seasons: Int = 2, downloadable: Boolean = true): AppState {
+        val ext = if (downloadable) "mkv" else "m3u8"
+        fun ep(id: Int, n: Int, season: Int) =
+            """{"id":"$id","episode_num":$n,"title":"Folge $n","container_extension":"$ext","info":{"duration_secs":2700,"duration":"00:45:00"},""" +
+                """"custom_sid":null,"added":"1700000000","season":$season,"direct_source":""}"""
+        val first = (1..episodes).joinToString(",") { ep(3000 + it, it, 1) }
+        val second = if (seasons == 2) ""","2":[${ep(3101, 1, 2)}]""" else ""
+        val json = """{"seasons":[],"info":{"name":"Babylon Berlin","cover":"","plot":"$plot","cast":"","director":"","genre":"Krimi",""" +
+            """"releaseDate":"2017-10-13","rating":"","backdrop_path":[],"tmdb":"70593","category_id":"20"},""" +
+            """"episodes":{"1":[$first]$second}}"""
+        return testAppState(http = SampleData.http(mapOf("get_series_info" to json)))
+    }
+
+    @Test
+    fun compactHeaderShowsThreeEpisodes() {
+        show(seriesState(LONG_PLOT))
+        rule.onNodeWithTag("episode:0").assertIsFocused()
+        rule.onNodeWithTag("episode:2").assertIsDisplayed()
+        assertFalse(rule.hasText("Mehr"))
+    }
+
+    @Test
+    fun upFromSeasonRowFocusesPlotAndExpandsHeader() {
+        show(seriesState(LONG_PLOT))
+        press(Key.DirectionUp)
+        rule.onNodeWithTag("season:picker").assertIsFocused()
+        press(Key.DirectionUp)
+        rule.onNodeWithTag("series:plot").assertIsFocused()
+        assertTrue(rule.hasText("Mehr"))
+        press(Key.DirectionDown)
+        rule.onNodeWithTag("season:picker").assertIsFocused()
+        assertFalse(rule.hasText("Mehr"))
+    }
+
+    @Test
+    fun singleSeasonWithoutDownloadsReachesPlotFromFirstEpisode() {
+        show(seriesState(LONG_PLOT, seasons = 1, downloadable = false))
+        press(Key.DirectionUp)
+        rule.onNodeWithTag("series:plot").assertIsFocused()
+    }
+
+    @Test
+    fun withoutPlotNothingAboveSeasonRow() {
+        show(seriesState(plot = ""))
+        press(Key.DirectionUp)
+        press(Key.DirectionUp)
+        rule.onNodeWithTag("season:picker").assertIsFocused()
+        rule.onAllNodesWithTag("series:plot").assertCountEquals(0)
+    }
+
+    @Test
+    fun jumpToLastWatchedEpisodeKeepsHeaderCompact() {
+        val ep5 = Item("3005", "Folge 5", null, "200", "http://tv.example/series/user/pass/3005.mkv", Section.SERIES)
+        show(seriesState(LONG_PLOT)) { it.saveProgress(ep5, 120_000, 600_000) }
+        rule.onNodeWithTag("episode:4").assertIsFocused().assertIsDisplayed()
+        assertFalse(rule.hasText("Mehr"))
+    }
+
+    private companion object {
+        const val LONG_PLOT = "Berlin 1929: Kommissar Gereon Rath kommt aus Köln in die Hauptstadt, um einem Erpressungsring auf die Spur zu " +
+            "kommen, der einen Kölner Politiker mit einem Film unter Druck setzt. Mit der Stenotypistin Charlotte Ritter, die nachts in den " +
+            "Clubs der Stadt ihr Geld verdient, gerät er in ein Geflecht aus Schmuggel, Kunst und Politik. Ein Zug mit Gold aus Russland, " +
+            "eine Gruppe Trotzkisten und die Schwarze Reichswehr verfolgen jeweils eigene Ziele, und Rath muss entscheiden, wem er trauen " +
+            "kann, während er selbst ein Geheimnis aus dem Krieg mit sich trägt, das ihn jede Nacht einholt und seine Ermittlungen gefährdet."
+    }
 }
