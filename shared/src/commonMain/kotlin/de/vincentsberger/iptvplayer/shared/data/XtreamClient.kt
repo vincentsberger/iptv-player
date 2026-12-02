@@ -167,7 +167,7 @@ class XtreamClient(account: Account.Xtream, private val http: HttpSource = Platf
         val (age, certification) = ageRatingOf(info)
         return MediaInfo(
             year = date?.take(4)?.takeIf { y -> y.length == 4 && y.all(Char::isDigit) },
-            rating = info.str("rating").replace(',', '.').toDoubleOrNull(),
+            rating = listRating(info.str("rating")),
             durationSecs = info.str("duration_secs").toIntOrNull(),
             age = age,
             certification = certification,

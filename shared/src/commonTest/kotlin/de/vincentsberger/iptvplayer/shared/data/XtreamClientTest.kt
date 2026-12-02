@@ -267,6 +267,15 @@ class XtreamClientTest {
         assertEquals(null, info.director)
     }
 
+    @Test
+    fun vodInfoRatingZeroOrCommaLikeTheList() = runTest {
+        val (c, _) = client()
+        // „0“ heißt bei vielen Anbietern „keine Bewertung“ – wie in der Liste (listRating) null, nicht 0.0.
+        assertEquals(null, c.parseVodInfo("""{"info":{"name":"A","plot":"x","rating":"0"}}""")!!.rating)
+        assertEquals(7.4, c.parseVodInfo("""{"info":{"name":"A","plot":"x","rating":"7,4"}}""")!!.rating)
+        assertEquals(7.4, c.parseVodInfo("""{"info":{"name":"A","plot":"x","rating":7.4}}""")!!.rating)
+    }
+
     // ---------- EPG ----------
 
     @Test
