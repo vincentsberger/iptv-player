@@ -176,3 +176,46 @@ Was dabei bricht, wird im Parser bzw. in der Anzeige behoben.
   → grün; bei TV-Korrekturen zusätzlich einmal `./gradlew :androidApp:connectedDebugAndroidTest`.
 - [ ] **Step 4:** `make demo --clean`-Pfad prüfen: `python3 tools/demo-server/demo_server.py 8099 --clean` → Startseite ohne Lücken
   (für README-Screenshots).
+
+### Task 5: Falsche Zugangsdaten erkennen statt leerer Listen
+
+Nachtrag (Vincent, 1a): Beim Start mit gespeichertem Konto meldet sich die App nicht neu an, sondern lädt direkt Listen.
+Antwortet der Anbieter auf eine Listen-Aktion mit `{"user_info":{"auth":0}}`, wertet `JsonArrayScanner.forEachObject`
+(„kein `[`“ → `return`) das still als leer aus – der Nutzer sieht leere Listen ohne Hinweis.
+
+**Files:**
+- Modify: `tools/demo-server/demo_server.py` (Zugangsprüfung), `tools/demo-server/test_demo_server.py`
+- Modify: `shared/src/commonMain/kotlin/de/vincentsberger/iptvplayer/shared/data/JsonArrayScanner.kt`, `XtreamClient.kt`
+- Test: `shared/src/commonTest/kotlin/de/vincentsberger/iptvplayer/shared/data/XtreamClientTest.kt`, AppState-Test zum Start
+  (Datei der bestehenden Start-/Lade-Tests in `shared/src/commonTest/…/`)
+
+**Interfaces:**
+- Consumes: `api(host, action, q)`, `dump()` (Task 1); `fixture()`/`client()` (Task 3).
+- Produces: Demo-Server: falscher `username`/`password` (≠ `demo`/`demo`) → auf **jede** Aktion `{"user_info": {"auth": 0}}`;
+  `dump()` schreibt zusätzlich `auth-failed.json` (Antwort auf `get_live_categories` mit falschem Passwort).
+- Produces: `JsonArrayScanner.forEachObject(reader, onObject, onNonArray: (String) -> Unit = {})` – beginnt die Antwort mit `{`,
+  wird sie ganz gelesen und an `onNonArray` gegeben (statt still `return`). `XtreamClient` übergibt einen Prüfer, der bei
+  `user_info.auth != 1` dieselbe `TvException` wirft wie `checkLogin` (`"Benutzername oder Passwort falsch"`, gekoppelt: `REVOKED`);
+  jedes andere Objekt (z. B. `{}`) bleibt eine leere Liste.
+- Produces: `XtreamClient.login()` – je Adresse höchstens `LOGIN_TIMEOUT_MS = 10_000` (`withTimeout`), danach nächste Adresse
+  bzw. `"Server nicht erreichbar"`.
+
+- [ ] **Step 1: Failing tests**
+  - Python: `test_wrong_password_is_rejected` – `api(host, "get_live_streams", {"username": ["demo"], "password": ["x"]})`
+    == `{"user_info": {"auth": 0}}`; dasselbe ohne Aktion.
+  - `XtreamClientTest.authFailureOnListIsAnError` – `parseCategories("""{"user_info":{"auth":0}}""")` bzw. `items(LIVE)` über
+    `FakeHttp` → `TvException` mit `"Benutzername oder Passwort falsch"`; `pairedAuthFailureOnListMeansRevoked` → `REVOKED`.
+  - `XtreamClientTest.emptyObjectIsEmptyList` – `parseCategories("{}")` == `emptyList()` (darf nicht brechen).
+  - `XtreamClientTest.loginGivesUpAfterTenSeconds` – `FakeHttp` mit `delay(30_000)` (runTest, virtuelle Zeit), Adresse mit Schema
+    → `TvException("Server nicht erreichbar")`, `currentTime` == 10 000.
+  - AppState: gespeichertes Konto, `FakeHttp` antwortet auf alle Listen mit `auth: 0` → nach dem Laden zeigt der Bereich die
+    Meldung „Benutzername oder Passwort falsch“ im selben Fehlerzustand wie heute bei HTTP 401 (vorhandenen Test zu 401 als Vorlage).
+  - `DemoServerResponsesTest.authFailedFixtureIsAnError` – `auth-failed.json` → `TvException`.
+- [ ] **Step 2:** `python3 -m unittest discover -s tools/demo-server -v` und `./gradlew :shared:desktopTest` → die neuen Tests FAIL.
+- [ ] **Step 3:** Umsetzen wie unter Interfaces. Prüfen, dass `http.getText` auf allen Plattformen auf Abbruch reagiert
+  (sonst wirkt `withTimeout` erst nach Ende des Aufrufs) – falls nicht, im Ledger als Ruling vermerken.
+- [ ] **Step 4:** Tests → PASS; `make demo-fixtures` (neue Datei), `git diff` zeigt nur `auth-failed.json`.
+- [ ] **Step 5:** Sichtprüfung TV: `make tv-login LOGIN_PASS=falsch` → Meldung bei der Anmeldung; gespeichertes Demo-Konto,
+  Demo-Server mit geändertem Passwort neu starten, Zwischenspeicher veraltet (`adb shell pm clear` nicht – Login weg; stattdessen
+  „Listen neu laden“) → Meldung statt leerer Listen.
+- [ ] **Step 6:** `git commit -m "Treat auth failures on list requests as login errors"`
