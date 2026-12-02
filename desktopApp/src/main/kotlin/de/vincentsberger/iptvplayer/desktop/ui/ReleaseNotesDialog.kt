@@ -91,8 +91,9 @@ internal fun ReleaseNotesDialog(view: ReleaseNotesView, device: Device, onClose:
         ) {
             Kicker(if (history) "Einstellungen · App" else "Was ist neu")
             Text(view.title, fontSize = 24.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp, bottom = 14.dp))
+            // weight: In kleinen Fenstern bekommt die Liste nur den Rest – der Knopf darunter bleibt sichtbar.
             Column(
-                Modifier.fillMaxWidth().heightIn(max = 480.dp).verticalScroll(rememberScrollState()),
+                Modifier.fillMaxWidth().weight(1f, fill = false).heightIn(max = 480.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(18.dp),
             ) {
                 entries.forEach { ReleaseEntry(it, device, showVersion = history || entries.size > 1, history = history) }

@@ -132,7 +132,7 @@ bewusst weggelassen, wird es ➖ mit Grund.
 | Updates aus der App | ✅ | 🟡 | ➖ | TV auch auf Fire OS 5/6 (Android < 7) · PC: prüft und öffnet die Download-Seite, Store-Fassung über den Store · iPhone: Sideloading |
 | Update-Vorschau („Das ist neu“) | ✅ | ✅ | ➖ | Punkte der angebotenen Version fürs eigene Gerät, aus dem Release-Text · iPhone aktualisiert sich nicht selbst |
 | „Was ist neu“ nach dem Update | ✅ | ✅ | ✅ | einmal, nur fürs eigene Gerät, übersprungene Versionen zusammengefasst · nur Fehlerbehebungen: kurzer Hinweis · Quelle `CHANGELOG.md` (in der App) |
-| Versionsverlauf | ✅ | ✅ | ✅ | Einstellungen → App (TV/PC) bzw. Über (iPhone) |
+| Versionsverlauf | ✅ | ✅ | ✅ | TV: Einstellungen → Über (auch in Store-Fassungen) · PC: Einstellungen → Neuigkeiten · iPhone: Einstellungen → Über |
 | „Über“: Entwickler, Build, Links, Systeminfo | ✅ | ✅ | ✅ | TV: Links als QR-Code (kein Browser) · PC/iPhone: öffnen im Browser |
 | Open-Source-Lizenzen | ✅ | ✅ | ✅ | TV/PC: Liste in „Über“ · iPhone: eigene Seite mit Liste und LGPL-Volltexten |
 | Tastenkürzel sichtbar | ✅ | ✅ | ➖ | TV: Tastenleiste je Element + Abschnitt „Fernbedienung“ in den Einstellungen |

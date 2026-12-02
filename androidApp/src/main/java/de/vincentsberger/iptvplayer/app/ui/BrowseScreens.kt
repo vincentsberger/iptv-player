@@ -66,7 +66,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.PowerSettingsNew
-import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.SwapHoriz
@@ -396,7 +395,7 @@ fun SettingsScreen(vm: AppState) {
         ComfortSettings(vm)
         RemoteKeysSettings()
         UpdateSettings(vm)
-        AboutSettings()
+        AboutSettings(vm)
     }
 }
 
@@ -608,7 +607,6 @@ private fun UpdateSettings(vm: AppState) {
         }
         Updater.message?.let { Text(it, color = Muted, fontSize = 16.sp) }
         update?.notes?.let { UpdatePreview(it) }
-        TvButton("Versionsverlauf", Modifier.testTag("settings:versions"), icon = Icons.Rounded.History) { vm.showVersionHistory() }
     }
 }
 

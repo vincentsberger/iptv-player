@@ -10,7 +10,7 @@ Noch keine Version – beim nächsten Release wird daraus der Eintrag (Überschr
 ### Fire TV / Android TV
 #### Neu
 - Nach einem Update zeigt die App einmal, was neu ist – nur die Änderungen für den Fernseher.
-- Versionsverlauf unter Einstellungen → App.
+- Versionsverlauf unter Einstellungen → Über VistoPlayer.
 - Der Update-Hinweis zeigt vorab, was die neue Version bringt.
 - „Über VistoPlayer“ in den Einstellungen: Version, Entwickler, Lizenzen, Systeminfo und Links als QR-Code zum Scannen mit dem Handy.
 

@@ -10,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.PrivacyTip
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,6 +29,7 @@ import androidx.media3.common.MediaLibraryInfo
 import androidx.media3.common.util.UnstableApi
 import androidx.tv.material3.Text
 import de.vincentsberger.iptvplayer.app.update.Updater
+import de.vincentsberger.iptvplayer.shared.AppState
 import de.vincentsberger.iptvplayer.shared.Device
 import de.vincentsberger.iptvplayer.shared.OpenSourceLicenses
 import de.vincentsberger.iptvplayer.shared.brand.APP_NAME
@@ -41,12 +43,12 @@ private enum class AboutLink(val label: String, val url: String) {
 }
 
 /**
- * Einstellungen → App → „Über VistoPlayer“: Version und Build, Entwickler, Lizenz, Links (QR-Code), Open-Source-Lizenzen und
+ * Einstellungen → App → „Über VistoPlayer“: Version und Build, Entwickler, Lizenz, Links (QR-Code), Versionsverlauf, Open-Source-Lizenzen und
  * Systeminfo für Fehlermeldungen. Angaben aus [AppInfo] – gleich auf TV, PC und iPhone.
  */
 @OptIn(UnstableApi::class)
 @Composable
-internal fun AboutSettings() {
+internal fun AboutSettings(vm: AppState) {
     val context = LocalContext.current
     val version = remember { Updater.currentVersion(context) }
     var link by rememberSaveable { mutableStateOf<AboutLink?>(null) }
@@ -79,6 +81,8 @@ internal fun AboutSettings() {
                 }
             }
         }
+        // Hier statt bei den Updates: Store-Fassungen haben keinen Update-Bereich, den Verlauf aber auch.
+        TvButton("Versionsverlauf", Modifier.testTag("settings:versions"), icon = Icons.Rounded.History) { vm.showVersionHistory() }
         TvButton(
             if (licenses) "Open-Source-Lizenzen ausblenden" else "Open-Source-Lizenzen",
             Modifier.testTag("about:licenses"), icon = Icons.Rounded.Description, selected = licenses,

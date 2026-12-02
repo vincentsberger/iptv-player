@@ -1,6 +1,5 @@
 package de.vincentsberger.iptvplayer.app.ui
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.animateScrollBy
@@ -29,10 +28,13 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.tv.material3.Text
 import de.vincentsberger.iptvplayer.shared.AppState
 import de.vincentsberger.iptvplayer.shared.Device
@@ -43,29 +45,42 @@ import de.vincentsberger.iptvplayer.shared.state.title
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
-/** Offene Release-Notizen der App – erst nach Anmeldung und Profilwahl, nie über dem Player. */
+/** Offene Release-Notizen der App – über der Startseite: nach Anmeldung, Profilwahl und Laden, nie über dem Player. */
 @Composable
 fun ReleaseNotesLayer(vm: AppState) {
     val notes = vm.releaseNotesView ?: return
-    val hidden = vm.profileChoicePending || vm.screen == Screen.Login || vm.screen is Screen.Player
-    if (!hidden) ReleaseNotesOverlay(notes, Device.TV, onClose = vm::dismissReleaseNotes)
+    if (vm.readyForReleaseNotes()) ReleaseNotesOverlay(notes, Device.TV, onClose = vm::dismissReleaseNotes)
+}
+
+private fun AppState.readyForReleaseNotes(): Boolean = when {
+    profileChoicePending || screen == Screen.Login || screen is Screen.Player -> false
+    else -> startupDone && overview == null // Ladebildschirm und Playlist-Übersicht zuerst
 }
 
 /** So weit scrollt ein Druck auf ▼/▲ (gut drei Zeilen). */
 private val ScrollStep = 160.dp
 
 /**
- * „Was ist neu“ nach dem Update oder der Versionsverlauf, als Ebene über allem. Der Fokus bleibt auf „Verstanden“/„Schließen“,
+ * „Was ist neu“ nach dem Update oder der Versionsverlauf, als Dialog über allem. Der Fokus bleibt auf „Verstanden“/„Schließen“,
  * ▲▼ scrollen den Text – so braucht die Fernbedienung keine fokussierbaren Zeilen. OK oder Zurück schließt.
+ *
+ * Eigenes Fenster statt Ebene im Baum: Startseite und Ladebildschirm holen sich den Fokus nach dem Erscheinen selbst
+ * (`requestFocus` nach kurzer Verzögerung) – in einer Ebene landete OK dann auf einer Karte hinter dem Dialog.
  */
 @Composable
 fun ReleaseNotesOverlay(view: ReleaseNotesView, device: Device, onClose: () -> Unit) {
-    BackHandler(onBack = onClose)
+    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) { ReleaseNotesContent(view, device, onClose) }
+}
+
+@Composable
+private fun ReleaseNotesContent(view: ReleaseNotesView, device: Device, onClose: () -> Unit) {
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
     val step = with(LocalDensity.current) { ScrollStep.toPx() }
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    // Erst anfordern, wenn das Dialogfenster fokussiert ist (wie OptionsDialog) – sonst vergibt Android den Fokus danach neu.
+    val windowFocused = LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(windowFocused) { if (windowFocused) runCatching { focus.requestFocus() } }
     val history = view is ReleaseNotesView.History
     val entries = when (view) {
         is ReleaseNotesView.WhatsNew -> view.entries
@@ -79,8 +94,9 @@ fun ReleaseNotesOverlay(view: ReleaseNotesView, device: Device, onClose: () -> U
         Column(Modifier.width(820.dp).panel().padding(36.dp)) {
             Kicker(if (history) "Einstellungen · App" else "Was ist neu")
             Text(view.title, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp, bottom = 18.dp))
+            // weight: Bei langem Text bekommt die Liste nur den Rest – der Knopf darunter bleibt immer sichtbar.
             Column(
-                Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(scroll),
+                Modifier.fillMaxWidth().weight(1f, fill = false).heightIn(max = 520.dp).verticalScroll(scroll),
                 verticalArrangement = Arrangement.spacedBy(22.dp),
             ) {
                 entries.forEach { ReleaseEntry(it, device, showVersion = history || entries.size > 1, history = history) }
@@ -98,11 +114,12 @@ fun ReleaseNotesOverlay(view: ReleaseNotesView, device: Device, onClose: () -> U
     }
 }
 
-/** ▼/▲ scrollen den Text; verbraucht die Taste immer, damit der Fokus auf dem Knopf bleibt. */
+/** ▼/▲ scrollen den Text; ◀▶ und alle Richtungstasten werden verbraucht, damit der Fokus auf dem Knopf bleibt. */
 private fun scrollByKey(key: Key, scroll: ScrollState, scope: CoroutineScope, step: Float): Boolean {
     val delta = when (key) {
         Key.DirectionDown -> step
         Key.DirectionUp -> -step
+        Key.DirectionLeft, Key.DirectionRight -> return true
         else -> return false
     }
     scope.launch { scroll.animateScrollBy(delta) }

@@ -1,11 +1,15 @@
 package de.vincentsberger.iptvplayer.desktop.ui
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -63,6 +67,17 @@ class ReleaseNotesDialogTest {
         show(ReleaseNotesView.History(entries))
         rule.onNodeWithTag("whatsnew:ok").performKeyInput { pressKey(Key.Escape) }
         assertEquals(1, closed)
+    }
+
+    @Test
+    fun longHistoryKeepsButtonInSmallWindow() {
+        val markdown = (30 downTo 1).joinToString("\n") { "## 2.$it.0 – 2026-11-01\n### PC (Windows/Linux)\n#### Neu\n- Punkt A\n- Punkt B" }
+        rule.setContent {
+            AppTheme(desktopPalette(ColorTheme.DEFAULT.palette)) {
+                Box(Modifier.size(800.dp, 420.dp)) { ReleaseNotesDialog(ReleaseNotesView.History(Changelog.parse(markdown)), Device.PC) {} }
+            }
+        }
+        rule.onNodeWithTag("whatsnew:ok").assertIsDisplayed()
     }
 
     @Test
