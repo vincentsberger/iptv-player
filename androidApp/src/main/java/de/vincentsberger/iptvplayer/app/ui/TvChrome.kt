@@ -52,12 +52,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.focus.FocusEventModifierNode
+import androidx.compose.ui.focus.FocusState
+import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.currentValueOf
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -90,10 +94,24 @@ class KeyHintState {
 
 val LocalKeyHints = staticCompositionLocalOf { KeyHintState() }
 
-/** Beim Fokussieren dieses Elements diese Tasten unten anzeigen. */
-fun Modifier.keyHints(vararg hints: KeyHint): Modifier = composed {
-    val state = LocalKeyHints.current
-    onFocusChanged { if (it.isFocused) state.hints = hints.toList() }
+/**
+ * Beim Fokussieren dieses Elements diese Tasten unten anzeigen. Als [Modifier.Node] statt `composed`: Jede Karte trägt
+ * diesen Modifier, `composed` kostete je Karte eigene Composition-Arbeit.
+ */
+fun Modifier.keyHints(vararg hints: KeyHint): Modifier = this then KeyHintsElement(hints.toList())
+
+private data class KeyHintsElement(val hints: List<KeyHint>) : ModifierNodeElement<KeyHintsNode>() {
+    override fun create() = KeyHintsNode(hints)
+    override fun update(node: KeyHintsNode) {
+        node.hints = hints
+    }
+}
+
+private class KeyHintsNode(var hints: List<KeyHint>) : Modifier.Node(), FocusEventModifierNode, CompositionLocalConsumerModifierNode {
+    override fun onFocusEvent(focusState: FocusState) {
+        // Gleiche Hinweise erneut setzen ist folgenlos: mutableStateOf vergleicht den Inhalt.
+        if (focusState.isFocused) currentValueOf(LocalKeyHints).hints = hints
+    }
 }
 
 /** Übliche Belegung einer Karte bzw. Zeile: OK öffnet, OK halten zeigt Optionen. */
