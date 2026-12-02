@@ -5,7 +5,7 @@ Backup-Feeds), generierte Senderlogos (einige fehlen oder sind kaputt, wie bei e
 selbst erzeugte Testvideos (vod.mp4 mit Laufzeit-Einblendung, live.ts mit Testbild). Keine fremden Inhalte.
 Bild- und Stream-Adressen nutzen den Host der Anfrage → funktioniert im Emulator (10.0.2.2) und am PC (localhost).
 """
-import argparse, base64, colorsys, datetime, hashlib, io, json, os, re, time
+import argparse, base64, calendar, colorsys, datetime, hashlib, io, json, os, re, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 from PIL import Image, ImageDraw, ImageFont
@@ -31,9 +31,13 @@ LIVE = [  # (Kategorie, [Sender …])
     ("4K | ULTRA HD SENDER (NUR MIT SCHNELLER LEITUNG)", ["4K: Natur & Tier UHD", "4K: Sport Arena 1 UHD", "4K: Planet Doku UHD HDR"]),
     ("EN | INTERNATIONAL NEWS 24/7", ["EN: World News 24 HD", "EN: Global Business HD", "EN: Breaking Report"]),
     ("DE | 24/7 SERIEN-SENDER", ["24/7 | Hafenwache – alle Staffeln", "24/7 | Nordlicht – Krimi rund um die Uhr", "24/7 | Familienbande Classics"]),
+    ("DE | SPORT ▸ RADSPORT (SAISONPAUSE)", []),  # Kategorie ohne Sender (EMPTY_LIVE_CAT)
 ]
 LIVE_CATS = [(str(i + 1), name) for i, (name, _) in enumerate(LIVE)]
 CHANNELS = [(ch, str(i + 1)) for i, (_, chs) in enumerate(LIVE) for ch in chs]
+EMPTY_LIVE_CAT = LIVE_CATS[-1][0]
+ORPHAN_CATEGORY = "999"  # Kategorie, die der Anbieter nicht (mehr) listet
+CHANNELS.append(("DE: Advent 🎄 Lichterkanal ★ & Co.", ORPHAN_CATEGORY))  # Emoji/Sonderzeichen, Kategorie fehlt
 
 PROGRAMS = ["Tagesüberblick", "Weltspiegel kompakt", "Spieltag live – Konferenz", "Die große Quizshow", "Expedition Arktis",
             "Abenteuer im Wald", "Wetter & Verkehr", "Talk am Abend", "Börse am Mittag", "Kochduell regional",
@@ -48,9 +52,12 @@ VOD = [
     ("DE | DOKUMENTATIONEN", ["Wildes Island – Eine Reise ans Ende der Welt (2023)", "Die Bienen von Berlin (2022)", "Tiefsee: Leben im Dunkeln (2024) [4K]"]),
     ("DE | KINDER- & FAMILIENFILME", ["Pixel und die verlorene Insel (2023)", "Das Geheimnis der Drachenhöhle (2021)", "Ferien auf dem Kuhhof (2022)"]),
     ("EN | ORIGINAL MIT UNTERTITEL", ["The Long Way Home (2022) [EN]", "Midnight at the Lighthouse (2023) [EN/OmU]", "Paper Planes Over Paris (2021) [EN]"]),
+    ("DE | WESTERN (DEMNÄCHST)", []),  # Kategorie ohne Filme (EMPTY_VOD_CAT)
 ]
 VOD_CATS = [(str(10 + i), name) for i, (name, _) in enumerate(VOD)]
 MOVIES = [(m, str(10 + i)) for i, (_, ms) in enumerate(VOD) for m in ms]
+EMPTY_VOD_CAT = VOD_CATS[-1][0]
+MOVIES.append(("Ohne Schublade – Der Kurzfilm (2020)", ORPHAN_CATEGORY))
 
 SER = [
     ("DE | SERIEN ▸ KRIMI & THRILLER", ["Hafenwache", "Nordlicht", "Die Akte Brandt", "Schatten über Lübeck"]),
@@ -145,7 +152,7 @@ def has_archive(k):
 def programme(stream_id):
     """Durchgehendes Programm von 3 Tagen zurück bis 3 Tage vor – deterministisch je Sender; manche Sender ohne Programm."""
     sid = int(stream_id); k = sid - 1
-    if k % 9 == 5:
+    if k % 9 == 5 and not CLEAN:
         return []
     now_ = now()
     t = (now_ - datetime.timedelta(days=3)).replace(hour=0, minute=0)
@@ -153,9 +160,12 @@ def programme(stream_id):
     while t < end:
         e = t + datetime.timedelta(minutes=DURATIONS[(sid * 7 + i * 3) % len(DURATIONS)])
         title = PROGRAMS[(sid * 3 + i) % len(PROGRAMS)]
-        out.append({"title": base64.b64encode(title.encode()).decode(),
+        out.append({"id": str(sid * 10000 + i), "epg_id": str(sid), "lang": "de", "channel_id": f"demo{sid}.de",
+                    "title": base64.b64encode(title.encode()).decode(),
                     "description": base64.b64encode(f"{title} – Folge {i + 1}, Sender {sid}.".encode()).decode(),
                     "start": t.strftime("%Y-%m-%d %H:%M:%S"), "end": e.strftime("%Y-%m-%d %H:%M:%S"),
+                    # Zeitstempel als Text, wie bei Xtream; die Ortszeit gilt hier als UTC (deterministisch).
+                    "start_timestamp": str(calendar.timegm(t.timetuple())), "stop_timestamp": str(calendar.timegm(e.timetuple())),
                     "has_archive": "1" if has_archive(k) and e <= now_ else "0"})
         t, i = e, i + 1
     return out
@@ -164,12 +174,13 @@ def programme(stream_id):
 def epg(stream_id):
     """Kurzes Programm (get_short_epg): die nächsten 10 Sendungen ab jetzt aus derselben Folge."""
     cut = now().strftime("%Y-%m-%d %H:%M:%S")
-    return {"epg_listings": [p for p in programme(stream_id) if p["end"] > cut][:10]}
+    upcoming = [p for p in programme(stream_id) if p["end"] > cut][:10]
+    return {"epg_listings": [{**p, "now_playing": 1 if p["start"] <= cut else 0} for p in upcoming]}
 
 
 def channel_icon(host, k):
-    if k % 9 == 4: return None                       # manche Sender haben kein Logo …
-    if k % 13 == 7: return f"{host}/img/missing.png"  # … und manche ein kaputtes
+    if k % 9 == 4 and not CLEAN: return None                       # manche Sender haben kein Logo …
+    if k % 13 == 7 and not CLEAN: return f"{host}/img/missing.png"  # … und manche ein kaputtes
     return f"{host}/img/l{k}.png"
 
 
@@ -179,62 +190,207 @@ def added(k):
     return str(now_ts() - days * 86400)
 
 
+# ---------- Eigenheiten echter Anbieter (fest nach Position, bei --clean aus) ----------
+
+VOD_INFO_EMPTY = 1004            # get_vod_info liefert "info": [] (Panel ohne Film-Infos)
+SERIES_NO_EPISODES_OBJ = 2010    # get_series_info: "episodes": {} und keine Staffeln
+SERIES_NO_EPISODES_LIST = 2011   # get_series_info: "episodes": [] (Liste statt Objekt)
+NO_INFO_EPISODE = (2, 6)         # Staffel 2, Folge 6 jeder Serie: ganz ohne "info"
+MISSING = object()               # Feld fehlt ganz (obj() lässt es weg)
+
+
+def gap(k, value):
+    """Leeres Feld in drei Formen, fest nach Position: k % 5 == 1 fehlt ganz, == 2 "", == 3 null; sonst der Wert."""
+    if CLEAN:
+        return value
+    return {1: MISSING, 2: "", 3: None}.get(k % 5, value)
+
+
+def num(k, value):
+    """Zahl in drei Formen: k % 3 == 0 Text mit Punkt („7.4“), == 1 Zahl, == 2 Text mit Komma („7,4“); --clean: immer Zahl."""
+    if CLEAN:
+        return value
+    return [f"{value}", value, f"{value}".replace(".", ",")][k % 3]
+
+
+def obj(**fields):
+    return {k: v for k, v in fields.items() if v is not MISSING}
+
+
+def category_ids(k, c):
+    """Wie bei neueren Panels als Liste – fehlt bei jedem vierten Eintrag (k % 4 == 3), wie bei älteren."""
+    return MISSING if k % 4 == 3 and not CLEAN else [int(c)]
+
+
+def backdrop(host, k):
+    """Hintergrundbild: Liste (k % 3 == 0), einzelner Text (== 1) oder leere Liste (== 2)."""
+    url = f"{host}/img/b{k}.png"
+    if CLEAN:
+        return [url]
+    return [[url], url, []][k % 3]
+
+
+def rating(k):
+    return round(6 + k % 4 + (k % 10) / 10, 1)
+
+
+def categories(cats):
+    return [{"category_id": i, "category_name": n, "parent_id": 0} for i, n in cats]
+
+
+def server_parts(host):
+    hostport = host.split("://", 1)[-1]
+    name, _, port = hostport.partition(":")
+    return name, port or "80"
+
+
+def login_info(host, q):
+    # Abo-Daten für die Abo-Zeile der Startseite: läuft in 30 Tagen ab, 1 von 2 Verbindungen belegt.
+    name, port = server_parts(host)
+    return {
+        "user_info": {"username": q.get("username", ["demo"])[0], "password": q.get("password", ["demo"])[0],
+                      "message": "Willkommen beim Demo-Server", "auth": 1, "status": "Active",
+                      "exp_date": str(now_ts() + 30 * 86400), "is_trial": "0", "active_cons": "1",
+                      "created_at": str(now_ts() - 400 * 86400), "max_connections": "2", "allowed_output_formats": ["ts"]},
+        "server_info": {"url": name, "port": port, "https_port": "443", "server_protocol": "http", "rtmp_port": "8880",
+                        "timezone": "Europe/Berlin", "timestamp_now": now_ts(), "time_now": now().strftime("%Y-%m-%d %H:%M:%S")},
+    }
+
+
+def live_streams(host):
+    out = []
+    for k, (n, c) in enumerate(CHANNELS):
+        archive = has_archive(k)
+        out.append(obj(
+            num=k + 1, name=n, stream_type="live", stream_id=k + 1, stream_icon=channel_icon(host, k),
+            # EPG-Kennung: ohne sie fragt die App für die Senderliste kein Programm ab. Jeder vierte Sender (k % 4 == 3)
+            # bekommt eine Lücke (fehlt / "" / null) – die übrigen behalten ihr Programm in der Liste.
+            epg_channel_id=gap(k, f"demo{k + 1}.de") if k % 4 == 3 else f"demo{k + 1}.de",
+            added=added(k), is_adult="0", category_id=c, category_ids=category_ids(k, c), custom_sid="",
+            tv_archive=1 if archive else 0, direct_source="",
+            tv_archive_duration=(str(3) if k % 8 == 0 else 3) if archive else 0,  # mal Text, mal Zahl
+        ))
+    return out
+
+
+def vod_streams(host):
+    # „added“: jeder dritte Film gilt als neu (letzte Tage) – für „Neue Filme“ auf der Startseite; Lücken nach gap(k).
+    out = []
+    for k, (n, c) in enumerate(MOVIES):
+        r = rating(k)
+        out.append(obj(
+            num=k + 1, name=n, stream_type="movie", stream_id=1000 + k,
+            stream_icon=None if k % 11 == 5 and not CLEAN else f"{host}/img/m{k}.png",
+            # Bewertung in allen Formen: Lücke nach gap(k), „0“ für „keine Bewertung“ (k % 7 == 6), sonst num(k).
+            rating=gap(k, "0" if k % 7 == 6 and not CLEAN else num(k, r)), rating_5based=num(k, round(r / 2, 1)),
+            added=gap(k, added(k)), is_adult="0", category_id=c, category_ids=category_ids(k, c),
+            container_extension="mp4", custom_sid="", direct_source="", tmdb=gap(k + 1, str(500000 + k)), trailer="",
+        ))
+    return out
+
+
+def series_list(host):
+    out = []
+    for k, (n, c) in enumerate(SERIES):
+        r = rating(k)
+        date = f"{2012 + k % 12}-09-01"
+        out.append(obj(
+            num=k + 1, name=n, series_id=2000 + k,
+            cover="" if k % 9 == 8 and not CLEAN else f"{host}/img/s{k}.png",  # eine Serie mit leerem Cover
+            plot=gap(k, f"{n}: Eine Serie über Menschen, die mehr verbindet, als sie ahnen."),
+            cast=gap(k + 1, ", ".join(f"Darstellerin {i}" for i in range(1, 5))), director=gap(k + 2, "Demo Regie"),
+            genre=gap(k + 3, "Krimi, Drama"), releaseDate=date, release_date=gap(k + 4, date), last_modified=added(k),
+            rating=gap(k, num(k, r)), rating_5based=num(k, round(r / 2, 1)), backdrop_path=backdrop(host, k),
+            youtube_trailer="", tmdb=gap(k + 1, str(80000 + k)), episode_run_time=num(k, 45) if k % 2 else "45",
+            category_id=c, category_ids=category_ids(k, c),
+        ))
+    return out
+
+
+def vod_info(host, k):
+    """Film-Details: langer Text (Detailseite muss scrollen), wechselnde Altersfreigaben (FSK-Zahl oder „PG-13“), Lücken nach gap(k)."""
+    sid = 1000 + k
+    name, c = MOVIES[k % len(MOVIES)]
+    movie_data = obj(stream_id=sid, name=name, added=added(k), category_id=c, category_ids=category_ids(k, c),
+                     container_extension="mp4", custom_sid="", direct_source="")
+    if sid == VOD_INFO_EMPTY and not CLEAN:
+        return {"info": [], "movie_data": movie_data}
+    plot = " ".join(f"{name}: " + PROGRAMS[(k + i) % len(PROGRAMS)] + " – eine Geschichte über Mut, Freundschaft und"
+                    " die Frage, was am Ende wirklich zählt." for i in range(8))
+    secs = 5400 + k * 60
+    cast = ", ".join(f"Darsteller {i}" for i in range(1, 25))
+    return {"info": obj(
+        tmdb_id=gap(k + 1, str(500000 + k)), name=name, o_name=gap(k + 2, re.sub(r"\s*[\(\[].*$", "", name)),
+        cover_big=f"{host}/img/m{k}.png", movie_image=f"{host}/img/m{k}.png", releasedate=gap(k + 3, f"{2010 + k % 15}-05-01"),
+        youtube_trailer="", director=gap(k + 1, "Demo Regie"), actors=gap(k + 4, cast), cast=gap(k + 4, cast),
+        description=plot, plot=plot,
+        age=["0", "6", "12", "16", "18"][k % 5] if k % 3 or CLEAN else "", mpaa_rating="PG-13" if k % 3 == 0 else "",
+        country=gap(k + 2, "Deutschland"), genre=gap(k, "Drama, Abenteuer"), backdrop_path=backdrop(host, k),
+        duration_secs=num(k, secs), duration=f"{secs // 3600:02d}:{secs % 3600 // 60:02d}:00",
+        video={} if k % 2 else [], audio={} if k % 2 else [], bitrate=num(k, 4500), rating=num(k, rating(k)),
+    ), "movie_data": movie_data}
+
+
+def series_info(host, sid):
+    k = sid - 2000
+    name, c = SERIES[k % len(SERIES)]
+    if not CLEAN and sid == SERIES_NO_EPISODES_LIST:
+        return {"seasons": [], "info": {"name": name}, "episodes": []}
+    eps, seasons = {}, []
+    for season in ((1, 2, 3) if sid % 2 else (1, 2)) if CLEAN or sid != SERIES_NO_EPISODES_OBJ else ():
+        eps[str(season)] = [episode(host, sid, season, e) for e in range(1, 9 if season == 1 else 7)]
+        seasons.append(obj(air_date=gap(season, f"{2012 + k % 12 + season}-09-01"), episode_count=len(eps[str(season)]),
+                           id=sid * 10 + season, name=f"Staffel {season}", overview=gap(season + 1, f"Staffel {season} von {name}."),
+                           season_number=season, cover=f"{host}/img/s{k}.png", cover_big=f"{host}/img/s{k}.png"))
+    # Serien-Infos: langer Text, damit die TV-Serienseite ihre Ebene „ganze Beschreibung“ zeigen kann; jede dritte Serie ohne.
+    if k % 3 == 2 and not CLEAN:
+        return {"seasons": seasons, "episodes": eps}
+    plot = " ".join(f"{name}: " + PROGRAMS[(k + i) % len(PROGRAMS)] + " – Staffel für Staffel geraten alte Gewissheiten ins Wanken."
+                    for i in range(6))
+    r = rating(k)
+    date = f"{2012 + k % 12}-09-01"
+    info = obj(name=name, cover=f"{host}/img/s{k}.png", plot=plot, cast=", ".join(f"Darstellerin {i}" for i in range(1, 9)),
+               director=gap(k + 2, "Demo Regie"), genre="Krimi, Drama", releaseDate=date, release_date=date, releasedate=date,
+               last_modified=added(k), rating=num(k, r), rating_5based=num(k, round(r / 2, 1)), backdrop_path=backdrop(host, k),
+               youtube_trailer="", tmdb=str(80000 + k), episode_run_time="45", category_id=c)
+    return {"seasons": seasons, "info": info, "episodes": eps}
+
+
+def episode(host, sid, season, e):
+    ep = {"id": f"{sid}{season}{e:02d}", "episode_num": e, "title": f"Folge {e}: " + PROGRAMS[(e + season) % len(PROGRAMS)],
+          "container_extension": "mp4", "custom_sid": "", "added": added(e), "season": season, "direct_source": ""}
+    if (season, e) == NO_INFO_EPISODE and not CLEAN:
+        return ep  # Folge ganz ohne "info"
+    secs = 2400 + e * 120
+    # Folgen-Infos: Handlung (eine Zeile in der Liste) und Dauer; jede vierte Folge ohne Handlung.
+    plot = (f"In Folge {e} spitzt sich die Lage zu: " + PROGRAMS[(e + season + 3) % len(PROGRAMS)]
+            + " bringt alte Rechnungen wieder auf den Tisch.")
+    ep["info"] = obj(tmdb_id=gap(e, str(900000 + sid * 100 + e)), releasedate=gap(e + 1, f"{2012 + season}-10-{e:02d}"),
+                     plot=MISSING if e % 4 == 0 and not CLEAN else plot, duration_secs=num(e, secs),
+                     duration=f"00:{secs // 60:02d}:00", movie_image=f"{host}/img/e{(e + season) % 6}.png",
+                     video={} if e % 2 else [], audio={} if e % 2 else [], bitrate=num(e, 2500), rating=gap(e + 2, num(e, rating(e))))
+    return ep
+
+
 def api(host, action, q):
     if action is None:
-        # Abo-Daten für die Abo-Zeile der Startseite: läuft in 30 Tagen ab, 1 von 2 Verbindungen belegt.
-        return {"user_info": {"auth": 1, "status": "Active", "allowed_output_formats": ["ts"],
-                              "exp_date": str(now_ts() + 30 * 86400), "max_connections": "2", "active_cons": "1"}}
+        return login_info(host, q)
     if action == "get_live_categories":
-        return [{"category_id": i, "category_name": n} for i, n in LIVE_CATS]
+        return categories(LIVE_CATS)
     if action == "get_live_streams":
-        return [{"stream_id": k + 1, "name": n, "category_id": c, "stream_icon": channel_icon(host, k),
-                 # EPG-Kennung wie bei echten Anbietern – ohne sie fragt die App für die Senderliste kein Programm ab.
-                 "epg_channel_id": f"demo{k + 1}.de",
-                 **({"tv_archive": 1, "tv_archive_duration": 3} if has_archive(k) else {})} for k, (n, c) in enumerate(CHANNELS)]
+        return live_streams(host)
     if action == "get_vod_categories":
-        return [{"category_id": i, "category_name": n} for i, n in VOD_CATS]
+        return categories(VOD_CATS)
     if action == "get_vod_streams":
-        # „added“: jeder dritte Film gilt als neu (letzte Tage), die übrigen sind älter – für „Neue Filme“ auf der Startseite.
-        return [{"stream_id": 1000 + k, "name": n, "category_id": c, "added": added(k),
-                 "stream_icon": None if k % 11 == 5 else f"{host}/img/m{k}.png", "container_extension": "mp4"} for k, (n, c) in enumerate(MOVIES)]
+        return vod_streams(host)
     if action == "get_series_categories":
-        return [{"category_id": i, "category_name": n} for i, n in SER_CATS]
+        return categories(SER_CATS)
     if action == "get_series":
-        return [{"series_id": 2000 + k, "name": n, "category_id": c, "cover": f"{host}/img/s{k}.png", "last_modified": added(k)}
-                for k, (n, c) in enumerate(SERIES)]
+        return series_list(host)
     if action == "get_vod_info":
-        # Film-Details: langer Text (Detailseite muss scrollen) und wechselnde Altersfreigaben (FSK-Zahl oder „PG-13“).
-        k = int(q.get("vod_id", ["1000"])[0]) - 1000
-        name = MOVIES[k % len(MOVIES)][0]
-        plot = " ".join(f"{name}: " + PROGRAMS[(k + i) % len(PROGRAMS)] + " – eine Geschichte über Mut, Freundschaft und"
-                        " die Frage, was am Ende wirklich zählt." for i in range(8))
-        age = {"age": ["0", "6", "12", "16", "18"][k % 5]} if k % 3 else {"mpaa_rating": "PG-13"}
-        return {"info": {"name": name, "plot": plot, "genre": "Drama, Abenteuer", "releasedate": f"{2010 + k % 15}-05-01",
-                         "rating": f"{6 + k % 4}.{k % 10}", "duration_secs": 5400 + k * 60, "director": "Demo Regie",
-                         "cast": ", ".join(f"Darsteller {i}" for i in range(1, 25)), "country": "Deutschland", **age}}
+        return vod_info(host, int(q.get("vod_id", ["1000"])[0]) - 1000)
     if action == "get_series_info":
-        sid = int(q.get("series_id", ["2000"])[0])
-        eps = {}
-        for season in (1, 2, 3) if sid % 2 else (1, 2):
-            eps[str(season)] = [{"id": f"{sid}{season}{e:02d}", "episode_num": e,
-                                 "title": f"Folge {e}: " + PROGRAMS[(e + season) % len(PROGRAMS)],
-                                 "container_extension": "mp4",
-                                 # Folgen-Infos: Handlung (eine Zeile in der Liste) und Dauer; jede vierte Folge ohne Handlung.
-                                 "info": {"movie_image": f"{host}/img/e{(e + season) % 6}.png",
-                                          "duration_secs": 2400 + e * 120, "duration": f"00:{40 + e * 2}:00",
-                                          **({} if e % 4 == 0 else {"plot": f"In Folge {e} spitzt sich die Lage zu: "
-                                              + PROGRAMS[(e + season + 3) % len(PROGRAMS)] + " bringt alte Rechnungen wieder auf den Tisch."})}}
-                                for e in range(1, 9 if season == 1 else 7)]
-        # Serien-Infos: langer Text, damit die TV-Serienseite ihre Ebene „ganze Beschreibung“ zeigen kann; jede dritte Serie ohne.
-        k = sid - 2000
-        name = SERIES[k % len(SERIES)][0]
-        if k % 3 == 2:
-            return {"episodes": eps}
-        plot = " ".join(f"{name}: " + PROGRAMS[(k + i) % len(PROGRAMS)] + " – Staffel für Staffel geraten alte Gewissheiten ins Wanken."
-                        for i in range(6))
-        info = {"name": name, "plot": plot, "genre": "Krimi, Drama", "releasedate": f"{2012 + k % 12}-09-01",
-                "rating": f"{7 + k % 3}.{k % 10}", "cast": ", ".join(f"Darstellerin {i}" for i in range(1, 9))}
-        return {"info": info, "episodes": eps}
+        return series_info(host, int(q.get("series_id", ["2000"])[0]))
     if action == "get_short_epg":
         return epg(q.get("stream_id", ["1"])[0])
     if action == "get_simple_data_table":
@@ -303,9 +459,9 @@ class Handler(BaseHTTPRequestHandler):
 
 # Aktionen mit Kennung: welche IDs --dump ablegt (je eine normale; Sonderfälle ergänzt der Abschnitt Eigenheiten).
 DUMP_IDS = {
-    "get_vod_info": [1000],
-    "get_series_info": [2000, 2001],
-    "get_short_epg": [1],
+    "get_vod_info": [1000, 1001, 1002, 1003, VOD_INFO_EMPTY],
+    "get_series_info": [2000, 2001, 2002, SERIES_NO_EPISODES_OBJ, SERIES_NO_EPISODES_LIST],
+    "get_short_epg": [1, 6],  # Sender 6 ohne Programm
     "get_simple_data_table": [1],
 }
 ID_PARAM = {"get_vod_info": "vod_id", "get_series_info": "series_id", "get_short_epg": "stream_id", "get_simple_data_table": "stream_id"}
