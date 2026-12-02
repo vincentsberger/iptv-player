@@ -131,7 +131,10 @@ fun SeriesScreen(vm: AppState, series: Item) {
                                 modifier = Modifier.padding(top = 8.dp))
                             Text("Mehr", color = Signal, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp))
                         } else {
-                            Text(listOfNotNull(count, plot).joinToString(" · "), color = Muted, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                listOfNotNull(count, plot).joinToString(" · "),
+                                color = Muted, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            )
                         }
                     }
                 }
@@ -260,7 +263,10 @@ private fun EpisodeRow(
                 Text(it, color = if (progress > 0f) Signal else Muted, fontSize = 15.sp, modifier = Modifier.padding(top = 4.dp))
             } ?: run { if (progress > 0f) Text("Weiterschauen", color = Signal, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp)) }
             detail?.plot?.let {
-                Text(it, color = Muted, fontSize = 16.sp, lineHeight = 23.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
+                Text(
+                    it, color = Muted, fontSize = 16.sp, lineHeight = 23.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
             }
         }
     }
