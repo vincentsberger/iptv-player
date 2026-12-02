@@ -219,3 +219,26 @@ Antwortet der Anbieter auf eine Listen-Aktion mit `{"user_info":{"auth":0}}`, we
   Demo-Server mit geändertem Passwort neu starten, Zwischenspeicher veraltet (`adb shell pm clear` nicht – Login weg; stattdessen
   „Listen neu laden“) → Meldung statt leerer Listen.
 - [ ] **Step 6:** `git commit -m "Treat auth failures on list requests as login errors"`
+
+#### Task 5 – Erweiterung (Vincent, Option a): vom Fehler direkt zur Anmeldemaske
+
+Heute kommt der Nutzer mit abgelehntem Zugang ins (leere) Menü, nie zur Maske; korrigieren geht nur über „Anbieter entfernen“
+(löscht Favoriten/Verlauf/Profildaten, `Storage.removeAccount`) und neu anlegen.
+
+**Interfaces (zusätzlich):**
+- `Storage.updateAccount(id: String, account: Account)` – ersetzt Adresse/Benutzer/Passwort, **Kennung und Daten bleiben**.
+- `AppState.editAccount(id: String, notice: String? = null)` – öffnet `Screen.Login` vorbefüllt (Server, Benutzer; Passwort leer),
+  merkt `loginEditingId = id` und `loginNotice = notice`; Zurück führt dorthin, wo man war.
+- `AppState.login(account, name)` – bei gesetztem `loginEditingId` → `store.updateAccount(id, r.account)` statt neuem Anbieter,
+  danach Listen aus dem Netz neu laden.
+- Start/Neu laden: bricht ein Bereich des aktiven Anbieters mit der Anmelde-Fehlermeldung ab (`"Benutzername oder Passwort falsch"`)
+  → `editAccount(activeAccountId, "Passwort falsch oder Abo abgelaufen – bitte prüfen")` statt Übersicht/leerem Menü.
+  `REVOKED` (gekoppelte Geräte) bleibt wie bisher.
+- Einstellungen → Anbieter: Knopf **„Zugangsdaten ändern“** (TV `account:edit`, PC entsprechend; iPhone, falls es dort eine
+  Anbieter-Verwaltung gibt, sonst ➖ in `PLATTFORMEN.md` begründen).
+
+**Zusätzliche Tests:** `StorageTest.updateAccountKeepsData` (Favorit bleibt nach `updateAccount`); AppState
+`authFailureAtStartOpensPrefilledLogin` (Screen = Login, Server/Benutzer vorbefüllt, Hinweis gesetzt);
+`loginWhileEditingUpdatesSameAccount` (gleiche `activeAccountId`, Anzahl Anbieter unverändert, Favorit erhalten);
+TV-UI: Maske zeigt Hinweis und vorbefüllte Felder; Einstellungen `account:edit` öffnet die Maske.
+**Doku:** `PLATTFORMEN.md` Zeile zu Anbietern/Anmeldung ergänzen; Commit `Open the login form when the provider rejects the saved credentials`.
