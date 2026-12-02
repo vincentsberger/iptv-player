@@ -4,6 +4,8 @@
 # Gemeinsamer Code (shared/, Build-Dateien, Release-Workflow) baut alles neu. Die Zeile appVersion in gradle.properties
 # ändert sich bei jedem Release und zählt nicht. Unveränderte Plattformen übernimmt der Release-Workflow aus dem
 # vorigen Release (die Datei behält ihre Version im Namen – die Apps melden dann kein Update, siehe Updates.parse).
+# CHANGELOG.md steckt zwar in allen Apps (shared/generateChangelog), zählt hier aber bewusst nicht: Jedes Release bekommt
+# einen neuen Eintrag, das würde sonst immer alles neu bauen. Übernommene Apps tragen einfach den Stand ihrer Version.
 #
 # Aufruf:  tools/release/plan-platforms.sh <tag> [auswahl]
 #   auswahl: leer oder „auto“ = nach Änderungen · „all“ = alles · sonst Liste, z. B. „android ios“
