@@ -203,6 +203,12 @@ class AppState(
     private val stack = mutableStateListOf<Screen>(Screen.Login)
     val screen: Screen get() = stack.last()
 
+    /** Bildschirmfolge neu beginnen – eine offene Zugangsdaten-Maske gehört zur alten Folge und wird verworfen. */
+    private fun resetTo(first: Screen) {
+        stack.clear(); stack.add(first)
+        loginEdit = null
+    }
+
     /** Anmeldung für einen gespeicherten Anbieter (Zugangsdaten ändern) – sonst null. Vor init: der Start kann sie schon setzen. */
     var loginEdit by mutableStateOf<LoginEdit?>(null); private set
 
@@ -423,9 +429,9 @@ class AppState(
      */
     fun onAppResumed(backgroundMillis: Long) {
         // Fragt die App, wer schaut, schließt sie den Player – sonst liefe danach der Film der vorigen Person weiter.
-        if (profileStore.onAppResumed(backgroundMillis) && repo != null) { stack.clear(); stack.add(Screen.Home) }
+        if (profileStore.onAppResumed(backgroundMillis) && repo != null) { resetTo(Screen.Home) }
         if (backgroundMillis <= RESUME_RESTART_MS || repo == null) return
-        stack.clear(); stack.add(Screen.Home)
+        resetTo(Screen.Home)
         startChannelPending = store.startWithLastChannel
         if (listsLoadedAndFresh()) startLastChannelIfWanted() else restartLoading(forceNetwork = false)
     }
@@ -453,7 +459,7 @@ class AppState(
         }
         store.loadAccount()?.let {
             repo = repoFor(it, store.activeAccountId ?: accountId(it))
-            stack.clear(); stack.add(Screen.Home)
+            resetTo(Screen.Home)
             startChannelPending = store.startWithLastChannel
             // Dort weitermachen, wo man war – aber nicht in Suche/Einstellungen.
             startLoading(lastTabOrLive())
@@ -526,7 +532,7 @@ class AppState(
         reloadAccountData()
         sections.clear()
         query = ""
-        stack.clear(); stack.add(Screen.Login)
+        resetTo(Screen.Login)
     }
 
     private fun activate(r: Repository, tab: Tab, forceNetwork: Boolean = false) {
@@ -535,7 +541,7 @@ class AppState(
         sections.clear()
         epg.clear()
         query = ""
-        stack.clear(); stack.add(Screen.Home)
+        resetTo(Screen.Home)
         startLoading(tab, forceNetwork = forceNetwork, showOverview = true)
     }
 
@@ -783,7 +789,7 @@ class AppState(
         startChannelPending = false
         overviewPending = false
         overview = null
-        stack.clear(); stack.add(Screen.Home)
+        resetTo(Screen.Home)
         play(listOf(entry.item), 0)
         return true
     }

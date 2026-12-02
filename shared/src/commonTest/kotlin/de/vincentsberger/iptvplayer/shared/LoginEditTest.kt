@@ -29,6 +29,16 @@ class LoginEditTest {
     }
 
     @Test
+    fun resumeAfterLongPauseShowsFormAgainWhenStillRejected() = runTest {
+        // Neustart nach langer Pause setzt die Bildschirme zurück – die alte Maske darf das erneute Öffnen nicht blockieren.
+        val app = testAppState(http = SampleData.http(mapOf("get_live_categories" to rejected, "get_live_streams" to rejected)))
+        assertEquals(Screen.Login, app.screen)
+        app.onAppResumed(backgroundMillis = 2 * 60 * 60 * 1000L)
+        assertEquals(Screen.Login, app.screen, "erneut abgelehnt → wieder die Maske, keine leeren Listen")
+        assertEquals(LOGIN_REJECTED_NOTICE, app.loginEdit?.notice)
+    }
+
+    @Test
     fun loginWhileEditingUpdatesSameAccount() = runTest {
         val app = testAppState()
         val id = app.activeAccountId!!
