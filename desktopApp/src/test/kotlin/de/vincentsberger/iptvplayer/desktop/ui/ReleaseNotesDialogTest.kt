@@ -82,7 +82,7 @@ class ReleaseNotesDialogTest {
         }
         rule.onNodeWithText("Entwickelt von Vincent Simonsberger").performScrollTo().assertExists()
         rule.onNodeWithText("Media3", substring = true).assertDoesNotExist()
-        rule.onNodeWithTag("settings:history").performScrollTo().performClick()
+        rule.onNodeWithTag("settings:versions").performScrollTo().performClick()
         assertIs<ReleaseNotesView.History>(app.releaseNotesView)
     }
 }

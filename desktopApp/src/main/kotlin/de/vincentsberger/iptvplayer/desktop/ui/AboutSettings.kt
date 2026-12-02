@@ -34,7 +34,7 @@ import uk.co.caprica.vlcj.binding.LibVlc
 /** „Neuigkeiten“: Versionsverlauf öffnen (Ebene über dem Fenster, [ReleaseNotesLayer]). */
 @Composable
 internal fun NewsSettings(app: AppState) {
-    SecondaryButton("Versionsverlauf", Icons.Rounded.History, modifier = Modifier.testTag("settings:history")) { app.showVersionHistory() }
+    SecondaryButton("Versionsverlauf", Icons.Rounded.History, modifier = Modifier.testTag("settings:versions")) { app.showVersionHistory() }
 }
 
 /**

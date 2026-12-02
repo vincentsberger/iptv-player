@@ -59,7 +59,8 @@ der bisherige Download-Link funktioniert weiter.
 - **Profile** für mehrere Personen mit eigenen Favoriten, eigenem Verlauf und eigenem **Farbthema** (TV und PC:
   Nachtblau & Petrol als Standard, Anthrazit & Bernstein, Schiefer & Eisblau, OLED-Schwarz)
 - **Länderfilter** für Live TV (z. B. nur DE/AT/CH), Schlaf-Timer, Kategorien ausblenden, A–Z-Sortierung, „endet um“-Anzeige, beschleunigtes Spulen
-- **Updates direkt aus der App** (selbst installierte Versionen)
+- **Updates direkt aus der App** (selbst installierte Versionen) – mit Vorschau, was die neue Version bringt, und
+  einmal **„Was ist neu“** nach dem Update; alle Änderungen im Versionsverlauf und in [`CHANGELOG.md`](CHANGELOG.md)
 
 **Am PC (Windows/Linux)**
 - Gleiche Daten und Logik, Oberfläche für Maus und Tastatur, Wiedergabe über VLC

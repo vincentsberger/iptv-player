@@ -608,7 +608,7 @@ private fun UpdateSettings(vm: AppState) {
         }
         Updater.message?.let { Text(it, color = Muted, fontSize = 16.sp) }
         update?.notes?.let { UpdatePreview(it) }
-        TvButton("Versionsverlauf", Modifier.testTag("settings:history"), icon = Icons.Rounded.History) { vm.showVersionHistory() }
+        TvButton("Versionsverlauf", Modifier.testTag("settings:versions"), icon = Icons.Rounded.History) { vm.showVersionHistory() }
     }
 }
 

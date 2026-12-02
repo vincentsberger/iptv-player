@@ -3,6 +3,29 @@
 Was sich je Version für Fire TV / Android TV, PC und iPhone geändert hat – neueste Version oben. Aus dieser Datei entstehen
 die Release-Notizen auf GitHub und die Anzeige „Was ist neu“ in der App (Format: `docs/superpowers/specs/2026-12-02-release-notes-whats-new-design.md`).
 
+## Unveröffentlicht
+
+Noch keine Version – beim nächsten Release wird daraus der Eintrag (Überschrift durch `## X.Y.Z – Datum` ersetzen).
+
+### Fire TV / Android TV
+#### Neu
+- Nach einem Update zeigt die App einmal, was neu ist – nur die Änderungen für den Fernseher.
+- Versionsverlauf unter Einstellungen → App.
+- Der Update-Hinweis zeigt vorab, was die neue Version bringt.
+- „Über VistoPlayer“ in den Einstellungen: Version, Entwickler, Lizenzen, Systeminfo und Links als QR-Code zum Scannen mit dem Handy.
+
+### PC (Windows/Linux)
+#### Neu
+- Nach einem Update zeigt die App einmal, was neu ist – nur die Änderungen für den PC.
+- Versionsverlauf unter Einstellungen → App.
+- Der Update-Hinweis zeigt vorab, was die neue Version bringt.
+- „Über VistoPlayer“ in den Einstellungen: Version, Entwickler, Open-Source-Lizenzen, Systeminfo und Links.
+
+### iPhone
+#### Neu
+- Nach einem Update zeigt die App einmal, was neu ist – nur die Änderungen fürs iPhone.
+- Versionsverlauf, Links zu Quellcode, Fehlermeldungen und Datenschutz sowie eine Übersicht der Open-Source-Lizenzen unter Einstellungen → Über.
+
 ## 2.6.4 – 2026-12-01
 
 Die Leiste zum Sortieren und Filtern passt jetzt auch auf kleinere Fernseher.

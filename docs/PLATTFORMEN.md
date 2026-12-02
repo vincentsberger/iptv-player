@@ -130,6 +130,11 @@ bewusst weggelassen, wird es ➖ mit Grund.
 | Funktion | TV | PC | iPhone | Notiz |
 |---|:-:|:-:|:-:|---|
 | Updates aus der App | ✅ | 🟡 | ➖ | TV auch auf Fire OS 5/6 (Android < 7) · PC: prüft und öffnet die Download-Seite, Store-Fassung über den Store · iPhone: Sideloading |
+| Update-Vorschau („Das ist neu“) | ✅ | ✅ | ➖ | Punkte der angebotenen Version fürs eigene Gerät, aus dem Release-Text · iPhone aktualisiert sich nicht selbst |
+| „Was ist neu“ nach dem Update | ✅ | ✅ | ✅ | einmal, nur fürs eigene Gerät, übersprungene Versionen zusammengefasst · nur Fehlerbehebungen: kurzer Hinweis · Quelle `CHANGELOG.md` (in der App) |
+| Versionsverlauf | ✅ | ✅ | ✅ | Einstellungen → App (TV/PC) bzw. Über (iPhone) |
+| „Über“: Entwickler, Build, Links, Systeminfo | ✅ | ✅ | ✅ | TV: Links als QR-Code (kein Browser) · PC/iPhone: öffnen im Browser |
+| Open-Source-Lizenzen | ✅ | ✅ | ✅ | TV/PC: Liste in „Über“ · iPhone: eigene Seite mit Liste und LGPL-Volltexten |
 | Tastenkürzel sichtbar | ✅ | ✅ | ➖ | TV: Tastenleiste je Element + Abschnitt „Fernbedienung“ in den Einstellungen |
 | Einstellungen in Abschnitten | ✅ | ✅ | ✅ | PC mit Inhaltsverzeichnis |
 | Farbthemen (4, je Profil) | ✅ | ✅ | ✅ | Standard Nachtblau & Petrol (neue Installationen; Bestand behält Anthrazit). iPhone: Einstellungen → Darstellung (ohne Profile: gilt fürs Gerät) |
@@ -142,7 +147,7 @@ bewusst weggelassen, wird es ➖ mit Grund.
 - **TV:** Uhr in der Navigationsleiste, Toast-Einblendungen, Downloads-Tab öffnet sich ohne Internet.
 - **PC:** Fenster merkt Größe/Lage/Maximiert, Fenstertitel zeigt Sender/Film, Strg 1–7 und Strg+F, Tastenkappen bei
   gehaltener Strg-Taste, Maus-Zurück-Taste, Doppelklick = Vollbild, Mauszeiger verschwindet im Player, Microsoft Store (MSIX).
-- **iPhone:** Ziehen zum Neuladen, Vibration bei Rückmeldungen, Lizenzen-Seite, Einstellung „immer quer“.
+- **iPhone:** Ziehen zum Neuladen, Vibration bei Rückmeldungen, LGPL-Volltexte auf der Lizenzen-Seite, Einstellung „immer quer“.
 
 ## In Arbeit
 
