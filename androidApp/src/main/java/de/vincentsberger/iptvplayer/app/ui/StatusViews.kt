@@ -23,12 +23,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.DownloadForOffline
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -46,21 +46,22 @@ import de.vincentsberger.iptvplayer.shared.DownloadInfo
 @Composable
 fun Shimmer(modifier: Modifier) {
     val t = rememberInfiniteTransition(label = "shimmer")
-    val a by t.animateFloat(0.05f, 0.12f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "alpha")
-    Box(modifier.background(Color.White.copy(alpha = a), Corner))
+    // Wert erst beim Zeichnen lesen: pro Animationsbild nur neu zeichnen, kein Neuaufbau.
+    val a = t.animateFloat(0.05f, 0.12f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "alpha")
+    Box(modifier.drawBehind { drawOutline(Corner.createOutline(size, layoutDirection, this), Color.White.copy(alpha = a.value)) })
 }
 
 /** Kreisel mit [label] darunter (worauf gewartet wird); null nur, wenn daneben schon ein eigener Text steht. */
 @Composable
 fun Spinner(label: String?, size: Dp = 52.dp) {
     val t = rememberInfiniteTransition(label = "spinner")
-    val angle by t.animateFloat(0f, 360f, infiniteRepeatable(tween(900, easing = LinearEasing)), label = "angle")
+    val angle = t.animateFloat(0f, 360f, infiniteRepeatable(tween(900, easing = LinearEasing)), label = "angle")
     val color = Signal // im Canvas-Lambda nicht lesbar (kein Composable)
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Canvas(Modifier.size(size)) {
             drawArc(
                 color = color,
-                startAngle = angle, sweepAngle = 270f, useCenter = false,
+                startAngle = angle.value, sweepAngle = 270f, useCenter = false,
                 style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Butt),
             )
         }

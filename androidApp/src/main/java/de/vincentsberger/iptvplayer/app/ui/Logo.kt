@@ -18,7 +18,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -117,12 +116,11 @@ fun LogoLoader(size: Dp, label: String?, modifier: Modifier = Modifier) {
     val still = animationsDisabled()
     val t = if (still) null else rememberInfiniteTransition(label = "logo").animateFloat(
         0f, 1f, infiniteRepeatable(tween(BrandMark.CYCLE_MS, easing = LinearEasing), RepeatMode.Restart), label = "t",
-    ).value
-    val frame = if (t == null) BRAND_MARK_STATIC else brandMarkFrame(t)
+    )
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Canvas(
             Modifier.size(size, size * (BrandMark.VIEW_H / BrandMark.VIEW_W)).semantics { contentDescription = "Wird geladen" },
-        ) { drawBrandMark(frame) }
+        ) { drawBrandMark(if (t == null) BRAND_MARK_STATIC else brandMarkFrame(t.value)) } // Wert erst beim Zeichnen lesen
         if (label != null) Text(label, color = Muted, fontSize = 18.sp, modifier = Modifier.padding(top = 16.dp))
     }
 }
