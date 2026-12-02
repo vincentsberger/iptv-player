@@ -1,0 +1,27 @@
+{
+ "server_info": {
+  "https_port": "443",
+  "port": "8099",
+  "rtmp_port": "8880",
+  "server_protocol": "http",
+  "time_now": "2026-01-01 12:00:00",
+  "timestamp_now": 1767268800,
+  "timezone": "Europe/Berlin",
+  "url": "demo.local"
+ },
+ "user_info": {
+  "active_cons": "1",
+  "allowed_output_formats": [
+   "ts"
+  ],
+  "auth": 1,
+  "created_at": "1732708800",
+  "exp_date": "1769860800",
+  "is_trial": "0",
+  "max_connections": "2",
+  "message": "Willkommen beim Demo-Server",
+  "password": "demo",
+  "status": "Active",
+  "username": "demo"
+ }
+}

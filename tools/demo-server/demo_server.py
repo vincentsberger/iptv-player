@@ -8,7 +8,6 @@ Bild- und Stream-Adressen nutzen den Host der Anfrage → funktioniert im Emulat
 import argparse, base64, calendar, colorsys, datetime, hashlib, io, json, os, re, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
-from PIL import Image, ImageDraw, ImageFont
 
 PORT = 8099
 CLEAN = False  # --clean: alle Felder gefüllt, keine Lücken (README-Screenshots)
@@ -84,6 +83,7 @@ def now_ts():
 
 
 def font(size):
+    from PIL import ImageFont  # erst beim Zeichnen: --dump und die Tests laufen ohne Pillow
     try:
         return ImageFont.truetype(FONT, size)
     except OSError:
@@ -95,6 +95,7 @@ def png(img):
 
 
 def poster(title, w, h, seed):
+    from PIL import Image, ImageDraw
     hue = (seed * 0.137) % 1.0
     top = tuple(int(c * 255) for c in colorsys.hsv_to_rgb(hue, 0.55, 0.55))
     bottom = tuple(int(c * 255) for c in colorsys.hsv_to_rgb((hue + 0.08) % 1, 0.7, 0.18))
@@ -118,6 +119,7 @@ def poster(title, w, h, seed):
 
 def logo(name, seed):
     """Erfundenes Senderlogo: Form + Kürzel/Wortmarke in Senderfarbe, transparenter Hintergrund."""
+    from PIL import Image, ImageDraw
     base = re.sub(r"^[A-Z0-9/]+\s*[:|]\s*", "", name)
     base = re.sub(r"\s*(\(.*\)|HD|FHD|UHD|HDR|ᴿᴬᵂ|–.*)\s*", " ", base).strip()
     words = [w for w in re.split(r"[\s&]+", base) if w]
@@ -327,7 +329,8 @@ def vod_info(host, k):
         age=["0", "6", "12", "16", "18"][k % 5] if k % 3 or CLEAN else "", mpaa_rating="PG-13" if k % 3 == 0 else "",
         country=gap(k + 2, "Deutschland"), genre=gap(k, "Drama, Abenteuer"), backdrop_path=backdrop(host, k),
         duration_secs=num(k, secs), duration=f"{secs // 3600:02d}:{secs % 3600 // 60:02d}:00",
-        video={} if k % 2 else [], audio={} if k % 2 else [], bitrate=num(k, 4500), rating=num(k, rating(k)),
+        video={} if k % 2 else [], audio={} if k % 2 else [], bitrate=num(k, 4500),
+        rating="0" if k % 5 == 3 and not CLEAN else num(k, rating(k)),  # „0“ = keine Bewertung (Film 1003)
     ), "movie_data": movie_data}
 
 

@@ -1,0 +1,38 @@
+{
+ "info": {
+  "actors": "Darsteller 1, Darsteller 2, Darsteller 3, Darsteller 4, Darsteller 5, Darsteller 6, Darsteller 7, Darsteller 8, Darsteller 9, Darsteller 10, Darsteller 11, Darsteller 12, Darsteller 13, Darsteller 14, Darsteller 15, Darsteller 16, Darsteller 17, Darsteller 18, Darsteller 19, Darsteller 20, Darsteller 21, Darsteller 22, Darsteller 23, Darsteller 24",
+  "age": "6",
+  "audio": {},
+  "backdrop_path": "http://demo.local:8099/img/b1.png",
+  "bitrate": 4500,
+  "cast": "Darsteller 1, Darsteller 2, Darsteller 3, Darsteller 4, Darsteller 5, Darsteller 6, Darsteller 7, Darsteller 8, Darsteller 9, Darsteller 10, Darsteller 11, Darsteller 12, Darsteller 13, Darsteller 14, Darsteller 15, Darsteller 16, Darsteller 17, Darsteller 18, Darsteller 19, Darsteller 20, Darsteller 21, Darsteller 22, Darsteller 23, Darsteller 24",
+  "country": null,
+  "cover_big": "http://demo.local:8099/img/m1.png",
+  "description": "Die letzte Station – Extended Edition (2023): Weltspiegel kompakt – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Die letzte Station – Extended Edition (2023): Spieltag live – Konferenz – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Die letzte Station – Extended Edition (2023): Die große Quizshow – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Die letzte Station – Extended Edition (2023): Expedition Arktis – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Die letzte Station – Extended Edition (2023): Abenteuer im Wald – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Die letzte Station – Extended Edition (2023): Wetter & Verkehr – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Die letzte Station – Extended Edition (2023): Talk am Abend – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Die letzte Station – Extended Edition (2023): Börse am Mittag – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt.",
+  "director": "",
+  "duration": "01:31:00",
+  "duration_secs": 5460,
+  "movie_image": "http://demo.local:8099/img/m1.png",
+  "mpaa_rating": "",
+  "name": "Die letzte Station – Extended Edition (2023)",
+  "o_name": null,
+  "plot": "Die letzte Station – Extended Edition (2023): Weltspiegel kompakt – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Die letzte Station – Extended Edition (2023): Spieltag live – Konferenz – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Die letzte Station – Extended Edition (2023): Die große Quizshow – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Die letzte Station – Extended Edition (2023): Expedition Arktis – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Die letzte Station – Extended Edition (2023): Abenteuer im Wald – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Die letzte Station – Extended Edition (2023): Wetter & Verkehr – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Die letzte Station – Extended Edition (2023): Talk am Abend – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Die letzte Station – Extended Edition (2023): Börse am Mittag – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt.",
+  "rating": 7.1,
+  "releasedate": "2011-05-01",
+  "tmdb_id": "",
+  "video": {},
+  "youtube_trailer": ""
+ },
+ "movie_data": {
+  "added": "1765454400",
+  "category_id": "10",
+  "category_ids": [
+   10
+  ],
+  "container_extension": "mp4",
+  "custom_sid": "",
+  "direct_source": "",
+  "name": "Die letzte Station – Extended Edition (2023)",
+  "stream_id": 1001
+ }
+}

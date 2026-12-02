@@ -1,0 +1,336 @@
+{
+ "episodes": {
+  "1": [
+   {
+    "added": "1765454400",
+    "container_extension": "mp4",
+    "custom_sid": "",
+    "direct_source": "",
+    "episode_num": 1,
+    "id": "2000101",
+    "info": {
+     "audio": {},
+     "bitrate": 2500,
+     "duration": "00:42:00",
+     "duration_secs": 2520,
+     "movie_image": "http://demo.local:8099/img/e2.png",
+     "plot": "In Folge 1 spitzt sich die Lage zu: Abenteuer im Wald bringt alte Rechnungen wieder auf den Tisch.",
+     "rating": null,
+     "releasedate": "",
+     "video": {}
+    },
+    "season": 1,
+    "title": "Folge 1: Spieltag live – Konferenz"
+   },
+   {
+    "added": "1765368000",
+    "container_extension": "mp4",
+    "custom_sid": "",
+    "direct_source": "",
+    "episode_num": 2,
+    "id": "2000102",
+    "info": {
+     "audio": [],
+     "bitrate": "2500",
+     "duration": "00:44:00",
+     "duration_secs": "2640",
+     "movie_image": "http://demo.local:8099/img/e3.png",
+     "plot": "In Folge 2 spitzt sich die Lage zu: Wetter & Verkehr bringt alte Rechnungen wieder auf den Tisch.",
+     "rating": "8,2",
+     "releasedate": null,
+     "tmdb_id": "",
+     "video": []
+    },
+    "season": 1,
+    "title": "Folge 2: Die große Quizshow"
+   },
+   {
+    "added": "1767182400",
+    "container_extension": "mp4",
+    "custom_sid": "",
+    "direct_source": "",
+    "episode_num": 3,
+    "id": "2000103",
+    "info": {
+     "audio": {},
+     "bitrate": "2500",
+     "duration": "00:46:00",
+     "duration_secs": "2760",
+     "movie_image": "http://demo.local:8099/img/e4.png",
+     "plot": "In Folge 3 spitzt sich die Lage zu: Talk am Abend bringt alte Rechnungen wieder auf den Tisch.",
+     "rating": "9.3",
+     "releasedate": "2013-10-03",
+     "tmdb_id": null,
+     "video": {}
+    },
+    "season": 1,
+    "title": "Folge 3: Expedition Arktis"
+   },
+   {
+    "added": "1765195200",
+    "container_extension": "mp4",
+    "custom_sid": "",
+    "direct_source": "",
+    "episode_num": 4,
+    "id": "2000104",
+    "info": {
+     "audio": [],
+     "bitrate": 2500,
+     "duration": "00:48:00",
+     "duration_secs": 2880,
+     "movie_image": "http://demo.local:8099/img/e5.png",
+     "releasedate": "2013-10-04",
+     "tmdb_id": "1100004",
+     "video": []
+    },
+    "season": 1,
+    "title": "Folge 4: Abenteuer im Wald"
+   },
+   {
+    "added": "1765108800",
+    "container_extension": "mp4",
+    "custom_sid": "",
+    "direct_source": "",
+    "episode_num": 5,
+    "id": "2000105",
+    "info": {
+     "audio": {},
+     "bitrate": "2500",
+     "duration": "00:50:00",
+     "duration_secs": "3000",
+     "movie_image": "http://demo.local:8099/img/e0.png",
+     "plot": "In Folge 5 spitzt sich die Lage zu: Kochduell regional bringt alte Rechnungen wieder auf den Tisch.",
+     "rating": "",
+     "tmdb_id": "1100005",
+     "video": {}
+    },
+    "season": 1,
+    "title": "Folge 5: Wetter & Verkehr"
+   },
+   {
+    "added": "1767182400",
+    "container_extension": "mp4",
+    "custom_sid": "",
+    "direct_source": "",
+    "episode_num": 6,
+    "id": "2000106",
+    "info": {
+     "audio": [],
+     "bitrate": "2500",
+     "duration": "00:52:00",
+     "duration_secs": "3120",
+     "movie_image": "http://demo.local:8099/img/e1.png",
+     "plot": "In Folge 6 spitzt sich die Lage zu: Musik der 90er – die Hits bringt alte Rechnungen wieder auf den Tisch.",
+     "rating": null,
+     "releasedate": "",
+     "video": []
+    },
+    "season": 1,
+    "title": "Folge 6: Talk am Abend"
+   },
+   {
+    "added": "1764936000",
+    "container_extension": "mp4",
+    "custom_sid": "",
+    "direct_source": "",
+    "episode_num": 7,
+    "id": "2000107",
+    "info": {
+     "audio": {},
+     "bitrate": 2500,
+     "duration": "00:54:00",
+     "duration_secs": 3240,
+     "movie_image": "http://demo.local:8099/img/e2.png",
+     "plot": "In Folge 7 spitzt sich die Lage zu: Reportage: Hafen bei Nacht bringt alte Rechnungen wieder auf den Tisch.",
+     "rating": 9.7,
+     "releasedate": null,
+     "tmdb_id": "",
+     "video": {}
+    },
+    "season": 1,
+    "title": "Folge 7: Börse am Mittag"
+   },
+   {
+    "added": "1764849600",
+    "container_extension": "mp4",
+    "custom_sid": "",
+    "direct_source": "",
+    "episode_num": 8,
+    "id": "2000108",
+    "info": {
+     "audio": [],
+     "bitrate": "2500",
+     "duration": "00:56:00",
+     "duration_secs": "3360",
+     "movie_image": "http://demo.local:8099/img/e3.png",
+     "rating": "6,8",
+     "releasedate": "2013-10-08",
+     "tmdb_id": null,
+     "video": []
+    },
+    "season": 1,
+    "title": "Folge 8: Kochduell regional"
+   }
+  ],
+  "2": [
+   {
+    "added": "1765454400",
+    "container_extension": "mp4",
+    "custom_sid": "",
+    "direct_source": "",
+    "episode_num": 1,
+    "id": "2000201",
+    "info": {
+     "audio": {},
+     "bitrate": 2500,
+     "duration": "00:42:00",
+     "duration_secs": 2520,
+     "movie_image": "http://demo.local:8099/img/e3.png",
+     "plot": "In Folge 1 spitzt sich die Lage zu: Wetter & Verkehr bringt alte Rechnungen wieder auf den Tisch.",
+     "rating": null,
+     "releasedate": "",
+     "video": {}
+    },
+    "season": 2,
+    "title": "Folge 1: Die große Quizshow"
+   },
+   {
+    "added": "1765368000",
+    "container_extension": "mp4",
+    "custom_sid": "",
+    "direct_source": "",
+    "episode_num": 2,
+    "id": "2000202",
+    "info": {
+     "audio": [],
+     "bitrate": "2500",
+     "duration": "00:44:00",
+     "duration_secs": "2640",
+     "movie_image": "http://demo.local:8099/img/e4.png",
+     "plot": "In Folge 2 spitzt sich die Lage zu: Talk am Abend bringt alte Rechnungen wieder auf den Tisch.",
+     "rating": "8,2",
+     "releasedate": null,
+     "tmdb_id": "",
+     "video": []
+    },
+    "season": 2,
+    "title": "Folge 2: Expedition Arktis"
+   },
+   {
+    "added": "1767182400",
+    "container_extension": "mp4",
+    "custom_sid": "",
+    "direct_source": "",
+    "episode_num": 3,
+    "id": "2000203",
+    "info": {
+     "audio": {},
+     "bitrate": "2500",
+     "duration": "00:46:00",
+     "duration_secs": "2760",
+     "movie_image": "http://demo.local:8099/img/e5.png",
+     "plot": "In Folge 3 spitzt sich die Lage zu: Börse am Mittag bringt alte Rechnungen wieder auf den Tisch.",
+     "rating": "9.3",
+     "releasedate": "2014-10-03",
+     "tmdb_id": null,
+     "video": {}
+    },
+    "season": 2,
+    "title": "Folge 3: Abenteuer im Wald"
+   },
+   {
+    "added": "1765195200",
+    "container_extension": "mp4",
+    "custom_sid": "",
+    "direct_source": "",
+    "episode_num": 4,
+    "id": "2000204",
+    "info": {
+     "audio": [],
+     "bitrate": 2500,
+     "duration": "00:48:00",
+     "duration_secs": 2880,
+     "movie_image": "http://demo.local:8099/img/e0.png",
+     "releasedate": "2014-10-04",
+     "tmdb_id": "1100004",
+     "video": []
+    },
+    "season": 2,
+    "title": "Folge 4: Wetter & Verkehr"
+   },
+   {
+    "added": "1765108800",
+    "container_extension": "mp4",
+    "custom_sid": "",
+    "direct_source": "",
+    "episode_num": 5,
+    "id": "2000205",
+    "info": {
+     "audio": {},
+     "bitrate": "2500",
+     "duration": "00:50:00",
+     "duration_secs": "3000",
+     "movie_image": "http://demo.local:8099/img/e1.png",
+     "plot": "In Folge 5 spitzt sich die Lage zu: Musik der 90er – die Hits bringt alte Rechnungen wieder auf den Tisch.",
+     "rating": "",
+     "tmdb_id": "1100005",
+     "video": {}
+    },
+    "season": 2,
+    "title": "Folge 5: Talk am Abend"
+   },
+   {
+    "added": "1767182400",
+    "container_extension": "mp4",
+    "custom_sid": "",
+    "direct_source": "",
+    "episode_num": 6,
+    "id": "2000206",
+    "season": 2,
+    "title": "Folge 6: Börse am Mittag"
+   }
+  ]
+ },
+ "info": {
+  "backdrop_path": [
+   "http://demo.local:8099/img/b0.png"
+  ],
+  "cast": "Darstellerin 1, Darstellerin 2, Darstellerin 3, Darstellerin 4, Darstellerin 5, Darstellerin 6, Darstellerin 7, Darstellerin 8",
+  "category_id": "40",
+  "cover": "http://demo.local:8099/img/s0.png",
+  "director": "",
+  "episode_run_time": "45",
+  "genre": "Krimi, Drama",
+  "last_modified": "1767182400",
+  "name": "Hafenwache",
+  "plot": "Hafenwache: Tagesüberblick – Staffel für Staffel geraten alte Gewissheiten ins Wanken. Hafenwache: Weltspiegel kompakt – Staffel für Staffel geraten alte Gewissheiten ins Wanken. Hafenwache: Spieltag live – Konferenz – Staffel für Staffel geraten alte Gewissheiten ins Wanken. Hafenwache: Die große Quizshow – Staffel für Staffel geraten alte Gewissheiten ins Wanken. Hafenwache: Expedition Arktis – Staffel für Staffel geraten alte Gewissheiten ins Wanken. Hafenwache: Abenteuer im Wald – Staffel für Staffel geraten alte Gewissheiten ins Wanken.",
+  "rating": "6.0",
+  "rating_5based": "3.0",
+  "releaseDate": "2012-09-01",
+  "release_date": "2012-09-01",
+  "releasedate": "2012-09-01",
+  "tmdb": "80000",
+  "youtube_trailer": ""
+ },
+ "seasons": [
+  {
+   "cover": "http://demo.local:8099/img/s0.png",
+   "cover_big": "http://demo.local:8099/img/s0.png",
+   "episode_count": 8,
+   "id": 20001,
+   "name": "Staffel 1",
+   "overview": "",
+   "season_number": 1
+  },
+  {
+   "air_date": "",
+   "cover": "http://demo.local:8099/img/s0.png",
+   "cover_big": "http://demo.local:8099/img/s0.png",
+   "episode_count": 6,
+   "id": 20002,
+   "name": "Staffel 2",
+   "overview": null,
+   "season_number": 2
+  }
+ ]
+}
