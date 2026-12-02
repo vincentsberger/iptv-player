@@ -108,6 +108,13 @@ jobs:
       - name: detekt
         run: ./gradlew detekt
 
+      # Der Versions-Commit geht direkt auf master (ändert gradle.properties, löst also diesen Lauf aus): Fehlt der Eintrag
+      # in CHANGELOG.md, fällt es hier auf – nicht erst nach dem Tag im Release-Lauf.
+      - name: CHANGELOG-Eintrag für appVersion
+        run: |
+          python3 -m unittest tools/release/test_release_notes.py
+          python3 tools/release/release-notes.py check "$(grep '^appVersion=' gradle.properties | cut -d= -f2)"
+
       - name: detekt-Bericht
         if: failure()
         uses: actions/upload-artifact@v4
