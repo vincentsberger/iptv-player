@@ -5,12 +5,15 @@ Backup-Feeds), generierte Senderlogos (einige fehlen oder sind kaputt, wie bei e
 selbst erzeugte Testvideos (vod.mp4 mit Laufzeit-Einblendung, live.ts mit Testbild). Keine fremden Inhalte.
 Bild- und Stream-Adressen nutzen den Host der Anfrage → funktioniert im Emulator (10.0.2.2) und am PC (localhost).
 """
-import base64, colorsys, datetime, hashlib, io, json, os, re, sys, time
+import argparse, base64, colorsys, datetime, hashlib, io, json, os, re, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 from PIL import Image, ImageDraw, ImageFont
 
-PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8099
+PORT = 8099
+CLEAN = False  # --clean: alle Felder gefüllt, keine Lücken (README-Screenshots)
+FIXED_NOW = None  # --dump: feste Uhr, damit die Dateien bei jedem Lauf gleich sind
+DUMP_NOW = datetime.datetime(2026, 1, 1, 12, 0, 0)
 DELAY = float(os.environ.get("DEMO_DELAY", "0"))  # Sekunden Verzögerung je Listen-Abruf, z. B. DEMO_DELAY=3
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
@@ -59,6 +62,18 @@ SER_CATS = [(str(40 + i), name) for i, (name, _) in enumerate(SER)]
 SERIES = [(s, str(40 + i)) for i, (_, ss) in enumerate(SER) for s in ss]
 
 _cache = {}
+
+
+def now():
+    """Aktuelle Zeit auf die Minute – im Dump-Modus fest (DUMP_NOW), sonst die echte Uhr."""
+    return FIXED_NOW or datetime.datetime.now().replace(second=0, microsecond=0)
+
+
+def now_ts():
+    """Unix-Sekunden; die feste Dump-Uhr gilt als UTC – sonst hinge die Datei von der Zeitzone des Rechners ab (CI: UTC)."""
+    if FIXED_NOW:
+        return int(FIXED_NOW.replace(tzinfo=datetime.timezone.utc).timestamp())
+    return int(now().timestamp())
 
 
 def font(size):
@@ -132,24 +147,24 @@ def programme(stream_id):
     sid = int(stream_id); k = sid - 1
     if k % 9 == 5:
         return []
-    now = datetime.datetime.now().replace(second=0, microsecond=0)
-    t = (now - datetime.timedelta(days=3)).replace(hour=0, minute=0)
-    end, out, i = now + datetime.timedelta(days=3), [], 0
+    now_ = now()
+    t = (now_ - datetime.timedelta(days=3)).replace(hour=0, minute=0)
+    end, out, i = now_ + datetime.timedelta(days=3), [], 0
     while t < end:
         e = t + datetime.timedelta(minutes=DURATIONS[(sid * 7 + i * 3) % len(DURATIONS)])
         title = PROGRAMS[(sid * 3 + i) % len(PROGRAMS)]
         out.append({"title": base64.b64encode(title.encode()).decode(),
                     "description": base64.b64encode(f"{title} – Folge {i + 1}, Sender {sid}.".encode()).decode(),
                     "start": t.strftime("%Y-%m-%d %H:%M:%S"), "end": e.strftime("%Y-%m-%d %H:%M:%S"),
-                    "has_archive": "1" if has_archive(k) and e <= now else "0"})
+                    "has_archive": "1" if has_archive(k) and e <= now_ else "0"})
         t, i = e, i + 1
     return out
 
 
 def epg(stream_id):
     """Kurzes Programm (get_short_epg): die nächsten 10 Sendungen ab jetzt aus derselben Folge."""
-    now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    return {"epg_listings": [p for p in programme(stream_id) if p["end"] > now][:10]}
+    cut = now().strftime("%Y-%m-%d %H:%M:%S")
+    return {"epg_listings": [p for p in programme(stream_id) if p["end"] > cut][:10]}
 
 
 def channel_icon(host, k):
@@ -161,14 +176,14 @@ def channel_icon(host, k):
 def added(k):
     """Unix-Sekunden wie bei Xtream: jeder dritte Eintrag vor 1–3 Tagen, die übrigen vor 20–60 Tagen."""
     days = 1 + k % 3 if k % 3 == 0 else 20 + k % 40
-    return str(int(time.time()) - days * 86400)
+    return str(now_ts() - days * 86400)
 
 
 def api(host, action, q):
     if action is None:
         # Abo-Daten für die Abo-Zeile der Startseite: läuft in 30 Tagen ab, 1 von 2 Verbindungen belegt.
         return {"user_info": {"auth": 1, "status": "Active", "allowed_output_formats": ["ts"],
-                              "exp_date": str(int(time.time()) + 30 * 86400), "max_connections": "2", "active_cons": "1"}}
+                              "exp_date": str(now_ts() + 30 * 86400), "max_connections": "2", "active_cons": "1"}}
     if action == "get_live_categories":
         return [{"category_id": i, "category_name": n} for i, n in LIVE_CATS]
     if action == "get_live_streams":
@@ -286,7 +301,58 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
-if not all(os.path.exists(os.path.join(HERE, f)) for f in ("vod.mp4", "live.ts")):
-    print("Hinweis: Testvideos fehlen – erst ./make_videos.sh ausführen, sonst schlägt die Wiedergabe fehl.")
-print(f"Demo-Server läuft auf Port {PORT} (Benutzer demo / Passwort demo)")
-ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
+# Aktionen mit Kennung: welche IDs --dump ablegt (je eine normale; Sonderfälle ergänzt der Abschnitt Eigenheiten).
+DUMP_IDS = {
+    "get_vod_info": [1000],
+    "get_series_info": [2000, 2001],
+    "get_short_epg": [1],
+    "get_simple_data_table": [1],
+}
+ID_PARAM = {"get_vod_info": "vod_id", "get_series_info": "series_id", "get_short_epg": "stream_id", "get_simple_data_table": "stream_id"}
+LIST_ACTIONS = ["get_live_categories", "get_live_streams", "get_vod_categories", "get_vod_streams", "get_series_categories", "get_series"]
+
+
+def dump(directory, host="http://demo.local:8099"):
+    """Alle Antworten mit fester Uhr als JSON-Dateien ablegen (für DemoServerResponsesTest); gibt die Dateinamen zurück."""
+    global FIXED_NOW
+    saved, FIXED_NOW = FIXED_NOW, DUMP_NOW
+    try:
+        os.makedirs(directory, exist_ok=True)
+        files = {"login.json": api(host, None, {})}
+        for action in LIST_ACTIONS:
+            files[f"{action}.json"] = api(host, action, {})
+        for action, ids in DUMP_IDS.items():
+            for i in ids:
+                files[f"{action}-{i}.json"] = api(host, action, {ID_PARAM[action]: [str(i)]})
+        for name, body in files.items():
+            with open(os.path.join(directory, name), "w", encoding="utf-8") as f:
+                f.write(json.dumps(body, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
+        return sorted(files)
+    finally:
+        FIXED_NOW = saved
+
+
+def main():
+    global PORT, CLEAN
+    ap = argparse.ArgumentParser(description="Demo-Xtream-Server")
+    ap.add_argument("port", nargs="?", type=int, default=8099)
+    ap.add_argument("--clean", action="store_true", help="alle Felder gefüllt, keine Lücken (für Screenshots)")
+    ap.add_argument("--dump", metavar="DIR", help="alle Antworten als JSON-Dateien ablegen und beenden")
+    args = ap.parse_args()
+    PORT, CLEAN = args.port, args.clean
+    if args.dump:
+        names = dump(args.dump)
+        print(f"{len(names)} Antworten in {args.dump}")
+        return
+    serve()
+
+
+def serve():
+    if not all(os.path.exists(os.path.join(HERE, f)) for f in ("vod.mp4", "live.ts")):
+        print("Hinweis: Testvideos fehlen – erst ./make_videos.sh ausführen, sonst schlägt die Wiedergabe fehl.")
+    print(f"Demo-Server läuft auf Port {PORT} (Benutzer demo / Passwort demo{', ohne Lücken' if CLEAN else ''})")
+    ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
+
+
+if __name__ == "__main__":
+    main()
