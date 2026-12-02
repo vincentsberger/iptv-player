@@ -29,6 +29,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Border
@@ -99,13 +100,15 @@ fun PosterCard(
     fillCell: Boolean = false,
     /** Gesehene Folge: Haken statt Favoriten-Stern. */
     watched: Boolean = false,
+    /** Eigene feste Größe statt 260 × 146 bzw. 150 × 222 (z. B. kleinere Folgenbilder); [fillCell] hat Vorrang. */
+    size: DpSize? = null,
 ) {
     Surface(
         onClick = onClick,
         onLongClick = onLongClick,
         modifier = modifier.onFocused(onFocus).itemHints(item).then(
             if (fillCell) Modifier.fillMaxWidth().aspectRatio(if (wide) 16f / 9f else 2f / 3f)
-            else Modifier.size(width = if (wide) 260.dp else 150.dp, height = if (wide) 146.dp else 222.dp),
+            else Modifier.size(size ?: DpSize(if (wide) 260.dp else 150.dp, if (wide) 146.dp else 222.dp)),
         ),
         shape = ClickableSurfaceDefaults.shape(Corner),
         colors = cardColors(),

@@ -58,7 +58,7 @@ private fun AppState.readyForReleaseNotes(): Boolean = when {
 }
 
 /** So weit scrollt ein Druck auf ▼/▲ (gut drei Zeilen). */
-private val ScrollStep = 160.dp
+internal val DialogScrollStep = 160.dp
 
 /**
  * „Was ist neu“ nach dem Update oder der Versionsverlauf, als Dialog über allem. Der Fokus bleibt auf „Verstanden“/„Schließen“,
@@ -76,7 +76,7 @@ fun ReleaseNotesOverlay(view: ReleaseNotesView, device: Device, onClose: () -> U
 private fun ReleaseNotesContent(view: ReleaseNotesView, device: Device, onClose: () -> Unit) {
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
-    val step = with(LocalDensity.current) { ScrollStep.toPx() }
+    val step = with(LocalDensity.current) { DialogScrollStep.toPx() }
     val focus = remember { FocusRequester() }
     // Erst anfordern, wenn das Dialogfenster fokussiert ist (wie OptionsDialog) – sonst vergibt Android den Fokus danach neu.
     val windowFocused = LocalWindowInfo.current.isWindowFocused
@@ -88,7 +88,7 @@ private fun ReleaseNotesContent(view: ReleaseNotesView, device: Device, onClose:
     }
     Box(
         Modifier.fillMaxSize().background(BgDeep.copy(alpha = 0.92f))
-            .onPreviewKeyEvent { e -> e.type == KeyEventType.KeyDown && scrollByKey(e.key, scroll, scope, step) },
+            .onPreviewKeyEvent { e -> e.type == KeyEventType.KeyDown && scrollDialogByKey(e.key, scroll, scope, step) },
         contentAlignment = Alignment.Center,
     ) {
         Column(Modifier.width(820.dp).panel().padding(36.dp)) {
@@ -115,7 +115,7 @@ private fun ReleaseNotesContent(view: ReleaseNotesView, device: Device, onClose:
 }
 
 /** ▼/▲ scrollen den Text; ◀▶ und alle Richtungstasten werden verbraucht, damit der Fokus auf dem Knopf bleibt. */
-private fun scrollByKey(key: Key, scroll: ScrollState, scope: CoroutineScope, step: Float): Boolean {
+internal fun scrollDialogByKey(key: Key, scroll: ScrollState, scope: CoroutineScope, step: Float): Boolean {
     val delta = when (key) {
         Key.DirectionDown -> step
         Key.DirectionUp -> -step

@@ -203,9 +203,23 @@ def api(host, action, q):
         for season in (1, 2, 3) if sid % 2 else (1, 2):
             eps[str(season)] = [{"id": f"{sid}{season}{e:02d}", "episode_num": e,
                                  "title": f"Folge {e}: " + PROGRAMS[(e + season) % len(PROGRAMS)],
-                                 "container_extension": "mp4", "info": {"movie_image": f"{host}/img/e{(e + season) % 6}.png"}}
+                                 "container_extension": "mp4",
+                                 # Folgen-Infos: Handlung (eine Zeile in der Liste) und Dauer; jede vierte Folge ohne Handlung.
+                                 "info": {"movie_image": f"{host}/img/e{(e + season) % 6}.png",
+                                          "duration_secs": 2400 + e * 120, "duration": f"00:{40 + e * 2}:00",
+                                          **({} if e % 4 == 0 else {"plot": f"In Folge {e} spitzt sich die Lage zu: "
+                                              + PROGRAMS[(e + season + 3) % len(PROGRAMS)] + " bringt alte Rechnungen wieder auf den Tisch."})}}
                                 for e in range(1, 9 if season == 1 else 7)]
-        return {"episodes": eps}
+        # Serien-Infos: langer Text, damit die TV-Serienseite ihre Ebene „ganze Beschreibung“ zeigen kann; jede dritte Serie ohne.
+        k = sid - 2000
+        name = SERIES[k % len(SERIES)][0]
+        if k % 3 == 2:
+            return {"episodes": eps}
+        plot = " ".join(f"{name}: " + PROGRAMS[(k + i) % len(PROGRAMS)] + " – Staffel für Staffel geraten alte Gewissheiten ins Wanken."
+                        for i in range(6))
+        info = {"name": name, "plot": plot, "genre": "Krimi, Drama", "releasedate": f"{2012 + k % 12}-09-01",
+                "rating": f"{7 + k % 3}.{k % 10}", "cast": ", ".join(f"Darstellerin {i}" for i in range(1, 9))}
+        return {"info": info, "episodes": eps}
     if action == "get_short_epg":
         return epg(q.get("stream_id", ["1"])[0])
     if action == "get_simple_data_table":
