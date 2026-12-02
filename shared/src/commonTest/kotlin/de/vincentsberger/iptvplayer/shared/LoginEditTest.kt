@@ -40,9 +40,27 @@ class LoginEditTest {
         assertEquals(id, app.activeAccountId)
         assertEquals(1, app.accounts.size)
         assertEquals("neuer-name", (app.accounts.single().account as Account.Xtream).username)
-        assertTrue(movie.favKey in app.favorites, "Favorit bleibt")
+        assertEquals(listOf(movie.id), app.favoriteItems(Section.MOVIES).map { it.id }, "Favorit bleibt (mit neuer Adresse)")
         assertNull(app.loginEdit)
         assertEquals(Screen.Home, app.screen)
+    }
+
+    @Test
+    fun changedPasswordKeepsFavoritesAndResumeUsable() = runTest {
+        // Xtream-Adressen enthalten Benutzername und Passwort: nach dem Ändern müssen die gemerkten Einträge die neuen Adressen finden.
+        val app = testAppState()
+        val movie = app.section(Section.MOVIES).items.first()
+        app.toggleFavorite(movie)
+        app.saveProgress(movie, 600_000, 6_000_000)
+
+        app.editAccount(app.activeAccountId!!)
+        app.login(Account.Xtream(SampleData.account.server, SampleData.account.username, "neues-passwort"))
+
+        val fresh = app.section(Section.MOVIES).items.first { it.id == movie.id }
+        assertTrue("/neues-passwort/" in fresh.url, "Liste mit neuen Adressen geladen")
+        assertEquals(listOf(fresh.url), app.favoriteItems(Section.MOVIES).map { it.url }, "Favorit gefunden")
+        assertEquals(fresh.url, app.history.single().item.url, "Weiterschauen spielt mit den neuen Zugangsdaten")
+        assertTrue(app.progressOf(fresh) > 0f, "Fortschritt bleibt")
     }
 
     @Test

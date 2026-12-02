@@ -62,6 +62,9 @@ class Storage(private val kv: KeyValueStore) {
 
         /** Daten, die zu Anbieter **und** Profil gehören. */
         private val PER_PROFILE_KEYS = listOf("favorites", "history", "recentSearches", "watched")
+
+        /** Daten je Profil, die Stream-Adressen (mit Zugangsdaten) enthalten – beim Ändern der Zugangsdaten umgeschrieben. */
+        private val URL_KEYED = listOf("favorites", "history")
     }
 
     // ---------- Anbieter ----------
@@ -104,9 +107,17 @@ class Storage(private val kv: KeyValueStore) {
     /** Zugangsdaten des Anbieters [id] ersetzen – Kennung und damit Favoriten, Verlauf usw. bleiben; wird aktiv. */
     fun updateAccount(id: String, account: Account, name: String? = null) {
         val existing = accounts()
-        if (existing.none { it.id == id }) { saveAccount(account, name); return }
+        val before = existing.firstOrNull { it.id == id }?.account ?: run { saveAccount(account, name); return }
         writeAccounts(existing.map { if (it.id == id) SavedAccount(id, account, cleanName(name) ?: it.name) else it })
         activeAccountId = id
+        if (before is Account.Xtream && account is Account.Xtream && before != account) {
+            profiles().forEach { p ->
+                URL_KEYED.forEach { name ->
+                    val k = profileKey(id, p.id, name)
+                    kv.getString(k)?.let { kv.putString(k, rewriteStreamUrls(it, before, account)) }
+                }
+            }
+        }
     }
 
     /** Anbieter samt Favoriten, Verlauf usw. löschen. War er aktiv, wird der erste verbliebene aktiv (oder keiner). */
