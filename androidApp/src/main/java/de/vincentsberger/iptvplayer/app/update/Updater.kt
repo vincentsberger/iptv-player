@@ -59,7 +59,14 @@ object Updater {
         } finally {
             progress = null
         } ?: return
-        val uri = if (Build.VERSION.SDK_INT >= 24) FileProvider.getUriForFile(context, "${context.packageName}.updates", file) else Uri.fromFile(file)
+        val uri = if (Build.VERSION.SDK_INT >= 24) FileProvider.getUriForFile(context, "${context.packageName}.updates", file) else {
+            // Android < 7 (Fire OS 5/6): Der Installer kennt nur file://-Adressen und liest als eigener Prozess. Die App legt
+            // Ordner und Datei privat an (0700/0600) – dann meldet er „Problem beim Parsen“. Deshalb für alle lesbar machen
+            // (nur das eine Update im Cache-Ordner; ab Android 7 übernimmt das der FileProvider mit befristeter Freigabe).
+            file.parentFile?.setExecutable(true, false)
+            file.setReadable(true, false)
+            Uri.fromFile(file)
+        }
         val intent = Intent(Intent.ACTION_VIEW)
             .setDataAndType(uri, "application/vnd.android.package-archive")
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)

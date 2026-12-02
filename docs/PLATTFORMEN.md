@@ -125,7 +125,7 @@ bewusst weggelassen, wird es ➖ mit Grund.
 
 | Funktion | TV | PC | iPhone | Notiz |
 |---|:-:|:-:|:-:|---|
-| Updates aus der App | ✅ | 🟡 | ➖ | PC: prüft und öffnet die Download-Seite, Store-Fassung über den Store · iPhone: Sideloading |
+| Updates aus der App | ✅ | 🟡 | ➖ | TV auch auf Fire OS 5/6 (Android < 7) · PC: prüft und öffnet die Download-Seite, Store-Fassung über den Store · iPhone: Sideloading |
 | Tastenkürzel sichtbar | ✅ | ✅ | ➖ | TV: Tastenleiste je Element + Abschnitt „Fernbedienung“ in den Einstellungen |
 | Einstellungen in Abschnitten | ✅ | ✅ | ✅ | PC mit Inhaltsverzeichnis |
 | Farbthemen (4, je Profil) | ✅ | ✅ | ✅ | Standard Nachtblau & Petrol (neue Installationen; Bestand behält Anthrazit). iPhone: Einstellungen → Darstellung (ohne Profile: gilt fürs Gerät) |
