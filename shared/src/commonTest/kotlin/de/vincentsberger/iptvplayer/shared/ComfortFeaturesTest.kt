@@ -7,6 +7,7 @@ import de.vincentsberger.iptvplayer.shared.data.Section
 import de.vincentsberger.iptvplayer.shared.data.Storage
 import de.vincentsberger.iptvplayer.shared.testing.InMemoryKeyValueStore
 import de.vincentsberger.iptvplayer.shared.testing.SampleData
+import de.vincentsberger.iptvplayer.shared.testing.awaitSearch
 import de.vincentsberger.iptvplayer.shared.testing.testAppState
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -52,6 +53,7 @@ class ComfortFeaturesTest {
         app.selectTab(Tab.LIVE)
         assertEquals(listOf("Das Erste", "ZDF"), names(app.liveChannels))
         app.query = "sport"
+        app.awaitSearch()
         assertNull(app.searchResults[Section.LIVE])
         assertEquals(listOf("Sport"), app.hiddenCategories(Section.LIVE).map { it.name })
 

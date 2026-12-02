@@ -9,6 +9,7 @@ import de.vincentsberger.iptvplayer.shared.data.Section
 import de.vincentsberger.iptvplayer.shared.data.Storage
 import de.vincentsberger.iptvplayer.shared.data.TvException
 import de.vincentsberger.iptvplayer.shared.testing.FakeHttp
+import de.vincentsberger.iptvplayer.shared.testing.awaitSearch
 import de.vincentsberger.iptvplayer.shared.testing.FakeHttp.Companion.LOGIN_OK
 import de.vincentsberger.iptvplayer.shared.testing.InMemoryKeyValueStore
 import kotlinx.coroutines.test.TestScope
@@ -47,7 +48,10 @@ class AppStateTest {
     private val xtreamHttp = FakeHttp.xtream(xtreamResponses)
 
     private fun TestScope.app(http: FakeHttp = xtreamHttp) =
-        AppState(storage, scope = this, clock = { now }, newRepository = { a, c -> Repository(a, http, c, Dispatchers.Unconfined) })
+        AppState(
+            storage, scope = this, clock = { now }, newRepository = { a, c -> Repository(a, http, c, Dispatchers.Unconfined) },
+            searchWork = Dispatchers.Unconfined, searchDelayMs = 0,
+        )
 
     private fun movie(n: Int) = Item("$n", "Film $n", null, "3", "http://srv/movie/user/pass/$n.mp4", Section.MOVIES)
 
@@ -234,9 +238,13 @@ class AppStateTest {
         advanceUntilIdle()
 
         app.query = "a"
+        app.awaitSearch()
+        advanceUntilIdle()
         assertEquals(emptyMap(), app.searchResults)
 
         app.query = " AR "
+        app.awaitSearch()
+        advanceUntilIdle()
         val results = app.searchResults
         assertEquals(listOf("ARD", "Arte"), results[Section.LIVE]?.map { it.name })
         assertEquals(listOf("Arrival"), results[Section.MOVIES]?.map { it.name })
