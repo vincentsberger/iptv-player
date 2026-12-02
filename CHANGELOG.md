@@ -3,9 +3,9 @@
 Was sich je Version für Fire TV / Android TV, PC und iPhone geändert hat – neueste Version oben. Aus dieser Datei entstehen
 die Release-Notizen auf GitHub und die Anzeige „Was ist neu“ in der App (Format: `docs/superpowers/specs/2026-12-02-release-notes-whats-new-design.md`).
 
-## Unveröffentlicht
+## 2.7.0 – 2026-12-02
 
-Noch keine Version – beim nächsten Release wird daraus der Eintrag (Überschrift durch `## X.Y.Z – Datum` ersetzen).
+Die App zeigt nach einem Update, was neu ist, und auf älteren Fire TV Sticks laufen die Menüs flüssiger.
 
 ### Fire TV / Android TV
 #### Neu
@@ -13,6 +13,11 @@ Noch keine Version – beim nächsten Release wird daraus der Eintrag (Überschr
 - Versionsverlauf unter Einstellungen → Über VistoPlayer.
 - Der Update-Hinweis zeigt vorab, was die neue Version bringt.
 - „Über VistoPlayer“ in den Einstellungen: Version, Entwickler, Lizenzen, Systeminfo und Links als QR-Code zum Scannen mit dem Handy.
+#### Verbessert
+- Flüssigere Menüs, vor allem auf älteren Fire TV Sticks: Schwache Geräte schalten von selbst in einen Sparmodus (Fokus ohne Vergrößerung, ruhiger Hintergrund, weniger Animationen).
+- Die Suche startet nach einer kurzen Tipp-Pause im Hintergrund, die Eingabe ruckelt nicht mehr. Das gilt auch für den Senderfilter im Live-TV.
+#### Behoben
+- Nach „Jetzt nach Updates suchen“, „Anbieter entfernen“ und „Download löschen“ bleibt der Fokus auf dem Knopf, statt auf die Seitenleiste zu springen.
 
 ### PC (Windows/Linux)
 #### Neu
@@ -20,11 +25,15 @@ Noch keine Version – beim nächsten Release wird daraus der Eintrag (Überschr
 - Versionsverlauf unter Einstellungen → App.
 - Der Update-Hinweis zeigt vorab, was die neue Version bringt.
 - „Über VistoPlayer“ in den Einstellungen: Version, Entwickler, Open-Source-Lizenzen, Systeminfo und Links.
+#### Verbessert
+- Die Suche startet nach einer kurzen Tipp-Pause im Hintergrund. Die Eingabe bleibt flüssig, und es blitzt nicht mehr kurz „Keine Treffer“ auf.
 
 ### iPhone
 #### Neu
 - Nach einem Update zeigt die App einmal, was neu ist – nur die Änderungen fürs iPhone.
 - Versionsverlauf, Links zu Quellcode, Fehlermeldungen und Datenschutz sowie eine Übersicht der Open-Source-Lizenzen unter Einstellungen → Über.
+#### Verbessert
+- Die Suche startet nach einer kurzen Tipp-Pause im Hintergrund. Die Eingabe bleibt flüssig, und es blitzt nicht mehr kurz „Keine Treffer“ auf.
 
 ## 2.6.4 – 2026-12-01
 
