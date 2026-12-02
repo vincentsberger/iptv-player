@@ -1,7 +1,6 @@
 package de.vincentsberger.iptvplayer.app.ui
 
 import de.vincentsberger.iptvplayer.shared.Palette
-import android.provider.Settings
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -18,8 +17,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -34,7 +31,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -47,13 +43,6 @@ import de.vincentsberger.iptvplayer.shared.brand.BrandMark
 import de.vincentsberger.iptvplayer.shared.brand.BrandMarkFrame
 import de.vincentsberger.iptvplayer.shared.brand.LoadStep
 import de.vincentsberger.iptvplayer.shared.brand.brandMarkFrame
-
-/** Ist „Animationen aus“ (Entwickleroptionen / Barrierefreiheit) gesetzt? Dann steht das Logo still. */
-@Composable
-private fun animationsDisabled(): Boolean {
-    val resolver = LocalContext.current.contentResolver
-    return remember(resolver) { Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
-}
 
 private val CAP_BODY = StrokeCap.Round
 
@@ -111,18 +100,17 @@ fun LogoMark(size: Dp, modifier: Modifier = Modifier) {
     Canvas(modifier.size(size, size * (BrandMark.VIEW_H / BrandMark.VIEW_W))) { drawBrandMark(BRAND_MARK_STATIC) }
 }
 
-/** Logo mit laufender Einschalt-Animation (Zyklus [BrandMark.CYCLE_MS]) und optionaler Beschriftung; bei „Animationen aus“ statisch. */
+/** Logo mit laufender Einschalt-Animation (Zyklus [BrandMark.CYCLE_MS]) und optionaler Beschriftung; bei „Animationen aus“ oder im Sparmodus statisch. */
 @Composable
 fun LogoLoader(size: Dp, label: String?, modifier: Modifier = Modifier) {
-    val still = animationsDisabled()
+    val still = reducedMotion()
     val t = if (still) null else rememberInfiniteTransition(label = "logo").animateFloat(
         0f, 1f, infiniteRepeatable(tween(BrandMark.CYCLE_MS, easing = LinearEasing), RepeatMode.Restart), label = "t",
-    ).value
-    val frame = if (t == null) BRAND_MARK_STATIC else brandMarkFrame(t)
+    )
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Canvas(
             Modifier.size(size, size * (BrandMark.VIEW_H / BrandMark.VIEW_W)).semantics { contentDescription = "Wird geladen" },
-        ) { drawBrandMark(frame) }
+        ) { drawBrandMark(if (t == null) BRAND_MARK_STATIC else brandMarkFrame(t.value)) } // Wert erst beim Zeichnen lesen
         if (label != null) Text(label, color = Muted, fontSize = 18.sp, modifier = Modifier.padding(top = 16.dp))
     }
 }

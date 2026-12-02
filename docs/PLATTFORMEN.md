@@ -34,6 +34,7 @@ bewusst weggelassen, wird es ➖ mit Grund.
 | Start ohne Übersicht aus dem Zwischenspeicher | ✅ | ✅ | ✅ | |
 | Rückkehr nach > 1 h: geladene Listen behalten, solange jünger als 24 h | ✅ | ➖ | ➖ | nur TV kennt den Neustart nach langer Pause |
 | Beim Start letzten Sender abspielen | ✅ | ✅ | ✅ | |
+| Sparmodus für schwache Geräte (< 1,5 GB RAM oder Android < 7): Fokus ohne Vergrößerung, ruhiger Hintergrund, keine Dauer-Animationen, gedrosseltes Laden und Bilddekodieren | ✅ | ➖ | ➖ | automatisch, kein Schalter · PC/iPhone: starke Hardware, kein Anlass |
 
 ## Startseite
 

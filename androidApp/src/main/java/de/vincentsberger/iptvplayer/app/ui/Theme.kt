@@ -11,6 +11,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -56,10 +57,20 @@ val Shade = Color(Palette.Anthrazit.shade)
  */
 @Composable
 fun DepthBackground(modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxSize().background(Bg)) {
-        Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.07f), Color.Transparent), center = Offset(0f, 0f), radius = 1400f)))
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Bg.copy(alpha = 0.55f)))))
-    }
+    // Eine Zeichenfläche statt drei Ebenen: weniger Überzeichnen auf schwachen Grafikchips; Verläufe nur bei neuer Größe.
+    val bg = Bg
+    if (LocalLowEndDevice.current) return Box(modifier.fillMaxSize().background(bg)) // Sparmodus: einfarbig, keine Verläufe
+    Box(
+        modifier.fillMaxSize().drawWithCache {
+            val light = Brush.radialGradient(listOf(Color.White.copy(alpha = 0.07f), Color.Transparent), center = Offset.Zero, radius = 1400f)
+            val fade = Brush.verticalGradient(listOf(Color.Transparent, bg.copy(alpha = 0.55f)))
+            onDrawBehind {
+                drawRect(bg)
+                drawRect(light)
+                drawRect(fade)
+            }
+        },
+    )
 }
 
 /** Fläche für Info-Spalten und Formulare: schwebt mit weichem Schatten über dem Hintergrund. */

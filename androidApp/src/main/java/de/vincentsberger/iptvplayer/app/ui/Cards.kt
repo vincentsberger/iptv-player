@@ -110,7 +110,7 @@ fun PosterCard(
         shape = ClickableSurfaceDefaults.shape(Corner),
         colors = cardColors(),
         border = cardBorder(),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.08f),
+        scale = tvScale(1.08f),
     ) {
         if (item.logo != null) {
             AsyncImage(item.logo, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
@@ -153,7 +153,7 @@ fun LogoCard(
         shape = ClickableSurfaceDefaults.shape(Corner),
         colors = cardColors(),
         border = cardBorder(),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.08f),
+        scale = tvScale(1.08f),
     ) {
         Column(Modifier.fillMaxSize().padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             ChannelLogo(item, 56.dp)

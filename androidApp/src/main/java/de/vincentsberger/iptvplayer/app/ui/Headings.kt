@@ -111,6 +111,6 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
 /** Roter Auswahlstrich, der aus der Mitte aufwächst, statt hart zu erscheinen. */
 @Composable
 fun SelectionMark(visible: Boolean, modifier: Modifier = Modifier, height: Dp = 20.dp) {
-    val h by animateDpAsState(if (visible) height else 0.dp, tween(220, easing = Smooth), label = "mark")
+    val h by animateDpAsState(if (visible) height else 0.dp, motionSpec(tween(220, easing = Smooth)), label = "mark")
     Box(modifier.width(3.dp).height(height), Alignment.Center) { Box(Modifier.fillMaxWidth().height(h).background(Signal)) }
 }

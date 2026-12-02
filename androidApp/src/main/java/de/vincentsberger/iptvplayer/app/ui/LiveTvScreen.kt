@@ -285,7 +285,7 @@ internal fun CategoryItem(
             focusedContainerColor = FocusBg,
             focusedContentColor = FocusFg,
         ),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.02f),
+        scale = tvScale(1.02f),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             // Auswahl nie nur über die Fläche: roter Strich links.
@@ -326,7 +326,7 @@ internal fun ChannelRow(
             containerColor = Surface1, contentColor = TextColor,
             focusedContainerColor = FocusBg, focusedContentColor = FocusFg,
         ),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.03f),
+        scale = tvScale(1.03f),
     ) {
         Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(number.toString().padStart(2, '0'), fontSize = 15.sp, fontFamily = Mono, maxLines = 1, color = LocalContentColor.current.copy(alpha = 0.7f), softWrap = false, modifier = Modifier.widthIn(min = 44.dp))

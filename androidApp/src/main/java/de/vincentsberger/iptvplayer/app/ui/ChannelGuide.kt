@@ -75,7 +75,7 @@ fun ChannelGuide(
     var okLabel by remember { mutableStateOf("Umschalten") }
     LaunchedEffect(Unit) { runCatching { gridFocus.requestFocus() } }
     // Raster braucht Platz: Kategorien schmaler, solange der Fokus im Raster ist.
-    val categoryWidth by animateDpAsState(if (gridFocused) 200.dp else 290.dp, label = "categories")
+    val categoryWidth by animateDpAsState(if (gridFocused) 200.dp else 290.dp, motionSpec(), label = "categories")
 
     Column(
         modifier.fillMaxSize()
