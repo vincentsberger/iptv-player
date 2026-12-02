@@ -10,6 +10,10 @@ import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.Download
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -53,6 +57,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -99,11 +104,15 @@ fun SeriesScreen(vm: AppState, series: Item) {
     var plotFocused by remember { mutableStateOf(false) }
     var infoOpen by rememberSaveable(series.id) { mutableStateOf(false) }
     val lowEnd = LocalLowEndDevice.current
+    // Abstände wandern mit dem Kopf mit – sonst sprängen Titel und Staffel-Reihe, bevor der Inhalt animiert wächst.
+    val spacing = if (lowEnd) snap<Dp>() else spring(stiffness = Spring.StiffnessMediumLow)
+    val topPadding by animateDpAsState(if (plotFocused) 56.dp else 34.dp, spacing, label = "headerTop")
+    val belowHeader by animateDpAsState(if (plotFocused) 20.dp else 14.dp, spacing, label = "headerBottom")
 
     Box(Modifier.fillMaxSize()) {
         KeyHintBar(Modifier.align(Alignment.BottomStart).zIndex(1f))
         if (infoOpen) vm.seriesInfoFor(series)?.let { SeriesInfoOverlay(series.name, seriesFacts(seasons, it), it) { infoOpen = false } }
-        Column(Modifier.fillMaxSize().padding(top = if (plotFocused) 56.dp else 34.dp)) {
+        Column(Modifier.fillMaxSize().padding(top = topPadding)) {
             // Sparmodus: Kopf wechselt die Größe ohne Animation.
             Column(Modifier.padding(horizontal = 64.dp).then(if (lowEnd) Modifier else Modifier.animateContentSize())) {
                 Kicker("Serie", Signal)
@@ -139,7 +148,7 @@ fun SeriesScreen(vm: AppState, series: Item) {
                     }
                 }
             }
-            Spacer(Modifier.height(if (plotFocused) 20.dp else 14.dp))
+            Spacer(Modifier.height(belowHeader))
 
             when {
                 vm.seasonsLoading -> Box(Modifier.padding(64.dp)) { Spinner("Folgen werden geladen …") }

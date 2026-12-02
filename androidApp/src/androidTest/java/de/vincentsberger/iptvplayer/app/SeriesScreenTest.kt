@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertHeightIsEqualTo
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.hasAnyAncestor
@@ -15,7 +16,9 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
@@ -197,7 +200,7 @@ class SeriesScreenTest {
     }
 
     /**
-     * Serie mit Beschreibung und [episodes] Folgen in Staffel 1 (Staffel 2 hat eine Folge, wenn [seasons] = 2).
+     * Serie mit Beschreibung und [episodes] Folgen in Staffel 1; jede weitere der [seasons] Staffeln hat eine Folge.
      * [downloadable] = false: Folgen als .m3u8 – nicht ladbar, die Staffel-Reihe hat dann keinen Knopf.
      */
     private fun seriesState(plot: String, episodes: Int = 6, seasons: Int = 2, downloadable: Boolean = true): AppState {
@@ -206,7 +209,7 @@ class SeriesScreenTest {
             """{"id":"$id","episode_num":$n,"title":"Folge $n","container_extension":"$ext","info":{"duration_secs":2700,"duration":"00:45:00"},""" +
                 """"custom_sid":null,"added":"1700000000","season":$season,"direct_source":""}"""
         val first = (1..episodes).joinToString(",") { ep(3000 + it, it, 1) }
-        val second = if (seasons == 2) ""","2":[${ep(3101, 1, 2)}]""" else ""
+        val second = (2..seasons).joinToString("") { n -> ""","$n":[${ep(3000 + n * 100 + 1, 1, n)}]""" }
         val json = """{"seasons":[],"info":{"name":"Babylon Berlin","cover":"","plot":"$plot","cast":"","director":"","genre":"Krimi",""" +
             """"releaseDate":"2017-10-13","rating":"","backdrop_path":[],"tmdb":"70593","category_id":"20"},""" +
             """"episodes":{"1":[$first]$second}}"""
@@ -290,6 +293,46 @@ class SeriesScreenTest {
         openFullDescription()
         rule.onNodeWithTag("seriesinfo:close").assertIsDisplayed()
         assertTrue(rule.hasText("▲▼ blättern"))
+    }
+
+    @Test
+    fun downFromPlotDoesNotCrashWhenRestoredSeasonIsGone() {
+        // Gespeicherte Staffel 3, nach Neustart liefert der Anbieter nur noch zwei Staffeln: Staffel-Reihe bleibt leer.
+        val three = seriesState(LONG_PLOT, seasons = 3).also { it.open(listOf(series), 0) }
+        val two = seriesState(LONG_PLOT, seasons = 2).also { it.open(listOf(series), 0) }
+        var current = three
+        leaveTouchMode()
+        val restore = StateRestorationTester(rule)
+        restore.setContent { AppTheme { TvChrome { SeriesScreen(current, series) } } }
+        rule.settle()
+        openSeasonMenu()
+        rule.onNodeWithText("Staffel 3 · 1 Folge").select()
+        rule.settle()
+        current = two
+        restore.emulateSavedInstanceStateRestore()
+        rule.settle()
+        rule.onNodeWithTag("series:plot").requestFocus()
+        rule.waitForIdle()
+        press(Key.DirectionDown) // darf nicht abstürzen
+        rule.onAllNodesWithTag("season:picker").assertCountEquals(0)
+    }
+
+    @Test
+    fun headerGrowsAnimatedInsteadOfJumping() {
+        show(seriesState(LONG_PLOT))
+        press(Key.DirectionUp) // Staffelwahl, Kopf noch kompakt
+        fun kickerTop() = rule.onNodeWithText("Serie", ignoreCase = true, useUnmergedTree = true).getBoundsInRoot().top
+        val compact = kickerTop()
+        rule.mainClock.autoAdvance = false
+        rule.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionUp) }
+        rule.mainClock.advanceTimeByFrame()
+        rule.mainClock.advanceTimeByFrame()
+        // Zwei Bilder nach dem Tastendruck ist der Titel unterwegs – weder noch oben (34 dp) noch schon unten (56 dp).
+        val moving = kickerTop()
+        rule.mainClock.autoAdvance = true
+        rule.waitForIdle()
+        val expanded = kickerTop()
+        assertTrue("kompakt $compact, unterwegs $moving, groß $expanded", moving > compact && moving < expanded)
     }
 
     private companion object {

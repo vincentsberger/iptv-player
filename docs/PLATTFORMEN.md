@@ -79,7 +79,7 @@ bewusst weggelassen, wird es ➖ mit Grund.
 | Altersfreigabe (FSK-Zahl oder Angabe wie „PG-13“) | ✅ | ✅ | ✅ | aus `age`, `mpaa_rating`, `certification`, `content_rating` |
 | Info-Karte beim Überfahren | ➖ | ➖ | ➖ | PC: durch ruhigen Hover + Detail-Fenster ersetzt (#41) |
 | Staffeln/Folgen, Sprung zur zuletzt gesehenen Folge | ✅ | ✅ | ✅ | |
-| Serienbeschreibung ganz lesen, kompakter Kopf beim Blättern durch die Folgen | ✅ | ✅ | ✅ | TV: ▲ bis zur Beschreibung, OK öffnet sie ganz (mit Jahr, Genre, Bewertung, Besetzung) · PC: ganzer Text im Detail-Fenster · iPhone: Handlung zum Aufklappen |
+| Serienbeschreibung ganz lesen | ✅ | ✅ | ✅ | TV: kompakter Kopf beim Blättern durch die Folgen, ▲ bis zur Beschreibung, OK öffnet sie ganz (mit Jahr, Genre, Bewertung, Besetzung) · PC: ganzer Text im Detail-Fenster · iPhone: Handlung zum Aufklappen |
 | Gesehene Folgen (Haken, von Hand umschaltbar, auch je Staffel) | ✅ | ✅ | ✅ | automatisch ab 95 %, je Profil; TV *OK halten*, PC Rechtsklick, iPhone lange drücken · Sprung zur nächsten ungesehenen Folge |
 | Staffelwahl als Menü, Handlungs-Auszug je Folge | ✅ | ✅ | 🟡 | iPhone: Staffeln als Reiter (auf dem Handy üblich) |
 | Weiterschauen an Position, „Von vorn“ | ✅ | ✅ | ✅ | |
