@@ -1,11 +1,14 @@
 package de.vincentsberger.iptvplayer.app
 
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -182,5 +185,12 @@ class SeriesScreenTest {
     fun seriesWithoutEpisodesShowsMessage() {
         show(testAppState(http = SampleData.http(mapOf("get_series_info" to """{"episodes":{}}"""))))
         rule.onNodeWithText("Für diese Serie sind keine Folgen verfügbar.").assertExists()
+    }
+
+    @Test
+    fun episodeCardsAreCompact() {
+        show()
+        // Kleinere Vorschaubilder, damit auf 960 × 540 dp mehrere Folgen zu sehen sind.
+        rule.onNodeWithTag("episode:0").assertWidthIsEqualTo(180.dp).assertHeightIsEqualTo(101.dp)
     }
 }

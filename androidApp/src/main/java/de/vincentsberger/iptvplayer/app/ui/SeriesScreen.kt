@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -42,6 +43,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
@@ -165,8 +167,8 @@ fun SeriesScreen(vm: AppState, series: Item) {
                         // Folgenliste wie bei Streamingdiensten: ▲▼ durch die Folgen, Bild + Titel + Dauer + Handlung.
                         LazyColumn(
                             state = episodeState,
-                            contentPadding = PaddingValues(start = 64.dp, end = 64.dp, top = 16.dp, bottom = 96.dp),
-                            verticalArrangement = Arrangement.spacedBy(18.dp),
+                            contentPadding = PaddingValues(start = 64.dp, end = 64.dp, top = 12.dp, bottom = 96.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
                             modifier = Modifier.weight(1f),
                         ) {
                             itemsIndexed(season.episodes) { i, ep ->
@@ -190,24 +192,27 @@ fun SeriesScreen(vm: AppState, series: Item) {
     }
 }
 
+/** Vorschaubild einer Folge – klein genug, dass auf 960 × 540 dp knapp drei Folgen untereinander passen. */
+private val EpisodeThumb = DpSize(180.dp, 101.dp)
+
 @Composable
 private fun EpisodeRow(
     number: Int, episode: Item, detail: EpisodeDetail?, progress: Float, watched: Boolean, modifier: Modifier,
     onFocus: () -> Unit, onClick: () -> Unit, onOptions: () -> Unit,
 ) {
-    Row(Modifier.width(1150.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         PosterCard(
             item = episode, favorite = false, progress = progress, onFocus = onFocus,
-            onClick = onClick, onLongClick = onOptions, modifier = modifier, wide = true, watched = watched,
+            onClick = onClick, onLongClick = onOptions, modifier = modifier, wide = true, watched = watched, size = EpisodeThumb,
         )
-        Column(Modifier.padding(start = 28.dp).weight(1f)) {
+        Column(Modifier.padding(start = 24.dp).weight(1f)) {
             Text("Folge ${number.toString().padStart(2, '0')}", color = Muted, fontFamily = Mono, fontSize = 15.sp)
             Text(episode.name, fontSize = 19.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
             episodeMeta(detail?.durationSecs, progress, watched)?.let {
                 Text(it, color = if (progress > 0f) Signal else Muted, fontSize = 15.sp, modifier = Modifier.padding(top = 4.dp))
             } ?: run { if (progress > 0f) Text("Weiterschauen", color = Signal, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp)) }
             detail?.plot?.let {
-                Text(it, color = Muted, fontSize = 16.sp, lineHeight = 23.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
+                Text(it, color = Muted, fontSize = 16.sp, lineHeight = 23.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
             }
         }
     }
