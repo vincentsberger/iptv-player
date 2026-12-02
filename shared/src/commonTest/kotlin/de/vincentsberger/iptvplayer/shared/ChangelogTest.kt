@@ -54,6 +54,8 @@ class ChangelogTest {
     fun parsesVersionsNewestFirst() {
         assertEquals(listOf("2.7.0", "2.6.4"), all.map { it.version })
         assertEquals("2026-12-10", all[0].date)
+        assertEquals("10.12.2026", all[0].displayDate)
+        assertEquals(null, Changelog.parseRelease("x", "1.0.0").displayDate)
     }
 
     @Test

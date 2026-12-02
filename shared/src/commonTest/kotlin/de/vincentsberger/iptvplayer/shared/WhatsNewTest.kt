@@ -2,6 +2,7 @@ package de.vincentsberger.iptvplayer.shared
 
 import de.vincentsberger.iptvplayer.shared.data.Storage
 import de.vincentsberger.iptvplayer.shared.state.ReleaseNotesView
+import de.vincentsberger.iptvplayer.shared.state.title
 import de.vincentsberger.iptvplayer.shared.testing.InMemoryKeyValueStore
 import de.vincentsberger.iptvplayer.shared.testing.testAppState
 import kotlin.test.Test
@@ -138,5 +139,12 @@ class WhatsNewTest {
         assertEquals(listOf("2.8.0", "2.7.0", "2.6.0", "2.5.0"), view.entries.map { it.version })
         app.dismissReleaseNotes()
         assertNull(app.releaseNotesView)
+    }
+
+    @Test
+    fun titles() {
+        assertEquals("Neu in VistoPlayer 2.7.0", ReleaseNotesView.WhatsNew(entries.subList(1, 2), since = "2.6.0").title)
+        assertEquals("Neu seit Version 2.5.0", ReleaseNotesView.WhatsNew(entries.subList(1, 3), since = "2.5.0").title)
+        assertEquals("Versionsverlauf", ReleaseNotesView.History(entries).title)
     }
 }

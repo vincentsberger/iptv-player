@@ -29,6 +29,10 @@ data class ReleaseNotes(
     val thanks: List<String>,
 ) {
     fun forDevice(d: Device): DeviceNotes = devices[d] ?: DeviceNotes()
+
+    /** Datum zum Anzeigen: „2026-12-10“ → „10.12.2026“; ohne oder mit unbekanntem Format null bzw. unverändert. */
+    val displayDate: String?
+        get() = date?.split('-')?.takeIf { it.size == 3 }?.reversed()?.joinToString(".") ?: date
 }
 
 /**

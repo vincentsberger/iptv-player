@@ -10,6 +10,7 @@ import de.vincentsberger.iptvplayer.shared.dashboardNeedsToggle
 import de.vincentsberger.iptvplayer.shared.dashboardOptionsShown
 import androidx.compose.material.icons.rounded.Theaters
 import de.vincentsberger.iptvplayer.shared.data.splitCategoryName
+import de.vincentsberger.iptvplayer.shared.DeviceNotes
 import de.vincentsberger.iptvplayer.shared.UpdatePlatform
 import de.vincentsberger.iptvplayer.shared.formatBytes
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -65,6 +66,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.PowerSettingsNew
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.SwapHoriz
@@ -611,6 +613,8 @@ private fun UpdateSettings(vm: AppState) {
             }
         }
         Updater.message?.let { Text(it, color = Muted, fontSize = 16.sp) }
+        update?.notes?.let { UpdatePreview(it) }
+        TvButton("Versionsverlauf", Modifier.testTag("settings:history"), icon = Icons.Rounded.History) { vm.showVersionHistory() }
     }
 }
 
@@ -636,3 +640,14 @@ private fun SettingToggle(title: String, hint: String, on: Boolean, tag: String,
         TvButton(if (on) "An" else "Aus", Modifier.testTag(tag), selected = on) { onChange(!on) }
     }
 }
+
+/** Vorschau im Update-Hinweis: höchstens fünf Punkte der angebotenen Version fürs TV. */
+@Composable
+private fun UpdatePreview(notes: DeviceNotes) {
+    val points = notes.new + notes.improved + notes.fixed
+    Kicker("Das ist neu", modifier = Modifier.padding(top = 6.dp))
+    points.take(PREVIEW_POINTS).forEach { Text("•  $it", color = TextSoft, fontSize = 16.sp) }
+    if (points.size > PREVIEW_POINTS) Text("… und weitere", color = Muted, fontSize = 15.sp)
+}
+
+private const val PREVIEW_POINTS = 5

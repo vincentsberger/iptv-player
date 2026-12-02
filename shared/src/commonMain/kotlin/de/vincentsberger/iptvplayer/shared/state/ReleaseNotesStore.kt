@@ -8,6 +8,7 @@ import de.vincentsberger.iptvplayer.shared.Changelog
 import de.vincentsberger.iptvplayer.shared.Device
 import de.vincentsberger.iptvplayer.shared.ReleaseNotes
 import de.vincentsberger.iptvplayer.shared.Updates
+import de.vincentsberger.iptvplayer.shared.brand.APP_NAME
 import de.vincentsberger.iptvplayer.shared.data.Storage
 
 /** Anzeige von Release-Notizen: einmal nach dem Update oder auf Wunsch der ganze Verlauf. */
@@ -18,6 +19,13 @@ sealed interface ReleaseNotesView {
     /** Alle Versionen, neueste zuerst. */
     data class History(val entries: List<ReleaseNotes>) : ReleaseNotesView
 }
+
+/** Überschrift der Anzeige – gleich auf TV, PC und iPhone. */
+val ReleaseNotesView.title: String
+    get() = when (this) {
+        is ReleaseNotesView.WhatsNew -> entries.singleOrNull()?.let { "Neu in $APP_NAME ${it.version}" } ?: "Neu seit Version $since"
+        is ReleaseNotesView.History -> "Versionsverlauf"
+    }
 
 /** „Was ist neu“ nach dem Update und Versionsverlauf – Quelle ist die mitgelieferte `CHANGELOG.md` ([BundledChangelog]). */
 interface ReleaseNotesState {
