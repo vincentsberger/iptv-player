@@ -41,6 +41,8 @@ import de.vincentsberger.iptvplayer.shared.state.ProfileStore
 import de.vincentsberger.iptvplayer.shared.state.Profiles
 import de.vincentsberger.iptvplayer.shared.state.Session
 import de.vincentsberger.iptvplayer.shared.state.Settings
+import de.vincentsberger.iptvplayer.shared.state.ReleaseNotesState
+import de.vincentsberger.iptvplayer.shared.state.ReleaseNotesStore
 import de.vincentsberger.iptvplayer.shared.state.SettingsStore
 import de.vincentsberger.iptvplayer.shared.brand.overallProgress
 import de.vincentsberger.iptvplayer.shared.data.LoadPhase
@@ -124,6 +126,7 @@ data class SectionState(
  * Ladebildschirm und Übersicht, Suche und Öffnen/Abspielen. Alles andere liegt in fachlichen Stores (Paket `state`),
  * die AppState per Interface-Delegation unverändert nach außen reicht:
  * - [SettingsStore]: geräteweite Einstellungen, Startseiten-Reihen, Updates, Schlaf-Timer
+ * - [ReleaseNotesStore]: „Was ist neu“ nach dem Update, Versionsverlauf
  * - [LibraryStore]: Rohdaten je Bereich, ausgeblendete Kategorien, Länderfilter, Sortierung ([section])
  * - [EpgStore]: „Jetzt läuft“ und ganzes Programm je Sender
  * - [MediaInfoStore]: Infos zu Filmen und Serien, Staffeln der geöffneten Serie
@@ -160,8 +163,10 @@ class AppState(
     private val dashboard: DashboardStore = DashboardStore(session, store, library, clock, scope),
     private val catalog: CatalogStore = CatalogStore(store, library, favs, dashboard),
     private val browseFilters: BrowseFiltersStore = BrowseFiltersStore(store, settings, catalog),
+    private val releaseNotes: ReleaseNotesStore = ReleaseNotesStore(store),
 ) : Settings by settings, Library by library, Epg by epg, MediaDetails by media, Favorites by favs,
-    Dashboard by dashboard, Catalog by catalog, BrowseFilters by browseFilters, Profiles by profileStore {
+    Dashboard by dashboard, Catalog by catalog, BrowseFilters by browseFilters, Profiles by profileStore,
+    ReleaseNotesState by releaseNotes {
     override fun switchProfile(id: String) {
         profileStore.switchProfile(id)
         startLastChannelIfWanted()
