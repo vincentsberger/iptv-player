@@ -100,14 +100,15 @@ fun HomeScreen(vm: AppState) {
         // Danach die Übersicht (bis „Weiter“), dann die App.
         val overview = vm.overview
         val phase = when { !vm.startupDone -> if (slow) 1 else 0; overview != null -> 2; else -> 3 }
-        Crossfade(phase, animationSpec = tween(400), label = "startup") { p ->
+        val reduced = LocalLowEndDevice.current // Sparmodus: Wechsel ohne Übergang
+        Crossfade(phase, animationSpec = motionSpec(tween(400)), label = "startup") { p ->
             if (p == 0) Box(Modifier.fillMaxSize())
             else if (p == 1) PlaylistLoadingScreen(vm)
             else if (p == 2) PlaylistOverviewScreen(vm, overview ?: emptyList())
             else Box(Modifier.fillMaxSize()) {
                 AnimatedContent(
                     vm.tab, Modifier.fillMaxSize().padding(start = RailCollapsed),
-                    transitionSpec = { tabTransition() }, label = "tab",
+                    transitionSpec = { tabTransition(reduced) }, label = "tab",
                 ) { tab ->
                     Box(Modifier.fillMaxSize()) {
                         when (tab) {
@@ -150,10 +151,10 @@ private fun NavRail(
 ) {
     var expanded by remember { mutableStateOf(false) }
     LaunchedEffect(expanded) { onExpanded(expanded) }
-    val width by animateDpAsState(if (expanded) RailExpanded else RailCollapsed, label = "rail")
+    val width by animateDpAsState(if (expanded) RailExpanded else RailCollapsed, motionSpec(), label = "rail")
     val selectedRequester = remember { FocusRequester() }
     // Ausgeklappt: Inhalt dahinter abdunkeln, damit die Leiste klar im Vordergrund steht und nichts durchscheint.
-    val scrim by animateFloatAsState(if (expanded) 0.6f else 0f, label = "scrim")
+    val scrim by animateFloatAsState(if (expanded) 0.6f else 0f, motionSpec(), label = "scrim")
     if (scrim > 0f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = scrim)))
 
     Box(

@@ -49,7 +49,7 @@ fun ProfilePickerScreen(vm: AppState) {
                         shape = ClickableSurfaceDefaults.shape(Corner),
                         colors = cardColors(),
                         border = cardBorder(),
-                        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.08f),
+                        scale = tvScale(1.08f),
                     ) {
                         Column(
                             Modifier.fillMaxSize().padding(16.dp),

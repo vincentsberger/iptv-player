@@ -59,6 +59,7 @@ val Shade = Color(Palette.Anthrazit.shade)
 fun DepthBackground(modifier: Modifier = Modifier) {
     // Eine Zeichenfläche statt drei Ebenen: weniger Überzeichnen auf schwachen Grafikchips; Verläufe nur bei neuer Größe.
     val bg = Bg
+    if (LocalLowEndDevice.current) return Box(modifier.fillMaxSize().background(bg)) // Sparmodus: einfarbig, keine Verläufe
     Box(
         modifier.fillMaxSize().drawWithCache {
             val light = Brush.radialGradient(listOf(Color.White.copy(alpha = 0.07f), Color.Transparent), center = Offset.Zero, radius = 1400f)

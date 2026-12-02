@@ -45,6 +45,7 @@ import de.vincentsberger.iptvplayer.shared.DownloadInfo
 
 @Composable
 fun Shimmer(modifier: Modifier) {
+    if (LocalLowEndDevice.current) return Box(modifier.background(Color.White.copy(alpha = 0.08f), Corner)) // Sparmodus: ruhig
     val t = rememberInfiniteTransition(label = "shimmer")
     // Wert erst beim Zeichnen lesen: pro Animationsbild nur neu zeichnen, kein Neuaufbau.
     val a = t.animateFloat(0.05f, 0.12f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "alpha")

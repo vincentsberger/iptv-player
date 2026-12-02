@@ -72,7 +72,7 @@ fun TvButton(
             focusedContainerColor = FocusBg,
             focusedContentColor = FocusFg,
         ),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
+        scale = tvScale(1.05f),
     ) {
         Row(
             Modifier.padding(horizontal = 22.dp, vertical = 11.dp),

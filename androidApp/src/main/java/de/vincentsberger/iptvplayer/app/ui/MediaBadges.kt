@@ -49,9 +49,10 @@ fun MediaBadges(badges: List<String>, modifier: Modifier = Modifier) {
     }
 }
 
-/** Pulsiert sanft, solange etwas live läuft – bewusst nur an dieser Stelle. */
+/** Pulsiert sanft, solange etwas live läuft – bewusst nur an dieser Stelle. Im Sparmodus ruhig (kein Dauer-Zeichnen). */
 @Composable
 fun LiveDot(size: Dp = 9.dp, modifier: Modifier = Modifier) {
+    if (LocalLowEndDevice.current) return Box(modifier.size(size).background(Signal, CircleShape))
     val alpha by rememberInfiniteTransition(label = "live").animateFloat(
         1f, 0.3f, infiniteRepeatable(tween(900, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "alpha",
     )

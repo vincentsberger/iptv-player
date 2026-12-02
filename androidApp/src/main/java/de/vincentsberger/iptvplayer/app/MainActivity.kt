@@ -130,12 +130,13 @@ class MainActivity : ComponentActivity() {
                 }
                 // Merkt sich Scroll-Positionen und Auswahl, wenn man aus dem Player zurückkommt.
                 val holder = rememberSaveableStateHolder()
+                val reduced = LocalLowEndDevice.current // Sparmodus: Bildschirmwechsel ohne Übergang
                 if (vm.profileChoicePending && vm.screen != Screen.Login) ProfilePickerScreen(vm)
                 else AnimatedContent(
                     targetState = vm.screen,
                     // Bildschirmtastatur: Inhalt endet über der Tastatur, statt von ihr verdeckt zu werden.
                     modifier = Modifier.imePadding(),
-                    transitionSpec = { screenTransition() },
+                    transitionSpec = { screenTransition(reduced) },
                     label = "screen",
                 ) { s ->
                     when (s) {
