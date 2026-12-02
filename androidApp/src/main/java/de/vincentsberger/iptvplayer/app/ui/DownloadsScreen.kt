@@ -27,6 +27,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -71,6 +73,7 @@ fun DownloadsScreen(vm: AppState) {
 @Composable
 private fun DownloadRow(info: DownloadInfo, onPlay: () -> Unit) {
     var confirm by remember { mutableStateOf(false) }
+    val removeFocus = remember { FocusRequester() }
     Row(
         Modifier.width(900.dp).panel().padding(horizontal = 22.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -87,16 +90,22 @@ private fun DownloadRow(info: DownloadInfo, onPlay: () -> Unit) {
         }
         when (info.state) {
             DownloadInfo.State.DONE -> TvButton("Abspielen", Modifier.testTag("download:play:${info.item.id}"), icon = Icons.Rounded.PlayArrow, style = ButtonStyle.Primary) { onPlay() }
-            DownloadInfo.State.FAILED -> TvButton("Erneut laden", icon = Icons.Rounded.Refresh) { Downloads.retry(info) }
+            // „Erneut laden“ verschwindet nach dem Druck → Fokus vorher auf den Nachbarknopf, sonst landet er in der Seitenleiste.
+            DownloadInfo.State.FAILED -> TvButton("Erneut laden", icon = Icons.Rounded.Refresh) {
+                runCatching { removeFocus.requestFocus() }
+                Downloads.retry(info)
+            }
             else -> Unit
         }
-        if (!confirm) {
-            TvButton(if (info.state == DownloadInfo.State.DONE) "Download löschen" else "Download abbrechen", Modifier.testTag("download:remove:${info.item.id}"), icon = Icons.Rounded.DeleteOutline) { confirm = true }
-        } else {
-            TvButton("Wirklich?", style = ButtonStyle.Danger) {
-                Downloads.remove(info.item.url)
-                Feedback.show(if (info.state == DownloadInfo.State.DONE) "Download gelöscht" else "Download abgebrochen")
-            }
+        // Ein Knopf mit wechselndem Text: zwei getrennte Knöpfe würden beim Umschalten den Fokus verlieren.
+        TvButton(
+            when { confirm -> "Wirklich?"; info.state == DownloadInfo.State.DONE -> "Download löschen"; else -> "Download abbrechen" },
+            Modifier.focusRequester(removeFocus).testTag("download:remove:${info.item.id}"),
+            icon = Icons.Rounded.DeleteOutline, style = if (confirm) ButtonStyle.Danger else ButtonStyle.Secondary,
+        ) {
+            if (!confirm) { confirm = true; return@TvButton }
+            Downloads.remove(info.item.url)
+            Feedback.show(if (info.state == DownloadInfo.State.DONE) "Download gelöscht" else "Download abgebrochen")
         }
     }
 }
