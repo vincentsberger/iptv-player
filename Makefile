@@ -1,7 +1,12 @@
 # Häufige Aufgaben fürs Entwickeln. `make` ohne Ziel zeigt die Übersicht.
-# Variablen überschreibbar, z. B. `make tv AVD=AndroidTV_1080p_API28`, `make demo PORT=8100` oder `make tv RELEASE=2.5.2`.
+# Variablen überschreibbar, z. B. `make tv DEVICE=fireos5`, `make demo PORT=8100` oder `make tv RELEASE=2.5.2 DEVICE=fireos5`.
 
-AVD  ?= AndroidTV_1080p_API34
+# Gerät für Emulator und TV-Ziele: `default` = aktuelles Android TV (API 34), `fireos5` = altes Fire-OS-ähnliches Gerät
+# (API 28 – ältestes vorhandenes TV-Abbild). Ein eigenes Abbild geht weiter direkt mit AVD=…
+DEVICE ?= default
+AVD_default := AndroidTV_1080p_API34
+AVD_fireos5 := AndroidTV_1080p_API28
+AVD ?= $(AVD_$(DEVICE))
 PORT ?= 8099
 PKG  := de.vincentsberger.iptvplayer
 SDK  ?= $(HOME)/Android/Sdk
@@ -40,7 +45,14 @@ desktop: ## PC-App starten
 
 # ---------- TV (Emulator) ----------
 
-emulator: ## TV-Emulator starten (falls nicht schon an) und warten, bis er bereit ist
+emulator: ## TV-Emulator starten (DEVICE=default|fireos5) und warten, bis er bereit ist; läuft ein anderer, wird gewechselt
+	@[ -n "$(AVD)" ] || { echo "Unbekanntes DEVICE=$(DEVICE) – erlaubt: default, fireos5 (oder AVD=… angeben)."; exit 1; }
+	@# Läuft schon ein Emulator mit einem anderen Abbild, wird er beendet – sonst landete die App auf dem falschen Gerät.
+	@running=$$(adb emu avd name 2>/dev/null | head -1 | tr -d '\r'); \
+	if [ -n "$$running" ] && [ "$$running" != "$(AVD)" ]; then \
+	echo "Wechsle Emulator $$running → $(AVD) …"; adb emu kill >/dev/null 2>&1; \
+	while adb get-state >/dev/null 2>&1; do sleep 1; done; \
+	fi
 	@# Kaltstart statt Snapshot: nur so übernimmt die Emulator-Uhr die Host-Zeit (EPG). Installierte Apps bleiben erhalten.
 	@if ! adb get-state >/dev/null 2>&1; then \
 	mkdir -p $(LOGS); echo "Starte Emulator $(AVD) …"; \
@@ -50,7 +62,7 @@ emulator: ## TV-Emulator starten (falls nicht schon an) und warten, bis er berei
 	@until [ "$$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do sleep 2; done
 	@echo "Emulator bereit."
 
-tv: emulator ## TV-App einspielen und starten: Arbeitsstand, mit RELEASE=2.5.2 bzw. RELEASE=latest eine Release
+tv: emulator ## TV-App einspielen und starten: Arbeitsstand, mit RELEASE=2.5.2 bzw. RELEASE=latest eine Release, DEVICE=fireos5 auf altem Gerät
 	@# Debug-Fassung und Releases haben verschiedene Signaturen, Android lehnt auch ältere Versionen ab: Dann wird die
 	@# vorhandene Fassung einmal deinstalliert – Login und Einstellungen gehen dabei verloren.
 ifeq ($(RELEASE),)
@@ -89,7 +101,7 @@ tv-start: ## TV-App auf dem laufenden Emulator (neu) starten
 tv-uninstall: ## TV-App vom Emulator entfernen
 	adb uninstall $(PKG)
 
-tv-test: emulator ## TV-UI-Tests auf dem Emulator (~3 Min, entfernt danach die App)
+tv-test: emulator ## TV-UI-Tests auf dem Emulator (DEVICE=… wie bei tv) (~3 Min, entfernt danach die App)
 	./gradlew :androidApp:connectedDebugAndroidTest
 
 logcat: ## Log der TV-App (nur ihr Prozess)
