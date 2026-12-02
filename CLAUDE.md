@@ -39,7 +39,7 @@ iOS-`PRODUCT_NAME`) heißen bewusst weiter wie früher – sonst Abmeldung bzw. 
 ./gradlew :androidApp:connectedDebugAndroidTest     # TV-UI-Tests, Emulator nötig, ~3 Min – nur einmal am Ende laufen lassen
 ```
 
-- `make` zeigt alle Aufgaben als Kurzbefehle (`make tv` startet Emulator + TV-App mit dem Arbeitsstand, `make tv RELEASE=2.5.2` eine veröffentlichte Version, `DEVICE=fireos5` auf dem alten Gerät (API 28) statt API 34, `make check`, `make demo` …), Quelle: `Makefile`.
+- `make` zeigt alle Aufgaben als Kurzbefehle (`make tv` startet Emulator + TV-App mit dem Arbeitsstand, `make tv RELEASE=2.5.2` eine veröffentlichte Version, `DEVICE=fireos5` (API 22) bzw. `fireos7` (API 28) statt API 34, `make check`, `make demo` …), Quelle: `Makefile`.
 - Lange Gradle-Ausgaben in Datei umleiten und nur Fehler/Tail lesen. Testergebnisse: `shared/build/test-results/desktopTest/`, `androidApp/build/outputs/androidTest-results/`.
 - detekt: neue Befunde beheben, nicht einfrieren. Baseline nur für verschobene Altbefunde neu erzeugen (`./gradlew detektBaseline`) und den Diff prüfen.
 - CI (`.github/workflows/ci.yml`): Android, Desktop, `lint` (detekt), `compile-ios` (iosUi + iOS-Tests kompilieren, unter Linux), Windows auf master.
@@ -47,7 +47,7 @@ iOS-`PRODUCT_NAME`) heißen bewusst weiter wie früher – sonst Abmeldung bzw. 
 
 ## Emulator & Demo-Server (manuelle Tests, Screenshots)
 
-- AVDs: `AndroidTV_1080p_API34` (Standard, `DEVICE=default`), `AndroidTV_1080p_API28` (Fire-OS-ähnlich, `DEVICE=fireos5`). Start: `make emulator` – läuft ein anderer Emulator, wird gewechselt (Kaltstart: `-no-snapshot-load -no-snapshot-save`)
+- AVDs: `AndroidTV_1080p_API34` (Standard, `DEVICE=default`), `AndroidTV_1080p_API28` (wie Fire OS 7, `DEVICE=fireos7`), `AndroidTV_1080p_API22` (wie Fire OS 5, 1 GB RAM, `DEVICE=fireos5`; anlegen: `sdkmanager "system-images;android-22;android-tv;x86"` + `avdmanager create avd -n AndroidTV_1080p_API22 -k … -d tv_1080p`). Start: `make emulator` – läuft ein anderer Emulator, wird gewechselt (Kaltstart: `-no-snapshot-load -no-snapshot-save`)
 - Debug-Build und Releases sind verschieden signiert: `make tv` / `make tv RELEASE=…` deinstallieren bei Ablehnung selbst (freigegeben, Login weg → `make tv-login`). `connectedDebugAndroidTest` deinstalliert die App danach.
 - Emulator-Uhr stimmt nur nach Kaltstart (Snapshot-Laden setzt sie aufs Snapshot-Datum zurück, kein Root zum Stellen) – deshalb startet `make emulator` kalt.
 - Demo-Server: `cd tools/demo-server && python3 demo_server.py 8099`, Login `demo`/`demo`, Server im Emulator `10.0.2.2:8099`.

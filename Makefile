@@ -1,11 +1,12 @@
 # Häufige Aufgaben fürs Entwickeln. `make` ohne Ziel zeigt die Übersicht.
 # Variablen überschreibbar, z. B. `make tv DEVICE=fireos5`, `make demo PORT=8100` oder `make tv RELEASE=2.5.2 DEVICE=fireos5`.
 
-# Gerät für Emulator und TV-Ziele: `default` = aktuelles Android TV (API 34), `fireos5` = altes Fire-OS-ähnliches Gerät
-# (API 28 – ältestes vorhandenes TV-Abbild). Ein eigenes Abbild geht weiter direkt mit AVD=…
+# Gerät für Emulator und TV-Ziele: `default` = aktuelles Android TV (API 34), `fireos7` = Android 9 wie Fire OS 7 (API 28),
+# `fireos5` = Android 5.1 wie Fire OS 5 auf alten Fire TV Sticks (API 22, 1 GB RAM). Ein eigenes Abbild geht mit AVD=…
 DEVICE ?= default
 AVD_default := AndroidTV_1080p_API34
-AVD_fireos5 := AndroidTV_1080p_API28
+AVD_fireos7 := AndroidTV_1080p_API28
+AVD_fireos5 := AndroidTV_1080p_API22
 AVD ?= $(AVD_$(DEVICE))
 PORT ?= 8099
 PKG  := de.vincentsberger.iptvplayer
@@ -45,8 +46,8 @@ desktop: ## PC-App starten
 
 # ---------- TV (Emulator) ----------
 
-emulator: ## TV-Emulator starten (DEVICE=default|fireos5) und warten, bis er bereit ist; läuft ein anderer, wird gewechselt
-	@[ -n "$(AVD)" ] || { echo "Unbekanntes DEVICE=$(DEVICE) – erlaubt: default, fireos5 (oder AVD=… angeben)."; exit 1; }
+emulator: ## TV-Emulator starten (DEVICE=default|fireos7|fireos5) und warten, bis er bereit ist; läuft ein anderer, wird gewechselt
+	@[ -n "$(AVD)" ] || { echo "Unbekanntes DEVICE=$(DEVICE) – erlaubt: default, fireos7, fireos5 (oder AVD=… angeben)."; exit 1; }
 	@# Läuft schon ein Emulator mit einem anderen Abbild, wird er beendet – sonst landete die App auf dem falschen Gerät.
 	@running=$$(adb emu avd name 2>/dev/null | head -1 | tr -d '\r'); \
 	if [ -n "$$running" ] && [ "$$running" != "$(AVD)" ]; then \
