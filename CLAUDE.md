@@ -39,7 +39,7 @@ iOS-`PRODUCT_NAME`) heißen bewusst weiter wie früher – sonst Abmeldung bzw. 
 ./gradlew :androidApp:connectedDebugAndroidTest     # TV-UI-Tests, Emulator nötig, ~3 Min – nur einmal am Ende laufen lassen
 ```
 
-- `make` zeigt alle Aufgaben als Kurzbefehle (`make tv` startet Emulator + TV-App mit dem Arbeitsstand, `make tv RELEASE=2.5.2` eine veröffentlichte Version, `make check`, `make demo` …), Quelle: `Makefile`.
+- `make` zeigt alle Aufgaben als Kurzbefehle (`make tv` startet Emulator + TV-App mit dem Arbeitsstand, `make tv RELEASE=2.5.2` eine veröffentlichte Version, `DEVICE=fireos5` (API 22) bzw. `fireos7` (API 28) statt API 34, `make check`, `make demo` …), Quelle: `Makefile`.
 - Lange Gradle-Ausgaben in Datei umleiten und nur Fehler/Tail lesen. Testergebnisse: `shared/build/test-results/desktopTest/`, `androidApp/build/outputs/androidTest-results/`.
 - detekt: neue Befunde beheben, nicht einfrieren. Baseline nur für verschobene Altbefunde neu erzeugen (`./gradlew detektBaseline`) und den Diff prüfen.
 - CI (`.github/workflows/ci.yml`): Android, Desktop, `lint` (detekt), `compile-ios` (iosUi + iOS-Tests kompilieren, unter Linux), Windows auf master.
@@ -47,11 +47,11 @@ iOS-`PRODUCT_NAME`) heißen bewusst weiter wie früher – sonst Abmeldung bzw. 
 
 ## Emulator & Demo-Server (manuelle Tests, Screenshots)
 
-- AVDs: `AndroidTV_1080p_API34` (Standard), `AndroidTV_1080p_API28` (Fire-OS-ähnlich). Start: `make emulator` (Kaltstart: `-no-snapshot-load -no-snapshot-save`)
+- AVDs: `AndroidTV_1080p_API34` (Standard, `DEVICE=default`), `AndroidTV_1080p_API28` (wie Fire OS 7, `DEVICE=fireos7`), `AndroidTV_1080p_API22` (wie Fire OS 5, 1 GB RAM, `DEVICE=fireos5`; anlegen: `sdkmanager "system-images;android-22;android-tv;x86"` + `avdmanager create avd -n AndroidTV_1080p_API22 -k … -d tv_1080p`). Start: `make emulator`, Ende: `make emulator-stop` – läuft ein anderer Emulator, wird gewechselt (Kaltstart: `-no-snapshot-load -no-snapshot-save`)
 - Debug-Build und Releases sind verschieden signiert: `make tv` / `make tv RELEASE=…` deinstallieren bei Ablehnung selbst (freigegeben, Login weg → `make tv-login`). `connectedDebugAndroidTest` deinstalliert die App danach.
 - Emulator-Uhr stimmt nur nach Kaltstart (Snapshot-Laden setzt sie aufs Snapshot-Datum zurück, kein Root zum Stellen) – deshalb startet `make emulator` kalt.
 - Demo-Server: `cd tools/demo-server && python3 demo_server.py 8099`, Login `demo`/`demo`, Server im Emulator `10.0.2.2:8099`.
-- Anmelden ohne Tippen: `make tv-login` (Demo-Server, sonst `LOGIN_SERVER=… LOGIN_USER=… LOGIN_PASS=…`). Der QR-Code taugt im Emulator nicht (NAT-Adresse). Dahinter: Handy-Login-Server der App lauscht nur auf `10.0.2.15:8790/<token>` (Token per `uiautomator dump`) → POST per `nc` **im** Emulator (`adb shell "printf 'POST /<token> HTTP/1.0…' | nc 10.0.2.15 8790"`, Felder `server`, `user`, `pass`).
+- Anmelden ohne Tippen: `make tv-login` (Demo-Server, sonst `LOGIN_SERVER=… LOGIN_USER=… LOGIN_PASS=…`). Der QR-Code taugt im Emulator nicht (NAT-Adresse). Dahinter: Handy-Login-Server der App lauscht nur auf `10.0.2.15:8790/<token>` (Token per `uiautomator dump`) → `adb emu redir add tcp:8790:8790` leitet den PC-Port auf die Gast-Adresse, dann POST per `curl` vom PC (Felder `server`, `user`, `pass`) – geht auch auf API 22 (dort kein `nc`/`printf`, UI-Dump nach `/data/local/tmp`, nicht `/sdcard`).
 - Navigation per `adb shell input keyevent` (21/22/19/20 = ◀▶▲▼, 23 = OK, 4 = Zurück, `--longpress 23` = OK halten). Seitenleiste wechselt den Bereich erst mit OK. Fokus prüfen statt raten: `uiautomator dump` → Knoten mit `focused="true"`.
 - Screenshots fürs README: `docs/screenshots/android-tv/01…07`, 1280×720 (Emulator 1920×1080 verkleinern).
 

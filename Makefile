@@ -1,7 +1,13 @@
 # Häufige Aufgaben fürs Entwickeln. `make` ohne Ziel zeigt die Übersicht.
-# Variablen überschreibbar, z. B. `make tv AVD=AndroidTV_1080p_API28`, `make demo PORT=8100` oder `make tv RELEASE=2.5.2`.
+# Variablen überschreibbar, z. B. `make tv DEVICE=fireos5`, `make demo PORT=8100` oder `make tv RELEASE=2.5.2 DEVICE=fireos5`.
 
-AVD  ?= AndroidTV_1080p_API34
+# Gerät für Emulator und TV-Ziele: `default` = aktuelles Android TV (API 34), `fireos7` = Android 9 wie Fire OS 7 (API 28),
+# `fireos5` = Android 5.1 wie Fire OS 5 auf alten Fire TV Sticks (API 22, 1 GB RAM). Ein eigenes Abbild geht mit AVD=…
+DEVICE ?= default
+AVD_default := AndroidTV_1080p_API34
+AVD_fireos7 := AndroidTV_1080p_API28
+AVD_fireos5 := AndroidTV_1080p_API22
+AVD ?= $(AVD_$(DEVICE))
 PORT ?= 8099
 PKG  := de.vincentsberger.iptvplayer
 SDK  ?= $(HOME)/Android/Sdk
@@ -9,13 +15,14 @@ EMU  := $(SDK)/emulator/emulator
 LOGS := build/make-logs
 RELEASE ?=
 RELEASES := build/releases
-# Zugang für `make tv-login` – Standard ist der Demo-Server (`make demo`). Nicht USER/PASS: USER ist die Shell-Variable.
+# Zugang für `make tv-login` – Standard ist der Demo-Server (`make demo`), eigener: `make tv-login LOGIN_SERVER=anbieter.example:8080
+# LOGIN_USER=… LOGIN_PASS=…` (Server aus Sicht des Emulators; der PC ist dort 10.0.2.2). Nicht USER/PASS: USER ist die Shell-Variable.
 LOGIN_SERVER ?= 10.0.2.2:$(PORT)
 LOGIN_USER   ?= demo
 LOGIN_PASS   ?= demo
 
 .DEFAULT_GOAL := help
-.PHONY: help test compile lint check desktop emulator tv tv-releases tv-login tv-start tv-uninstall tv-test logcat demo icons
+.PHONY: help test compile lint check desktop emulator emulator-stop tv tv-releases tv-login tv-start tv-uninstall tv-test logcat demo icons
 
 help: ## Diese Übersicht
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  \033[1m%-13s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -40,7 +47,14 @@ desktop: ## PC-App starten
 
 # ---------- TV (Emulator) ----------
 
-emulator: ## TV-Emulator starten (falls nicht schon an) und warten, bis er bereit ist
+emulator: ## TV-Emulator starten (DEVICE=default|fireos7|fireos5) und warten, bis er bereit ist; läuft ein anderer, wird gewechselt
+	@[ -n "$(AVD)" ] || { echo "Unbekanntes DEVICE=$(DEVICE) – erlaubt: default, fireos7, fireos5 (oder AVD=… angeben)."; exit 1; }
+	@# Läuft schon ein Emulator mit einem anderen Abbild, wird er beendet – sonst landete die App auf dem falschen Gerät.
+	@running=$$(adb emu avd name 2>/dev/null | head -1 | tr -d '\r'); \
+	if [ -n "$$running" ] && [ "$$running" != "$(AVD)" ]; then \
+	echo "Wechsle Emulator $$running → $(AVD) …"; adb emu kill >/dev/null 2>&1; \
+	while adb get-state >/dev/null 2>&1; do sleep 1; done; \
+	fi
 	@# Kaltstart statt Snapshot: nur so übernimmt die Emulator-Uhr die Host-Zeit (EPG). Installierte Apps bleiben erhalten.
 	@if ! adb get-state >/dev/null 2>&1; then \
 	mkdir -p $(LOGS); echo "Starte Emulator $(AVD) …"; \
@@ -50,7 +64,12 @@ emulator: ## TV-Emulator starten (falls nicht schon an) und warten, bis er berei
 	@until [ "$$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do sleep 2; done
 	@echo "Emulator bereit."
 
-tv: emulator ## TV-App einspielen und starten: Arbeitsstand, mit RELEASE=2.5.2 bzw. RELEASE=latest eine Release
+emulator-stop: ## Laufenden TV-Emulator beenden
+	@if adb get-state >/dev/null 2>&1; then echo "Beende Emulator $$(adb emu avd name 2>/dev/null | head -1 | tr -d '\r') …"; \
+	adb emu kill >/dev/null 2>&1; while adb get-state >/dev/null 2>&1; do sleep 1; done; echo "Emulator beendet."; \
+	else echo "Kein Emulator an."; fi
+
+tv: emulator ## TV-App einspielen und starten: Arbeitsstand, mit RELEASE=2.5.2 bzw. RELEASE=latest eine Release, DEVICE=fireos5 auf altem Gerät
 	@# Debug-Fassung und Releases haben verschiedene Signaturen, Android lehnt auch ältere Versionen ab: Dann wird die
 	@# vorhandene Fassung einmal deinstalliert – Login und Einstellungen gehen dabei verloren.
 ifeq ($(RELEASE),)
@@ -70,17 +89,20 @@ endif
 tv-releases: ## Veröffentlichte Versionen auflisten (für make tv RELEASE=…)
 	@gh release list --limit 30 --json tagName,publishedAt --jq '.[] | "\(.tagName | ltrimstr("v"))\t\(.publishedAt[:10])"'
 
-tv-login: ## Im Emulator anmelden ohne Handy (Demo-Server; sonst LOGIN_SERVER=… LOGIN_USER=… LOGIN_PASS=…)
-	@# Der QR-Code zeigt 10.0.2.15 – das NAT-Netz des Emulators, vom Handy aus nicht erreichbar. Deshalb schickt dieses
-	@# Ziel das Formular im Emulator selbst an den Handy-Login der App; die Adresse samt Token steht als Text im Bild.
-	@adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; \
-	addr=$$(adb shell cat /sdcard/ui.xml | grep -oE '10\.0\.2\.15:879[0-9]/[a-z0-9]+' | head -1); \
+tv-login: ## Im Emulator anmelden ohne Handy: Demo-Server, eigener Zugang mit LOGIN_SERVER=… LOGIN_USER=… LOGIN_PASS=…
+	@# Der QR-Code zeigt 10.0.2.15 – das NAT-Netz des Emulators, vom Handy aus nicht erreichbar. Deshalb leitet dieses Ziel
+	@# einen PC-Port per `adb emu redir` auf den Handy-Login der App weiter und schickt das Formular vom PC aus (curl).
+	@# Geht auf jedem Abbild – API 22 hat weder printf noch nc. Adresse samt Token steht als Text im Bild.
+	@adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1; \
+	addr=$$(adb shell cat /data/local/tmp/ui.xml | grep -oE '10\.0\.2\.15:879[0-9]/[a-z0-9]+' | head -1); \
 	[ -n "$$addr" ] || { echo "Keine Anmeldeadresse im Bild – App auf dem Anmeldebildschirm öffnen (make tv-start)."; exit 1; }; \
-	body=$$(python3 -c 'import sys, urllib.parse as u; print(u.urlencode({"server": sys.argv[1], "user": sys.argv[2], "pass": sys.argv[3]}))' \
-	"$(LOGIN_SERVER)" "$(LOGIN_USER)" "$(LOGIN_PASS)"); \
-	host=$${addr%%/*}; \
-	adb shell "printf 'POST /$${addr#*/} HTTP/1.0\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: $${#body}\r\n\r\n%s' '$$body' \
-	| nc $${host%:*} $${host#*:}" | grep -q 200 && echo "Zugang übergeben ($(LOGIN_USER) @ $(LOGIN_SERVER)) – ob er stimmt, zeigt die App." || { echo "Die App hat den Zugang nicht angenommen."; exit 1; }
+	port=$${addr#*:}; port=$${port%%/*}; \
+	adb emu redir add tcp:$$port:$$port >/dev/null 2>&1; \
+	code=$$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 --data-urlencode "server=$(LOGIN_SERVER)" \
+	--data-urlencode "user=$(LOGIN_USER)" --data-urlencode "pass=$(LOGIN_PASS)" "http://127.0.0.1:$$port/$${addr#*/}"); \
+	adb emu redir del tcp:$$port >/dev/null 2>&1; \
+	if [ "$$code" = 200 ]; then echo "Zugang übergeben ($(LOGIN_USER) @ $(LOGIN_SERVER)) – ob er stimmt, zeigt die App."; \
+	else echo "Die App hat den Zugang nicht angenommen (HTTP $$code)."; exit 1; fi
 
 tv-start: ## TV-App auf dem laufenden Emulator (neu) starten
 	@adb shell am force-stop $(PKG)
@@ -89,7 +111,7 @@ tv-start: ## TV-App auf dem laufenden Emulator (neu) starten
 tv-uninstall: ## TV-App vom Emulator entfernen
 	adb uninstall $(PKG)
 
-tv-test: emulator ## TV-UI-Tests auf dem Emulator (~3 Min, entfernt danach die App)
+tv-test: emulator ## TV-UI-Tests auf dem Emulator (DEVICE=… wie bei tv) (~3 Min, entfernt danach die App)
 	./gradlew :androidApp:connectedDebugAndroidTest
 
 logcat: ## Log der TV-App (nur ihr Prozess)
