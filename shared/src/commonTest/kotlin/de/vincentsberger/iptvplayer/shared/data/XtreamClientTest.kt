@@ -271,6 +271,14 @@ class XtreamClientTest {
     }
 
     @Test
+    fun originalTitleHiddenWhenItIsJustTheNameWithoutYear() = runTest {
+        val (c, _) = client()
+        // Anbieter schreiben Jahr und Qualität in den Namen, o_name ohne – das ist kein abweichender Originaltitel.
+        assertEquals(null, c.parseVodInfo("""{"info":{"name":"Arrival (2016) [FHD]","o_name":"Arrival","plot":"x"}}""")!!.originalTitle)
+        assertEquals("Arrival", c.parseVodInfo("""{"info":{"name":"Die Ankunft (2016)","o_name":"Arrival","plot":"x"}}""")!!.originalTitle)
+    }
+
+    @Test
     fun vodInfoRatingZeroOrCommaLikeTheList() = runTest {
         val (c, _) = client()
         // „0“ heißt bei vielen Anbietern „keine Bewertung“ – wie in der Liste (listRating) null, nicht 0.0.

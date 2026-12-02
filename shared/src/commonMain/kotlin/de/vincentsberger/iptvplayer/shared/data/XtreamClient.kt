@@ -189,7 +189,7 @@ class XtreamClient(account: Account.Xtream, private val http: HttpSource = Platf
             director = info.str("director").trim().ifBlank { null },
             cast = info.str("cast").ifBlank { info.str("actors") }.split(',').map { it.trim() }.filter { it.isNotEmpty() },
             country = info.str("country").trim().ifBlank { null },
-            originalTitle = info.str("o_name").trim().takeIf { it.isNotEmpty() && !it.equals(info.str("name").trim(), ignoreCase = true) },
+            originalTitle = info.str("o_name").trim().takeIf { it.isNotEmpty() && !sameTitle(it, info.str("name")) },
             backdrop = firstHttpUrl(info["backdrop_path"]),
             trailer = info.str("youtube_trailer").ifBlank { info.str("trailer") }.trim().ifBlank { null },
         ).takeIf {
@@ -197,6 +197,10 @@ class XtreamClient(account: Account.Xtream, private val http: HttpSource = Platf
                 it.plot != null || it.director != null || it.cast.isNotEmpty() || it.backdrop != null || it.trailer != null
         }
     }
+
+    /** „Arrival“ und „Arrival (2016) [FHD]“ sind derselbe Titel – Jahr und Qualität im Namen machen keinen Originaltitel. */
+    private fun sameTitle(original: String, name: String): Boolean =
+        original.equals(name.trim(), ignoreCase = true) || original.equals(name.replace(TITLE_SUFFIX, "").trim(), ignoreCase = true)
 
     suspend fun seasons(series: Item): List<Season> = seasonsAndInfo(series).first
 
@@ -307,6 +311,9 @@ class XtreamClient(account: Account.Xtream, private val http: HttpSource = Platf
         }
 
         private fun time(s: String): String = if (s.length >= 16) s.substring(11, 16) else s
+
+        /** Jahr/Qualität am Ende des Namens: „ (2016) [FHD]“. */
+        private val TITLE_SUFFIX = Regex("""\s*[(\[].*$""")
 
         private val dateTimePattern = Regex("""\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}""")
 
