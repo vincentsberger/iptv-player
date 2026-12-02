@@ -47,16 +47,16 @@ private suspend fun <T> httpReadBody(url: String, block: (okhttp3.ResponseBody) 
     val watcher = launch { try { awaitCancellation() } finally { call.cancel() } }
     try {
         withContext(Dispatchers.IO) {
-            val response = try {
-                call.execute()
+            // Auch beim Lesen des Inhalts: Bricht der Wächter die Verbindung, wirft OkHttp eine IOException („Socket closed“).
+            try {
+                call.execute().use { r ->
+                    if (!r.isSuccessful) throw TvException(HttpErrors.status(r.code))
+                    val body = r.body ?: throw TvException(HttpErrors.EMPTY)
+                    block(body)
+                }
             } catch (e: java.io.IOException) {
                 ensureActive() // abgebrochen: Abbruch weitergeben, keine Fehlermeldung
                 throw TvException(HttpErrors.UNREACHABLE)
-            }
-            response.use { r ->
-                if (!r.isSuccessful) throw TvException(HttpErrors.status(r.code))
-                val body = r.body ?: throw TvException(HttpErrors.EMPTY)
-                block(body)
             }
         }
     } finally {

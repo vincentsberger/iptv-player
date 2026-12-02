@@ -39,8 +39,11 @@ class HttpCancelTest {
                     }
                 }
             }
-            val result = runBlocking { withTimeoutOrNull(500) { httpGetText("http://127.0.0.1:${server.localPort}/player_api.php") } }
-            assertNull(result)
+            // Wettlauf zwischen Abbruch und abreißendem Lesen – mehrfach, sonst fällt der Fehler nur gelegentlich auf.
+            repeat(10) {
+                val result = runBlocking { withTimeoutOrNull(200) { httpGetText("http://127.0.0.1:${server.localPort}/player_api.php") } }
+                assertNull(result)
+            }
             accepted.forEach { it.close() }
         }
     }

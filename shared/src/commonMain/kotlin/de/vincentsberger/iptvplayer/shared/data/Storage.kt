@@ -111,12 +111,8 @@ class Storage(private val kv: KeyValueStore) {
         writeAccounts(existing.map { if (it.id == id) SavedAccount(id, account, cleanName(name) ?: it.name) else it })
         activeAccountId = id
         if (before is Account.Xtream && account is Account.Xtream && before != account) {
-            profiles().forEach { p ->
-                URL_KEYED.forEach { name ->
-                    val k = profileKey(id, p.id, name)
-                    kv.getString(k)?.let { kv.putString(k, rewriteStreamUrls(it, before, account)) }
-                }
-            }
+            val keys = profiles().flatMap { p -> URL_KEYED.map { profileKey(id, p.id, it) } }
+            keys.forEach { k -> kv.getString(k)?.let { kv.putString(k, rewriteStreamUrls(it, before, account)) } }
         }
     }
 
