@@ -5,6 +5,7 @@ import de.vincentsberger.iptvplayer.shared.data.CountryOption
 import de.vincentsberger.iptvplayer.shared.data.Section
 import de.vincentsberger.iptvplayer.shared.testing.InMemoryKeyValueStore
 import de.vincentsberger.iptvplayer.shared.testing.SampleData
+import de.vincentsberger.iptvplayer.shared.testing.awaitSearch
 import de.vincentsberger.iptvplayer.shared.testing.testAppState
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -39,6 +40,7 @@ class CountryFilterTest {
         assertEquals(listOf("1", "3", "4"), app.liveCategoryIds())
         assertEquals(listOf("Das Erste", "Sport1", "Nacht"), app.section(Section.LIVE).items.map { it.name })
         app.query = "orf"
+        app.awaitSearch()
         assertNull(app.searchResults[Section.LIVE])
     }
 
@@ -155,6 +157,7 @@ class CountryFilterTest {
         assertEquals(listOf("DE - Dark (2017)", "Ohne Kürzel"), app.section(Section.SERIES).items.map { it.name })
         assertEquals(listOf("20"), app.section(Section.SERIES).categories.map { it.id })
         app.query = "stranger"
+        app.awaitSearch()
         assertNull(app.searchResults[Section.SERIES], "gefilterte Titel auch nicht in der Suche")
     }
 }

@@ -8,6 +8,8 @@ import de.vincentsberger.iptvplayer.shared.data.Repository
 import de.vincentsberger.iptvplayer.shared.data.Storage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
+import androidx.compose.runtime.snapshots.Snapshot
 
 /** Feste Testdaten: ein kleiner Xtream-Server mit Sendern, Filmen und einer Serie. */
 object SampleData {
@@ -78,9 +80,20 @@ fun testAppState(
     playlistCache: (accountId: String) -> PlaylistCacheStore = { NoPlaylistCache },
     /** Die Übersicht nach dem Laden gleich mit „Weiter“ schließen – die meisten Tests prüfen, was danach kommt. */
     continueOverview: Boolean = true,
+    /** Suche: Standard sofort und ohne Verzögerung – nach `query = …` reicht [awaitSearch]. */
+    searchWork: CoroutineDispatcher = Dispatchers.Unconfined,
+    searchDelayMs: Long = 0,
 ): AppState {
     val storage = Storage(kv)
     if (loggedIn) storage.saveAccount(SampleData.account)
-    return AppState(storage, scope = scope, clock = now, localTime = localTime, newRepository = { a, c -> Repository(a, http, c, Dispatchers.Unconfined) }, playlistCache = playlistCache)
+    return AppState(storage, scope = scope, clock = now, localTime = localTime, newRepository = { a, c -> Repository(a, http, c, Dispatchers.Unconfined) }, playlistCache = playlistCache,
+        searchWork = searchWork, searchDelayMs = searchDelayMs)
         .also { if (continueOverview && it.overview != null) it.continueFromOverview() }
 }
+
+/**
+ * Nach `query = …` (oder geänderten Listen) die Suche anstoßen: Außerhalb einer laufenden Compose-Oberfläche meldet
+ * niemand Zustandsänderungen von selbst, `snapshotFlow` in [AppState] sähe sie sonst nie.
+ */
+fun AppState.awaitSearch() = Snapshot.sendApplyNotifications()
+

@@ -83,7 +83,7 @@ bewusst weggelassen, wird es ➖ mit Grund.
 | Weiterschauen an Position, „Von vorn“ | ✅ | ✅ | ✅ | |
 | Nächste Folge mit Countdown (abschaltbar) | ✅ | ✅ | ✅ | |
 | Favoriten | ✅ | ✅ | ✅ | |
-| Suche über alle Bereiche, zuletzt gesucht | ✅ | ✅ | ✅ | |
+| Suche über alle Bereiche, zuletzt gesucht | ✅ | ✅ | ✅ | sucht nach einer Tipp-Pause (300 ms) im Hintergrund, Logik in shared |
 | Kontextmenü | ✅ | ✅ | ✅ | TV: OK halten · PC: Rechtsklick · iPhone: lange drücken |
 | Kategorien ausblenden | ✅ | ✅ | ✅ | |
 | Sortierung A–Z / neueste zuerst | ✅ | ✅ | ✅ | „neueste zuerst“ ist in der Leiste über der Liste aufgegangen |

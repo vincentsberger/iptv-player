@@ -89,6 +89,7 @@ internal fun SearchScreen(app: AppState) {
             results.isEmpty() && loading -> Column(Modifier.fillMaxWidth().padding(top = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Spinner("Listen werden geladen …")
             }
+            results.isEmpty() && app.searchPending -> Box(Modifier.fillMaxWidth()) // Tipp-Pause: noch kein „Keine Treffer“
             results.isEmpty() -> EmptyView("Keine Treffer", "Versuche einen anderen Suchbegriff.", Icons.Rounded.SearchOff)
             else -> {
                 // Treffer als Raster je Bereich: alles auf einen Blick, das Mausrad blättert senkrecht.

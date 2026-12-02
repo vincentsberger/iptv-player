@@ -56,6 +56,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.yield
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import androidx.compose.runtime.snapshotFlow
 import de.vincentsberger.iptvplayer.shared.data.currentTimeMillis
 import de.vincentsberger.iptvplayer.shared.data.localDateTime
 import de.vincentsberger.iptvplayer.shared.data.hostOf
@@ -153,6 +156,10 @@ class AppState(
      * null (Tests): kein Vorberechnen, der Ladebildschirm endet direkt nach dem Laden.
      */
     private val prewarm: CoroutineDispatcher? = null,
+    /** Hier läuft die Suche über alle Namen (bei ~60.000 Filmen nicht auf dem UI-Thread); Tests: `Unconfined`. */
+    private val searchWork: CoroutineDispatcher = Dispatchers.Default,
+    /** So lange nach der letzten Eingabe wird gesucht – Zwischenstände beim Tippen kosten sonst je eine volle Suche. */
+    private val searchDelayMs: Long = SEARCH_DELAY_MS,
     private val settings: SettingsStore = SettingsStore(store, clock),
     private val library: LibraryStore = LibraryStore(store, settings),
     private val session: Session = Session(),
@@ -646,12 +653,61 @@ class AppState(
         }
     }
 
-    val searchResults: Map<Section, List<Item>> by derivedStateOf {
-        val q = query.trim()
-        if (q.length < 2) emptyMap()
-        else Section.entries
-            .associateWith { s -> section(s).items.asSequence().filter { it.name.contains(q, ignoreCase = true) }.take(60).toList() }
-            .filterValues { it.isNotEmpty() }
+    /** Treffer je Bereich (nur Bereiche mit Treffern) – entstehen verzögert im Hintergrund, siehe [searchScope]. */
+    var searchResults by mutableStateOf<Map<Section, List<Item>>>(emptyMap()); private set
+
+    /** Suchtext (getrimmt), zu dem [searchResults] gehören. */
+    private var searchedQuery by mutableStateOf("")
+
+    /**
+     * Suche steht noch aus (Tipp-Pause oder Suche läuft): [searchResults] passt noch nicht zum Suchtext. Die Oberfläche
+     * zeigt dann kein „Keine Treffer“ – sonst blitzte es bei jedem neuen Begriff kurz auf.
+     */
+    val searchPending: Boolean get() = query.trim().let { it.length >= 2 && it != searchedQuery }
+
+    /** Namensindex je Bereich; nur im Sucher gelesen und geschrieben (ein Thread), neu bei neuer Liste. */
+    private val searchIndexes = HashMap<Section, SearchIndex>()
+
+    private fun searchIndex(s: Section): SearchIndex {
+        val items = section(s).items
+        // Gleicher Inhalt in neuer Liste (Lade-Zwischenstand bei aktiver Sortierung/Filter baut sie neu) → alter Index,
+        // sonst sähe der Sucher alle 250 ms „neue“ Listen. Die Einträge sind dieselben Objekte: Vergleich nur über Zeiger.
+        val known = searchIndexes[s]?.takeIf { it.items === items || (it.items.size == items.size && it.items == items) }
+        return known ?: SearchIndex(items).also { searchIndexes[s] = it }
+    }
+
+    /**
+     * Eigener Job, kein Kind von [scope]: Der Sucher läuft dauerhaft – Tests mit `runTest` würden sonst bis zum Timeout
+     * auf ihn warten. [close] beendet ihn mit.
+     */
+    private val searchScope = CoroutineScope(scope.coroutineContext + Job())
+
+    init {
+        // Sucht neu, sobald sich Suchtext oder Listen ändern (z. B. Katalog kommt erst nach der Eingabe an);
+        // collectLatest bricht eine laufende Suche dabei ab – ein veraltetes Ergebnis kann nie stehen bleiben.
+        searchScope.launch {
+            // Zuletzt abgewarteter Suchtext: Nur ein neuer Text wartet die Tipp-Pause ab; ändern sich bloß die Listen,
+            // wird sofort gesucht (sonst setzte jeder Lade-Zwischenstand die Wartezeit zurück).
+            var settled = ""
+            snapshotFlow { query.trim() to Section.entries.map(::searchIndex) }.collectLatest { (q, indexes) ->
+                if (q.length < 2) {
+                    settled = q
+                    searchResults = emptyMap()
+                    searchedQuery = q
+                    return@collectLatest
+                }
+                val r = repo
+                if (q != settled) delay(searchDelayMs)
+                settled = q
+                val found = withContext(searchWork) {
+                    Section.entries.zip(indexes).associate { (s, index) -> s to index.find(q, SEARCH_LIMIT) }.filterValues { it.isNotEmpty() }
+                }
+                if (repo === r) {
+                    searchResults = found
+                    searchedQuery = q
+                }
+            }
+        }
     }
 
     // ---------- Favoriten und Verlauf ----------
@@ -707,7 +763,10 @@ class AppState(
     }
 
     /** Beim Beenden aufrufen, damit laufende Ladevorgänge abgebrochen werden. */
-    fun close() = scope.cancel()
+    fun close() {
+        searchScope.cancel()
+        scope.cancel()
+    }
 
     companion object {
         /** Fehlertext eines Bereichs, dessen Laden im Ladebildschirm abgebrochen wurde. */
@@ -718,6 +777,10 @@ class AppState(
         const val PROGRAMME_REFRESH_MS = EpgStore.PROGRAMME_REFRESH_MS
         /** Zwischenstände beim Laden höchstens so oft in den Oberflächen-Zustand (ein Schrittwechsel kommt sofort). */
         const val PROGRESS_INTERVAL_MS = 250L
+        /** Suche erst nach dieser Pause in der Eingabe. */
+        const val SEARCH_DELAY_MS = 300L
+        /** Höchstens so viele Treffer je Bereich. */
+        const val SEARCH_LIMIT = 60
 
         const val LIVE_ALL = "__all"
         /** Sonder-Kategorien der Kataloge Filme/Serien (siehe [browseCategories]). */

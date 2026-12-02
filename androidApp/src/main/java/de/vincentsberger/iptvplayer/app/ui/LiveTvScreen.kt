@@ -53,6 +53,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.zIndex
 import de.vincentsberger.iptvplayer.shared.ChannelNumberInput
 import kotlinx.coroutines.delay
+import de.vincentsberger.iptvplayer.shared.SearchIndex
 import de.vincentsberger.iptvplayer.shared.data.splitProviderTag
 import de.vincentsberger.iptvplayer.shared.data.hasMixedProviderTags
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -82,7 +83,6 @@ import de.vincentsberger.iptvplayer.shared.data.Category
 import de.vincentsberger.iptvplayer.shared.data.EpgEntry
 import de.vincentsberger.iptvplayer.shared.data.Item
 import de.vincentsberger.iptvplayer.shared.data.Section
-import kotlinx.coroutines.delay
 import de.vincentsberger.iptvplayer.shared.epgProgress
 
 /** Live TV in drei Spalten: Kategorien · Senderliste · Info mit „Jetzt/Danach“. */
@@ -110,7 +110,16 @@ private fun LiveContent(vm: AppState, categories: List<Category>) {
     // (der Fokus-Schlüssel live:<Kategorie>:<Index> zählt in der gefilterten Liste); Kategoriewechsel leert ihn.
     var filter by rememberSaveable(vm.liveCategory) { mutableStateOf("") }
     var filterFocused by remember { mutableStateOf(false) }
-    val shown = remember(channels, filter) { if (filter.isBlank()) channels else channels.filter { it.name.contains(filter.trim(), ignoreCase = true) } }
+    // Gefiltert wird erst nach einer Tipp-Pause (jeder Buchstabe einzeln wäre auf alten Sticks spürbar), über vorab
+    // kleingeschriebene Namen. Startwert = aktueller Filter, damit die Liste nach dem Player sofort gefiltert dasteht
+    // (Fokus-Schlüssel zählt in der gefilterten Liste). Leeren wirkt sofort.
+    val index = remember(channels) { SearchIndex(channels) }
+    var settledFilter by remember(vm.liveCategory) { mutableStateOf(filter) }
+    LaunchedEffect(filter) {
+        if (filter.isNotBlank()) delay(AppState.SEARCH_DELAY_MS)
+        settledFilter = filter
+    }
+    val shown = remember(index, settledFilter) { if (settledFilter.isBlank()) channels else index.find(settledFilter.trim()) }
     // ▶ aus den Kategorien: zum zuletzt gewählten Sender dieser Kategorie, sonst zum obersten sichtbaren – nicht
     // geometrisch zu dem Sender, der zufällig auf gleicher Höhe steht.
     val channelEntry = remember { FocusRequester() }
