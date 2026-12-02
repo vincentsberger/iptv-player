@@ -1,6 +1,8 @@
 package de.vincentsberger.iptvplayer.ios.ui
 
 import de.vincentsberger.iptvplayer.shared.brand.APP_NAME
+import de.vincentsberger.iptvplayer.shared.brand.AppInfo
+import platform.UIKit.UIDevice
 import de.vincentsberger.iptvplayer.shared.dashboardNeedsToggle
 import de.vincentsberger.iptvplayer.shared.dashboardOptionsShown
 import de.vincentsberger.iptvplayer.ios.ui.design.BackBar
@@ -136,17 +138,10 @@ fun SettingsScreen(app: AppState, onBack: () -> Unit) {
                 TextButton({ confirm = Confirm.HISTORY }, enabled = app.history.isNotEmpty()) { Text("Verlauf löschen", color = Danger) }
             }
 
-            Group("Über") {
-                Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Version", Modifier.weight(1f))
-                    de.vincentsberger.iptvplayer.ios.ui.design.MonoText(appVersion(), color = Muted, size = 14.sp)
-                }
-                RowDivider()
-                NavRow("Lizenzen") { licenses = true }
-            }
+            Group("Über $APP_NAME") { About(app, onLicenses = { licenses = true }) }
             Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("$APP_NAME ${appVersion()} · Updates über eine neue Installation (siehe Anleitung).", color = Muted, fontSize = 12.sp)
-                Text("Diese App ist ein reiner Player und enthält keine Inhalte. Wiedergabe mit VLC (LGPL).", color = Muted, fontSize = 12.sp)
+                Text("Updates über eine neue Installation (siehe Anleitung).", color = Muted, fontSize = 12.sp)
+                Text("${AppInfo.PRIVACY_SHORT} ${AppInfo.NO_CONTENT}", color = Muted, fontSize = 12.sp)
             }
         }
     }
@@ -363,4 +358,38 @@ private fun HomeRows(app: AppState) {
         if (i < app.homeRowOrder.lastIndex) RowDivider()
     }
     TextButton({ app.resetHomeRows() }) { Text("Zurücksetzen", color = Muted) }
+}
+
+/**
+ * „Über VistoPlayer“: Version und Build, Entwickler, Lizenz, Versionsverlauf, Links (Safari), Open-Source-Lizenzen, Systeminfo.
+ * Angaben aus [AppInfo] – gleich auf TV, PC und iPhone.
+ */
+@Composable
+private fun ColumnScope.About(app: AppState, onLicenses: () -> Unit) {
+    InfoRow("Version", "${appVersion()} · Build ${AppInfo.build}")
+    RowDivider()
+    InfoRow("Entwickelt von", AppInfo.DEVELOPER)
+    RowDivider()
+    InfoRow("Lizenz", "${AppInfo.LICENSE_NAME} · ${AppInfo.COPYRIGHT.removePrefix("© ")}")
+    RowDivider()
+    NavRow("Versionsverlauf") { app.showVersionHistory() }
+    RowDivider()
+    NavRow("Quellcode") { openExternalUrl(AppInfo.SOURCE_URL) }
+    RowDivider()
+    NavRow("Fehler melden & Ideen") { openExternalUrl(AppInfo.ISSUES_URL) }
+    RowDivider()
+    NavRow("Datenschutz") { openExternalUrl(AppInfo.PRIVACY_URL) }
+    RowDivider()
+    NavRow("Open-Source-Lizenzen", onLicenses)
+    RowDivider()
+    val device = UIDevice.currentDevice
+    InfoRow("System", "${device.model} · ${device.systemName} ${device.systemVersion}")
+}
+
+@Composable
+private fun InfoRow(label: String, value: String) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f))
+        de.vincentsberger.iptvplayer.ios.ui.design.MonoText(value, color = Muted, size = 14.sp)
+    }
 }
