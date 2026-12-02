@@ -374,10 +374,12 @@ fun SettingsScreen(vm: AppState) {
                         else -> confirmHistory = true
                     }
                 }
-                if (!confirmLogout) {
-                    TvButton("Anbieter entfernen", icon = Icons.Rounded.PowerSettingsNew, style = ButtonStyle.Danger) { confirmLogout = true }
-                } else {
-                    TvButton("Wirklich entfernen?", icon = Icons.Rounded.PowerSettingsNew, style = ButtonStyle.Primary) { vm.logout(); Feedback.show("Anbieter entfernt") }
+                // Ein Knopf mit wechselndem Text (wie „Verlauf löschen“), sonst springt der Fokus auf die Seitenleiste.
+                TvButton(
+                    if (confirmLogout) "Wirklich entfernen?" else "Anbieter entfernen", Modifier.testTag("settings:logout"),
+                    icon = Icons.Rounded.PowerSettingsNew, style = if (confirmLogout) ButtonStyle.Primary else ButtonStyle.Danger,
+                ) {
+                    if (confirmLogout) { vm.logout(); Feedback.show("Anbieter entfernt") } else confirmLogout = true
                 }
             }
             // Weitere Anbieter: mit einem Klick wechseln; Favoriten und Verlauf bleiben je Anbieter getrennt.
@@ -588,17 +590,23 @@ private fun UpdateSettings(vm: AppState) {
         ) { vm.updateCheck = it }
         val update = vm.availableUpdate
         val progress = Updater.progress
-        when {
-            progress != null -> {
-                Text("Update wird geladen … ${(progress * 100).toInt()} %", fontSize = 16.sp)
-                ProgressBar(progress, Modifier.fillMaxWidth())
-            }
-            update != null -> TvButton("Auf Version ${update.version} aktualisieren", Modifier.testTag("update:install"), icon = Icons.Rounded.SystemUpdate, style = ButtonStyle.Primary) {
-                scope.launch { Updater.install(context, update) }
-            }
-            else -> TvButton(if (checking) "Wird geprüft …" else "Jetzt nach Updates suchen", Modifier.testTag("update:check"), icon = Icons.Rounded.Refresh) {
-                if (checking) return@TvButton
-                scope.launch {
+        // Ein Knopf für Suchen, Aktualisieren und Laden: Würde er gegen einen anderen getauscht, fiele der Fokus
+        // auf die Seitenleiste (Fernbedienung: erst wieder nach rechts).
+        TvButton(
+            when {
+                progress != null -> "Update wird geladen … ${(progress * 100).toInt()} %"
+                update != null -> "Auf Version ${update.version} aktualisieren"
+                checking -> "Wird geprüft …"
+                else -> "Jetzt nach Updates suchen"
+            },
+            Modifier.testTag("update:check"),
+            icon = if (update != null) Icons.Rounded.SystemUpdate else Icons.Rounded.Refresh,
+            style = if (update != null) ButtonStyle.Primary else ButtonStyle.Secondary,
+        ) {
+            when {
+                progress != null || checking -> Unit
+                update != null -> scope.launch { Updater.install(context, update) }
+                else -> scope.launch {
                     checking = true
                     val found = vm.checkForUpdate(current, UpdatePlatform.ANDROID, force = true)
                     checking = false
@@ -606,6 +614,7 @@ private fun UpdateSettings(vm: AppState) {
                 }
             }
         }
+        progress?.let { ProgressBar(it, Modifier.fillMaxWidth()) }
         Updater.message?.let { Text(it, color = Muted, fontSize = 16.sp) }
         update?.notes?.let { UpdatePreview(it) }
     }
