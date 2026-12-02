@@ -373,9 +373,9 @@ fun SettingsScreen(vm: AppState) {
                     }
                 }
                 if (!confirmLogout) {
-                    TvButton("Anbieter entfernen", icon = Icons.Rounded.PowerSettingsNew, style = ButtonStyle.Danger) { confirmLogout = true }
+                    TvButton("Anbieter entfernen", Modifier.testTag("settings:logout"), icon = Icons.Rounded.PowerSettingsNew, style = ButtonStyle.Danger) { confirmLogout = true }
                 } else {
-                    TvButton("Wirklich entfernen?", icon = Icons.Rounded.PowerSettingsNew, style = ButtonStyle.Primary) { vm.logout(); Feedback.show("Anbieter entfernt") }
+                    TvButton("Wirklich entfernen?", Modifier.testTag("settings:logout"), icon = Icons.Rounded.PowerSettingsNew, style = ButtonStyle.Primary) { vm.logout(); Feedback.show("Anbieter entfernt") }
                 }
             }
             // Weitere Anbieter: mit einem Klick wechseln; Favoriten und Verlauf bleiben je Anbieter getrennt.
