@@ -20,6 +20,11 @@ RELEASES := build/releases
 LOGIN_SERVER ?= 10.0.2.2:$(PORT)
 LOGIN_USER   ?= demo
 LOGIN_PASS   ?= demo
+# Für die Shell in '…' (' → '\''), damit $ " ` \ im Passwort unverändert ankommen. $(value) liest Benutzer und Passwort roh –
+# sonst hielte make „$x“ für eine Variable. Der Server bleibt ausgewertet, sein Standard verweist auf $(PORT).
+login_server = '$(subst ','\'',$(LOGIN_SERVER))'
+login_user   = '$(subst ','\'',$(value LOGIN_USER))'
+login_pass   = '$(subst ','\'',$(value LOGIN_PASS))'
 
 .DEFAULT_GOAL := help
 .PHONY: help test compile lint check release-check desktop emulator tv tv-releases tv-login tv-start tv-uninstall tv-test logcat demo icons
@@ -101,10 +106,10 @@ tv-login: ## Im Emulator anmelden ohne Handy: Demo-Server, eigener Zugang mit LO
 	[ -n "$$addr" ] || { echo "Keine Anmeldeadresse im Bild – App auf dem Anmeldebildschirm öffnen (make tv-start)."; exit 1; }; \
 	port=$${addr#*:}; port=$${port%%/*}; \
 	adb emu redir add tcp:$$port:$$port >/dev/null 2>&1; \
-	code=$$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 --data-urlencode "server=$(LOGIN_SERVER)" \
-	--data-urlencode "user=$(LOGIN_USER)" --data-urlencode "pass=$(LOGIN_PASS)" "http://127.0.0.1:$$port/$${addr#*/}"); \
+	code=$$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 --data-urlencode server=$(login_server) \
+	--data-urlencode user=$(login_user) --data-urlencode pass=$(login_pass) "http://127.0.0.1:$$port/$${addr#*/}"); \
 	adb emu redir del tcp:$$port >/dev/null 2>&1; \
-	if [ "$$code" = 200 ]; then echo "Zugang übergeben ($(LOGIN_USER) @ $(LOGIN_SERVER)) – ob er stimmt, zeigt die App."; \
+	if [ "$$code" = 200 ]; then echo "Zugang übergeben ("$(login_user)" @ "$(login_server)") – ob er stimmt, zeigt die App."; \
 	else echo "Die App hat den Zugang nicht angenommen (HTTP $$code)."; exit 1; fi
 
 tv-start: ## TV-App auf dem laufenden Emulator (neu) starten
