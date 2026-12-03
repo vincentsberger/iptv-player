@@ -1,0 +1,37 @@
+{
+ "info": {
+  "age": "12",
+  "audio": [],
+  "backdrop_path": [],
+  "bitrate": "4500",
+  "country": "Deutschland",
+  "cover_big": "http://demo.local:8099/img/m2.png",
+  "description": "Orbit 9 (2025): Spieltag live – Konferenz – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Orbit 9 (2025): Die große Quizshow – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Orbit 9 (2025): Expedition Arktis – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Orbit 9 (2025): Abenteuer im Wald – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Orbit 9 (2025): Wetter & Verkehr – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Orbit 9 (2025): Talk am Abend – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Orbit 9 (2025): Börse am Mittag – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Orbit 9 (2025): Kochduell regional – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt.",
+  "director": null,
+  "duration": "01:32:00",
+  "duration_secs": "5520",
+  "genre": "",
+  "movie_image": "http://demo.local:8099/img/m2.png",
+  "mpaa_rating": "",
+  "name": "Orbit 9 (2025)",
+  "o_name": "Orbit 9",
+  "plot": "Orbit 9 (2025): Spieltag live – Konferenz – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Orbit 9 (2025): Die große Quizshow – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Orbit 9 (2025): Expedition Arktis – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Orbit 9 (2025): Abenteuer im Wald – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Orbit 9 (2025): Wetter & Verkehr – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Orbit 9 (2025): Talk am Abend – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Orbit 9 (2025): Börse am Mittag – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Orbit 9 (2025): Kochduell regional – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt.",
+  "rating": "8,2",
+  "releasedate": "2012-05-01",
+  "tmdb_id": null,
+  "video": [],
+  "youtube_trailer": ""
+ },
+ "movie_data": {
+  "added": "1765368000",
+  "category_id": "10",
+  "category_ids": [
+   10
+  ],
+  "container_extension": "mp4",
+  "custom_sid": "",
+  "direct_source": "",
+  "name": "Orbit 9 (2025)",
+  "stream_id": 1002
+ }
+}

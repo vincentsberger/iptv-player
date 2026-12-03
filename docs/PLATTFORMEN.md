@@ -20,6 +20,8 @@ bewusst weggelassen, wird es ➖ mit Grund.
 | Kopplung mit IPTV Manager | ✅ | 🟡 | 🟡 | eigener Geräte-Zugang per Code (RFC 8628); TV über den Handy-QR, PC/iPhone: Adresse eintippen, Code am Handy bestätigen; entzogener Zugang wird gemeldet |
 | Mehrere Anbieter, Wechsel | ✅ | ✅ | ✅ | |
 | Anbieter entfernen mit Sicherheitsabfrage | ✅ | ✅ | ✅ | TV: zweiter Druck statt Dialog |
+| Zugangsdaten ändern (Favoriten, Verlauf bleiben) | ✅ | ✅ | ✅ | Einstellungen → Anbieter; nicht bei IPTV-Manager-Kopplung |
+| Abgelehnter Zugang beim Start → vorbefüllte Anmeldung | ✅ | ✅ | ✅ | statt leerer Listen; Anmeldung gibt nach 10 s je Adresse auf |
 | Profile (eigener Verlauf, Favoriten, Suchen je Person) | ✅ | ➖ | ➖ | „Wer schaut?“ beim Start und nach > 30 Min. Pause; PC/iPhone meist persönliche Geräte, Logik liegt in shared |
 | Hinweis bei unsicherem http-Server | ✅ | ✅ | ✅ | `insecureServerHint` liegt in shared; iPhone auch unter dem M3U-Link |
 

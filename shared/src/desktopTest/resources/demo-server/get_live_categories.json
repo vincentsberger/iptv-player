@@ -1,0 +1,67 @@
+[
+ {
+  "category_id": "1",
+  "category_name": "DE | NACHRICHTEN & INFO ᴴᴰ",
+  "parent_id": 0
+ },
+ {
+  "category_id": "2",
+  "category_name": "DE | SPORT ▸ FUSSBALL & LIVE-EVENTS",
+  "parent_id": 0
+ },
+ {
+  "category_id": "3",
+  "category_name": "DE | UNTERHALTUNG & SHOWS",
+  "parent_id": 0
+ },
+ {
+  "category_id": "4",
+  "category_name": "DE | KINDER & FAMILIE",
+  "parent_id": 0
+ },
+ {
+  "category_id": "5",
+  "category_name": "DE | DOKU & WISSEN",
+  "parent_id": 0
+ },
+ {
+  "category_id": "6",
+  "category_name": "DE | MUSIK",
+  "parent_id": 0
+ },
+ {
+  "category_id": "7",
+  "category_name": "DE | REGIONAL ▸ NORD / OST / SÜD / WEST",
+  "parent_id": 0
+ },
+ {
+  "category_id": "8",
+  "category_name": "AT | ÖSTERREICH ALLGEMEIN",
+  "parent_id": 0
+ },
+ {
+  "category_id": "9",
+  "category_name": "CH | SCHWEIZ ALLGEMEIN",
+  "parent_id": 0
+ },
+ {
+  "category_id": "10",
+  "category_name": "4K | ULTRA HD SENDER (NUR MIT SCHNELLER LEITUNG)",
+  "parent_id": 0
+ },
+ {
+  "category_id": "11",
+  "category_name": "EN | INTERNATIONAL NEWS 24/7",
+  "parent_id": 0
+ },
+ {
+  "category_id": "12",
+  "category_name": "DE | 24/7 SERIEN-SENDER",
+  "parent_id": 0
+ },
+ {
+  "category_id": "13",
+  "category_name": "DE | SPORT ▸ RADSPORT (SAISONPAUSE)",
+  "parent_id": 0
+ }
+]

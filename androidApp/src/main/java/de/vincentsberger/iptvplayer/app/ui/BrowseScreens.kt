@@ -1,5 +1,7 @@
 package de.vincentsberger.iptvplayer.app.ui
 
+import de.vincentsberger.iptvplayer.shared.data.Account
+import androidx.compose.material.icons.rounded.Edit
 import de.vincentsberger.iptvplayer.shared.brand.APP_NAME
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
@@ -87,6 +89,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -349,6 +352,7 @@ fun SettingsScreen(vm: AppState) {
                 color = Muted, fontSize = 15.sp,
             )
             Spacer(Modifier.height(12.dp))
+            val reloadFocus = remember { FocusRequester() }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 // Oberster fokussierbarer Knopf: Darüber stehen Titel und Anbieter, die keinen Fokus bekommen. Ohne das hier
                 // scrollte ▲ nur so weit, dass der Knopf selbst sichtbar wird – der Seitenkopf bliebe verdeckt.
@@ -356,7 +360,8 @@ fun SettingsScreen(vm: AppState) {
                 // „ins Bild holen“, das eine laufende Animation abbräche; nach dem Sprung hat es nichts mehr zu tun.
                 TvButton(
                     "Listen neu laden",
-                    Modifier.testTag("settings:reload").onFocusChanged { if (it.isFocused) scope.launch { scroll.scrollTo(0) } },
+                    Modifier.testTag("settings:reload").focusRequester(reloadFocus)
+                        .onFocusChanged { if (it.isFocused) scope.launch { scroll.scrollTo(0) } },
                     icon = Icons.Rounded.Refresh,
                 ) { vm.reloadAll() }
                 // Fokus weg ohne zweiten Druck → Rückfrage verfällt; „Rückgängig“ bleibt.
@@ -391,7 +396,18 @@ fun SettingsScreen(vm: AppState) {
                     TvButton("Wechseln", Modifier.testTag("account:switch:${saved.id}"), icon = Icons.Rounded.SwapHoriz) { vm.switchAccount(saved.id); Feedback.show("Gewechselt zu ${labelOf(saved.account)}") }
                 }
             }
-            TvButton("Anbieter hinzufügen", Modifier.testTag("account:add"), icon = Icons.Rounded.Add) { vm.addAccount() }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                TvButton("Anbieter hinzufügen", Modifier.testTag("account:add"), icon = Icons.Rounded.Add) { vm.addAccount() }
+                // Passwort geändert, Server umgezogen: korrigieren, ohne Favoriten und Verlauf zu verlieren (gekoppelte Geräte: Manager).
+                // ▲ zu „Listen neu laden“: darüber läge „Verlauf löschen“, über dem nichts Fokussierbares mehr kommt – der Seitenkopf
+                // bliebe verdeckt.
+                val active = vm.accounts.firstOrNull { it.id == vm.activeAccountId }
+                if (active != null && (active.account as? Account.Xtream)?.paired != true) {
+                    TvButton(
+                        "Zugangsdaten ändern", Modifier.testTag("account:edit").focusProperties { up = reloadFocus }, icon = Icons.Rounded.Edit,
+                    ) { vm.editAccount(active.id) }
+                }
+            }
         }
         ProfileSettings(vm)
         ColorThemeSettings(vm)

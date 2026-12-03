@@ -148,7 +148,8 @@ fun MovieScreen(vm: AppState, movie: Item) {
                     info?.plot?.let { Text(it, color = TextColor, fontSize = 18.sp, lineHeight = 27.sp) }
                     info?.director?.let { Credit("Regie", it) }
                     info?.cast?.takeIf { it.isNotEmpty() }?.let { Credit("Besetzung", it.joinToString(", ")) }
-                    if (info == null) Text("Infos werden geladen …", color = Muted, fontSize = 16.sp)
+                    // Anbieter ohne Film-Infos (`"info": []`) oder Abruf gescheitert: geladen, nur leer – kein ewiges „wird geladen“.
+                    if (info == null && !vm.mediaInfoLoaded(movie)) Text("Infos werden geladen …", color = Muted, fontSize = 16.sp)
                 }
             }
         }

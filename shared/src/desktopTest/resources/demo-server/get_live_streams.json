@@ -1,0 +1,882 @@
+[
+ {
+  "added": "1767182400",
+  "category_id": "1",
+  "category_ids": [
+   1
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo1.de",
+  "is_adult": "0",
+  "name": "DE: Nachrichten 24 HD",
+  "num": 1,
+  "stream_icon": "http://demo.local:8099/img/l0.png",
+  "stream_id": 1,
+  "stream_type": "live",
+  "tv_archive": 1,
+  "tv_archive_duration": "3"
+ },
+ {
+  "added": "1765454400",
+  "category_id": "1",
+  "category_ids": [
+   1
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo2.de",
+  "is_adult": "0",
+  "name": "DE: Welt Aktuell FHD",
+  "num": 2,
+  "stream_icon": "http://demo.local:8099/img/l1.png",
+  "stream_id": 2,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1765368000",
+  "category_id": "1",
+  "category_ids": [
+   1
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo3.de",
+  "is_adult": "0",
+  "name": "DE: Info Plus HD",
+  "num": 3,
+  "stream_icon": "http://demo.local:8099/img/l2.png",
+  "stream_id": 3,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1767182400",
+  "category_id": "1",
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": null,
+  "is_adult": "0",
+  "name": "DE: Börse & Wirtschaft TV HD",
+  "num": 4,
+  "stream_icon": "http://demo.local:8099/img/l3.png",
+  "stream_id": 4,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1765195200",
+  "category_id": "1",
+  "category_ids": [
+   1
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo5.de",
+  "is_adult": "0",
+  "name": "DE: Nachrichten 24 HD (Backup)",
+  "num": 5,
+  "stream_icon": null,
+  "stream_id": 5,
+  "stream_type": "live",
+  "tv_archive": 1,
+  "tv_archive_duration": 3
+ },
+ {
+  "added": "1765108800",
+  "category_id": "2",
+  "category_ids": [
+   2
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo6.de",
+  "is_adult": "0",
+  "name": "DE: Sport Arena 1 FHD",
+  "num": 6,
+  "stream_icon": "http://demo.local:8099/img/l5.png",
+  "stream_id": 6,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1767182400",
+  "category_id": "2",
+  "category_ids": [
+   2
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo7.de",
+  "is_adult": "0",
+  "name": "DE: Sport Arena 2 FHD",
+  "num": 7,
+  "stream_icon": "http://demo.local:8099/img/l6.png",
+  "stream_id": 7,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1764936000",
+  "category_id": "2",
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "",
+  "is_adult": "0",
+  "name": "DE: Sport Arena 3 HD ᴿᴬᵂ",
+  "num": 8,
+  "stream_icon": "http://demo.local:8099/img/missing.png",
+  "stream_id": 8,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1764849600",
+  "category_id": "2",
+  "category_ids": [
+   2
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo9.de",
+  "is_adult": "0",
+  "name": "DE: Motor TV HD",
+  "num": 9,
+  "stream_icon": "http://demo.local:8099/img/l8.png",
+  "stream_id": 9,
+  "stream_type": "live",
+  "tv_archive": 1,
+  "tv_archive_duration": "3"
+ },
+ {
+  "added": "1767182400",
+  "category_id": "2",
+  "category_ids": [
+   2
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo10.de",
+  "is_adult": "0",
+  "name": "DE: Fußball Live Event 1 (nur bei Spielen)",
+  "num": 10,
+  "stream_icon": "http://demo.local:8099/img/l9.png",
+  "stream_id": 10,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1764676800",
+  "category_id": "2",
+  "category_ids": [
+   2
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo11.de",
+  "is_adult": "0",
+  "name": "DE: Golf & Tennis HD",
+  "num": 11,
+  "stream_icon": "http://demo.local:8099/img/l10.png",
+  "stream_id": 11,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1764590400",
+  "category_id": "2",
+  "custom_sid": "",
+  "direct_source": "",
+  "is_adult": "0",
+  "name": "DE: Kampfsport Channel HD",
+  "num": 12,
+  "stream_icon": "http://demo.local:8099/img/l11.png",
+  "stream_id": 12,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1767182400",
+  "category_id": "3",
+  "category_ids": [
+   3
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo13.de",
+  "is_adult": "0",
+  "name": "DE: Show Kanal HD",
+  "num": 13,
+  "stream_icon": "http://demo.local:8099/img/l12.png",
+  "stream_id": 13,
+  "stream_type": "live",
+  "tv_archive": 1,
+  "tv_archive_duration": 3
+ },
+ {
+  "added": "1764417600",
+  "category_id": "3",
+  "category_ids": [
+   3
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo14.de",
+  "is_adult": "0",
+  "name": "DE: Serien Eins FHD",
+  "num": 14,
+  "stream_icon": null,
+  "stream_id": 14,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1764331200",
+  "category_id": "3",
+  "category_ids": [
+   3
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo15.de",
+  "is_adult": "0",
+  "name": "DE: Komödie TV HD",
+  "num": 15,
+  "stream_icon": "http://demo.local:8099/img/l14.png",
+  "stream_id": 15,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1767182400",
+  "category_id": "3",
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo16.de",
+  "is_adult": "0",
+  "name": "DE: Krimi Zeit HD",
+  "num": 16,
+  "stream_icon": "http://demo.local:8099/img/l15.png",
+  "stream_id": 16,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1764158400",
+  "category_id": "3",
+  "category_ids": [
+   3
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo17.de",
+  "is_adult": "0",
+  "name": "DE: Abenteuer Kanal HD",
+  "num": 17,
+  "stream_icon": "http://demo.local:8099/img/l16.png",
+  "stream_id": 17,
+  "stream_type": "live",
+  "tv_archive": 1,
+  "tv_archive_duration": "3"
+ },
+ {
+  "added": "1764072000",
+  "category_id": "3",
+  "category_ids": [
+   3
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo18.de",
+  "is_adult": "0",
+  "name": "DE: Lifestyle & Kochen HD",
+  "num": 18,
+  "stream_icon": "http://demo.local:8099/img/l17.png",
+  "stream_id": 18,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1767182400",
+  "category_id": "4",
+  "category_ids": [
+   4
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo19.de",
+  "is_adult": "0",
+  "name": "DE: Kinder Kanal HD",
+  "num": 19,
+  "stream_icon": "http://demo.local:8099/img/l18.png",
+  "stream_id": 19,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1763899200",
+  "category_id": "4",
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo20.de",
+  "is_adult": "0",
+  "name": "DE: Toon Time",
+  "num": 20,
+  "stream_icon": "http://demo.local:8099/img/l19.png",
+  "stream_id": 20,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1763812800",
+  "category_id": "4",
+  "category_ids": [
+   4
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo21.de",
+  "is_adult": "0",
+  "name": "DE: Junior Wissen HD",
+  "num": 21,
+  "stream_icon": "http://demo.local:8099/img/missing.png",
+  "stream_id": 21,
+  "stream_type": "live",
+  "tv_archive": 1,
+  "tv_archive_duration": 3
+ },
+ {
+  "added": "1767182400",
+  "category_id": "4",
+  "category_ids": [
+   4
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo22.de",
+  "is_adult": "0",
+  "name": "DE: Familien Kino HD",
+  "num": 22,
+  "stream_icon": "http://demo.local:8099/img/l21.png",
+  "stream_id": 22,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1763640000",
+  "category_id": "5",
+  "category_ids": [
+   5
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo23.de",
+  "is_adult": "0",
+  "name": "DE: Planet Doku HD",
+  "num": 23,
+  "stream_icon": null,
+  "stream_id": 23,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1763553600",
+  "category_id": "5",
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": null,
+  "is_adult": "0",
+  "name": "DE: Natur & Tier FHD",
+  "num": 24,
+  "stream_icon": "http://demo.local:8099/img/l23.png",
+  "stream_id": 24,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1767182400",
+  "category_id": "5",
+  "category_ids": [
+   5
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo25.de",
+  "is_adult": "0",
+  "name": "DE: Geschichte TV HD",
+  "num": 25,
+  "stream_icon": "http://demo.local:8099/img/l24.png",
+  "stream_id": 25,
+  "stream_type": "live",
+  "tv_archive": 1,
+  "tv_archive_duration": "3"
+ },
+ {
+  "added": "1763380800",
+  "category_id": "5",
+  "category_ids": [
+   5
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo26.de",
+  "is_adult": "0",
+  "name": "DE: Technik & Zukunft HD",
+  "num": 26,
+  "stream_icon": "http://demo.local:8099/img/l25.png",
+  "stream_id": 26,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1763294400",
+  "category_id": "5",
+  "category_ids": [
+   5
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo27.de",
+  "is_adult": "0",
+  "name": "DE: Reise Welt HD",
+  "num": 27,
+  "stream_icon": "http://demo.local:8099/img/l26.png",
+  "stream_id": 27,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1767182400",
+  "category_id": "6",
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "",
+  "is_adult": "0",
+  "name": "DE: Musik Plus HD",
+  "num": 28,
+  "stream_icon": "http://demo.local:8099/img/l27.png",
+  "stream_id": 28,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1763121600",
+  "category_id": "6",
+  "category_ids": [
+   6
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo29.de",
+  "is_adult": "0",
+  "name": "DE: Schlager Welle",
+  "num": 29,
+  "stream_icon": "http://demo.local:8099/img/l28.png",
+  "stream_id": 29,
+  "stream_type": "live",
+  "tv_archive": 1,
+  "tv_archive_duration": 3
+ },
+ {
+  "added": "1763035200",
+  "category_id": "6",
+  "category_ids": [
+   6
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo30.de",
+  "is_adult": "0",
+  "name": "DE: Rock Station HD",
+  "num": 30,
+  "stream_icon": "http://demo.local:8099/img/l29.png",
+  "stream_id": 30,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1767182400",
+  "category_id": "6",
+  "category_ids": [
+   6
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo31.de",
+  "is_adult": "0",
+  "name": "DE: Klassik Live",
+  "num": 31,
+  "stream_icon": "http://demo.local:8099/img/l30.png",
+  "stream_id": 31,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1762862400",
+  "category_id": "7",
+  "custom_sid": "",
+  "direct_source": "",
+  "is_adult": "0",
+  "name": "DE: Region Nord HD",
+  "num": 32,
+  "stream_icon": null,
+  "stream_id": 32,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1762776000",
+  "category_id": "7",
+  "category_ids": [
+   7
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo33.de",
+  "is_adult": "0",
+  "name": "DE: Region Ost HD",
+  "num": 33,
+  "stream_icon": "http://demo.local:8099/img/l32.png",
+  "stream_id": 33,
+  "stream_type": "live",
+  "tv_archive": 1,
+  "tv_archive_duration": "3"
+ },
+ {
+  "added": "1767182400",
+  "category_id": "7",
+  "category_ids": [
+   7
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo34.de",
+  "is_adult": "0",
+  "name": "DE: Region Süd HD",
+  "num": 34,
+  "stream_icon": "http://demo.local:8099/img/missing.png",
+  "stream_id": 34,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1762603200",
+  "category_id": "7",
+  "category_ids": [
+   7
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo35.de",
+  "is_adult": "0",
+  "name": "DE: Region West HD",
+  "num": 35,
+  "stream_icon": "http://demo.local:8099/img/l34.png",
+  "stream_id": 35,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1762516800",
+  "category_id": "7",
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo36.de",
+  "is_adult": "0",
+  "name": "DE: Stadtsender Hafenstadt",
+  "num": 36,
+  "stream_icon": "http://demo.local:8099/img/l35.png",
+  "stream_id": 36,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1767182400",
+  "category_id": "8",
+  "category_ids": [
+   8
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo37.de",
+  "is_adult": "0",
+  "name": "AT: Alpen TV HD",
+  "num": 37,
+  "stream_icon": "http://demo.local:8099/img/l36.png",
+  "stream_id": 37,
+  "stream_type": "live",
+  "tv_archive": 1,
+  "tv_archive_duration": 3
+ },
+ {
+  "added": "1762344000",
+  "category_id": "8",
+  "category_ids": [
+   8
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo38.de",
+  "is_adult": "0",
+  "name": "AT: Donau Info HD",
+  "num": 38,
+  "stream_icon": "http://demo.local:8099/img/l37.png",
+  "stream_id": 38,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1762257600",
+  "category_id": "8",
+  "category_ids": [
+   8
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo39.de",
+  "is_adult": "0",
+  "name": "AT: Wiener Bühne",
+  "num": 39,
+  "stream_icon": "http://demo.local:8099/img/l38.png",
+  "stream_id": 39,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1767182400",
+  "category_id": "9",
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo40.de",
+  "is_adult": "0",
+  "name": "CH: Helvetia Eins HD",
+  "num": 40,
+  "stream_icon": "http://demo.local:8099/img/l39.png",
+  "stream_id": 40,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1765540800",
+  "category_id": "9",
+  "category_ids": [
+   9
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo41.de",
+  "is_adult": "0",
+  "name": "CH: Bergkanal HD",
+  "num": 41,
+  "stream_icon": null,
+  "stream_id": 41,
+  "stream_type": "live",
+  "tv_archive": 1,
+  "tv_archive_duration": "3"
+ },
+ {
+  "added": "1765454400",
+  "category_id": "10",
+  "category_ids": [
+   10
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo42.de",
+  "is_adult": "0",
+  "name": "4K: Natur & Tier UHD",
+  "num": 42,
+  "stream_icon": "http://demo.local:8099/img/l41.png",
+  "stream_id": 42,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1767182400",
+  "category_id": "10",
+  "category_ids": [
+   10
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo43.de",
+  "is_adult": "0",
+  "name": "4K: Sport Arena 1 UHD",
+  "num": 43,
+  "stream_icon": "http://demo.local:8099/img/l42.png",
+  "stream_id": 43,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1765281600",
+  "category_id": "10",
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": null,
+  "is_adult": "0",
+  "name": "4K: Planet Doku UHD HDR",
+  "num": 44,
+  "stream_icon": "http://demo.local:8099/img/l43.png",
+  "stream_id": 44,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1765195200",
+  "category_id": "11",
+  "category_ids": [
+   11
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo45.de",
+  "is_adult": "0",
+  "name": "EN: World News 24 HD",
+  "num": 45,
+  "stream_icon": "http://demo.local:8099/img/l44.png",
+  "stream_id": 45,
+  "stream_type": "live",
+  "tv_archive": 1,
+  "tv_archive_duration": 3
+ },
+ {
+  "added": "1767182400",
+  "category_id": "11",
+  "category_ids": [
+   11
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo46.de",
+  "is_adult": "0",
+  "name": "EN: Global Business HD",
+  "num": 46,
+  "stream_icon": "http://demo.local:8099/img/l45.png",
+  "stream_id": 46,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1765022400",
+  "category_id": "11",
+  "category_ids": [
+   11
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo47.de",
+  "is_adult": "0",
+  "name": "EN: Breaking Report",
+  "num": 47,
+  "stream_icon": "http://demo.local:8099/img/missing.png",
+  "stream_id": 47,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1764936000",
+  "category_id": "12",
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "",
+  "is_adult": "0",
+  "name": "24/7 | Hafenwache – alle Staffeln",
+  "num": 48,
+  "stream_icon": "http://demo.local:8099/img/l47.png",
+  "stream_id": 48,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1767182400",
+  "category_id": "12",
+  "category_ids": [
+   12
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo49.de",
+  "is_adult": "0",
+  "name": "24/7 | Nordlicht – Krimi rund um die Uhr",
+  "num": 49,
+  "stream_icon": "http://demo.local:8099/img/l48.png",
+  "stream_id": 49,
+  "stream_type": "live",
+  "tv_archive": 1,
+  "tv_archive_duration": "3"
+ },
+ {
+  "added": "1764763200",
+  "category_id": "12",
+  "category_ids": [
+   12
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo50.de",
+  "is_adult": "0",
+  "name": "24/7 | Familienbande Classics",
+  "num": 50,
+  "stream_icon": null,
+  "stream_id": 50,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ },
+ {
+  "added": "1764676800",
+  "category_id": "999",
+  "category_ids": [
+   999
+  ],
+  "custom_sid": "",
+  "direct_source": "",
+  "epg_channel_id": "demo51.de",
+  "is_adult": "0",
+  "name": "DE: Advent 🎄 Lichterkanal ★ & Co.",
+  "num": 51,
+  "stream_icon": "http://demo.local:8099/img/l50.png",
+  "stream_id": 51,
+  "stream_type": "live",
+  "tv_archive": 0,
+  "tv_archive_duration": 0
+ }
+]

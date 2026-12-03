@@ -303,6 +303,17 @@ class HomeScreenTest {
     }
 
     @Test
+    fun movieWithoutProviderInfoDoesNotKeepSayingLoading() {
+        // Viele Panels antworten ohne Film-Infos mit "info": [] – dann gibt es nichts zu laden, kein ewiges „wird geladen“.
+        show(testAppState(http = SampleData.http(mapOf("get_vod_info" to """{"info":[],"movie_data":{}}""")), kv = kv))
+        val movies = vm.section(Section.MOVIES).items
+        vm.open(movies, 0)
+        rule.waitUntil(5_000) { vm.mediaInfoLoaded(movies[0]) }
+        rule.waitForIdle()
+        rule.onNodeWithText("Infos werden geladen …").assertDoesNotExist()
+    }
+
+    @Test
     fun firstMovieGetsFocusOkShowsDetailsAndOkAgainStartsIt() {
         show()
         tab(Tab.MOVIES)
@@ -424,6 +435,16 @@ class HomeScreenTest {
         rule.waitForIdle()
         assertEquals(other, vm.activeAccountId)
         assertEquals("Xtream Codes · anna @ zweit.example", vm.accountLabel)
+    }
+
+    @Test
+    fun settingsOpenPrefilledLoginToChangeCredentials() {
+        show()
+        tab(Tab.SETTINGS)
+        rule.onNodeWithTag("account:edit").select()
+        rule.waitForIdle()
+        assertEquals(Screen.Login, vm.screen)
+        assertEquals(vm.activeAccountId, vm.loginEdit?.id)
     }
 
     @Test

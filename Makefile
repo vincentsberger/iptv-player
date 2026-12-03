@@ -27,7 +27,7 @@ login_user   = '$(subst ','\'',$(value LOGIN_USER))'
 login_pass   = '$(subst ','\'',$(value LOGIN_PASS))'
 
 .DEFAULT_GOAL := help
-.PHONY: help test compile lint check release-check desktop emulator tv tv-releases tv-login tv-start tv-uninstall tv-test logcat demo icons
+.PHONY: help test compile lint check release-check desktop emulator tv tv-releases tv-login tv-start tv-uninstall tv-test logcat demo demo-fixtures icons
 
 help: ## Diese Übersicht
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  \033[1m%-13s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -129,6 +129,9 @@ logcat: ## Log der TV-App (nur ihr Prozess)
 
 demo: ## Demo-Server, Login demo/demo (im Emulator 10.0.2.2:8099, Port mit PORT=…)
 	cd tools/demo-server && python3 demo_server.py $(PORT)
+
+demo-fixtures: ## Demo-Antworten für DemoServerResponsesTest neu erzeugen (feste Uhr)
+	python3 tools/demo-server/demo_server.py --dump shared/src/desktopTest/resources/demo-server
 
 icons: ## App-Icons aus der Palette neu erzeugen
 	python3 tools/brand/make_icons.py

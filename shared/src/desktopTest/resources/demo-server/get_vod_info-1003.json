@@ -1,0 +1,37 @@
+{
+ "info": {
+  "actors": "",
+  "age": "",
+  "audio": {},
+  "backdrop_path": [
+   "http://demo.local:8099/img/b3.png"
+  ],
+  "bitrate": "4500",
+  "cast": "",
+  "country": "Deutschland",
+  "cover_big": "http://demo.local:8099/img/m3.png",
+  "description": "Unter dem Eis (2024) [4K]: Die große Quizshow – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Unter dem Eis (2024) [4K]: Expedition Arktis – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Unter dem Eis (2024) [4K]: Abenteuer im Wald – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Unter dem Eis (2024) [4K]: Wetter & Verkehr – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Unter dem Eis (2024) [4K]: Talk am Abend – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Unter dem Eis (2024) [4K]: Börse am Mittag – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Unter dem Eis (2024) [4K]: Kochduell regional – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Unter dem Eis (2024) [4K]: Musik der 90er – die Hits – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt.",
+  "director": "Demo Regie",
+  "duration": "01:33:00",
+  "duration_secs": "5580",
+  "genre": null,
+  "movie_image": "http://demo.local:8099/img/m3.png",
+  "mpaa_rating": "PG-13",
+  "name": "Unter dem Eis (2024) [4K]",
+  "o_name": "Unter dem Eis",
+  "plot": "Unter dem Eis (2024) [4K]: Die große Quizshow – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Unter dem Eis (2024) [4K]: Expedition Arktis – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Unter dem Eis (2024) [4K]: Abenteuer im Wald – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Unter dem Eis (2024) [4K]: Wetter & Verkehr – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Unter dem Eis (2024) [4K]: Talk am Abend – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Unter dem Eis (2024) [4K]: Börse am Mittag – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Unter dem Eis (2024) [4K]: Kochduell regional – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt. Unter dem Eis (2024) [4K]: Musik der 90er – die Hits – eine Geschichte über Mut, Freundschaft und die Frage, was am Ende wirklich zählt.",
+  "rating": "0",
+  "tmdb_id": "500003",
+  "video": {},
+  "youtube_trailer": ""
+ },
+ "movie_data": {
+  "added": "1767182400",
+  "category_id": "10",
+  "container_extension": "mp4",
+  "custom_sid": "",
+  "direct_source": "",
+  "name": "Unter dem Eis (2024) [4K]",
+  "stream_id": 1003
+ }
+}

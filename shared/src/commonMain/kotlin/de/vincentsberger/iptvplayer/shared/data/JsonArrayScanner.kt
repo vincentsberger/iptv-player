@@ -29,16 +29,20 @@ class StringCharReader(private val text: String, private val chunk: Int = DEFAUL
  * dieses eine Stück gesammelt und geparst – nie der ganze Text, nie der ganze Baum. So passen auch Film-Listen mit
  * 100 MB JSON in den Speicher eines Fire-TV-Sticks.
  *
- * Keine Liste (z. B. Fehlerobjekt des Anbieters, leer) → kein Aufruf. Element, das kein Objekt ist → übersprungen.
+ * Keine Liste → kein Aufruf von onObject; ein Objekt (z. B. `{"user_info":{"auth":0}}` statt der Liste) geht ganz an
+ * onNonArray – so kann der Aufrufer einen abgelehnten Zugang erkennen, statt still eine leere Liste zu zeigen.
+ * Element, das kein Objekt ist → übersprungen.
  * Abgeschnittene Antwort oder kaputtes Element → [TvException] mit [HttpErrors.INVALID_DATA] (keine stille Teilliste).
  */
 object JsonArrayScanner {
     private const val BUFFER = 8192
+    private const val MAX_OBJECT = 65_536
 
-    fun forEachObject(reader: CharReader, onObject: (JsonObject) -> Unit) {
+    fun forEachObject(reader: CharReader, onNonArray: (String) -> Unit = {}, onObject: (JsonObject) -> Unit) {
         val input = Chars(reader)
         var c = input.next()
         while (c >= 0 && c.toChar().isWhitespace()) c = input.next()
+        if (c == '{'.code) { onNonArray(readObject(input)); return }
         if (c != '['.code) return
         val splitter = Splitter()
         while (true) {
@@ -49,6 +53,14 @@ object JsonArrayScanner {
                 Splitter.ARRAY_END -> { emit(splitter.element, onObject); return }
             }
         }
+    }
+
+    /** Rest eines Objekts als Text – gedeckelt, Fehlerobjekte sind klein (eine Riesenantwort wäre ohnehin keine Absage). */
+    private fun readObject(input: Chars): String {
+        val text = StringBuilder("{")
+        var c = input.next()
+        while (c >= 0 && text.length < MAX_OBJECT) { text.append(c.toChar()); c = input.next() }
+        return text.toString()
     }
 
     private fun emit(element: StringBuilder, onObject: (JsonObject) -> Unit) {

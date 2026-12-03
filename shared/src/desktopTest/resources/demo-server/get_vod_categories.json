@@ -1,0 +1,47 @@
+[
+ {
+  "category_id": "10",
+  "category_name": "DE | KINO-HIGHLIGHTS 2024/2025",
+  "parent_id": 0
+ },
+ {
+  "category_id": "11",
+  "category_name": "DE | ACTION & THRILLER",
+  "parent_id": 0
+ },
+ {
+  "category_id": "12",
+  "category_name": "DE | KOMÖDIE",
+  "parent_id": 0
+ },
+ {
+  "category_id": "13",
+  "category_name": "DE | DRAMA & ROMANZE",
+  "parent_id": 0
+ },
+ {
+  "category_id": "14",
+  "category_name": "DE | SCIENCE-FICTION & FANTASY",
+  "parent_id": 0
+ },
+ {
+  "category_id": "15",
+  "category_name": "DE | DOKUMENTATIONEN",
+  "parent_id": 0
+ },
+ {
+  "category_id": "16",
+  "category_name": "DE | KINDER- & FAMILIENFILME",
+  "parent_id": 0
+ },
+ {
+  "category_id": "17",
+  "category_name": "EN | ORIGINAL MIT UNTERTITEL",
+  "parent_id": 0
+ },
+ {
+  "category_id": "18",
+  "category_name": "DE | WESTERN (DEMNÄCHST)",
+  "parent_id": 0
+ }
+]

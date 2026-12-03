@@ -115,6 +115,14 @@ jobs:
           python3 -m unittest tools/release/test_release_notes.py
           python3 tools/release/release-notes.py check "$(grep '^appVersion=' gradle.properties | cut -d= -f2)"
 
+      # Demo-Server-Antworten für DemoServerResponsesTest: vergessenes `make demo-fixtures` fällt hier auf.
+      - name: Demo-Server-Antworten aktuell
+        run: |
+          python3 -m unittest discover -s tools/demo-server
+          python3 tools/demo-server/demo_server.py --dump shared/src/desktopTest/resources/demo-server
+          git diff --exit-code -- shared/src/desktopTest/resources/demo-server
+          test -z "$(git status --porcelain -- shared/src/desktopTest/resources/demo-server)"
+
       - name: detekt-Bericht
         if: failure()
         uses: actions/upload-artifact@v4

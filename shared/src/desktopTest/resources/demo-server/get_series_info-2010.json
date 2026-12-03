@@ -1,0 +1,23 @@
+{
+ "episodes": {},
+ "info": {
+  "backdrop_path": "http://demo.local:8099/img/b10.png",
+  "cast": "Darstellerin 1, Darstellerin 2, Darstellerin 3, Darstellerin 4, Darstellerin 5, Darstellerin 6, Darstellerin 7, Darstellerin 8",
+  "category_id": "43",
+  "cover": "http://demo.local:8099/img/s10.png",
+  "director": "",
+  "episode_run_time": "45",
+  "genre": "Krimi, Drama",
+  "last_modified": "1764676800",
+  "name": "Abenteuer Alpen",
+  "plot": "Abenteuer Alpen: Musik der 90er – die Hits – Staffel für Staffel geraten alte Gewissheiten ins Wanken. Abenteuer Alpen: Reportage: Hafen bei Nacht – Staffel für Staffel geraten alte Gewissheiten ins Wanken. Abenteuer Alpen: Kinderkino am Nachmittag – Staffel für Staffel geraten alte Gewissheiten ins Wanken. Abenteuer Alpen: Spätnachrichten – Staffel für Staffel geraten alte Gewissheiten ins Wanken. Abenteuer Alpen: Tagesüberblick – Staffel für Staffel geraten alte Gewissheiten ins Wanken. Abenteuer Alpen: Weltspiegel kompakt – Staffel für Staffel geraten alte Gewissheiten ins Wanken.",
+  "rating": 8.0,
+  "rating_5based": 4.0,
+  "releaseDate": "2022-09-01",
+  "release_date": "2022-09-01",
+  "releasedate": "2022-09-01",
+  "tmdb": "80010",
+  "youtube_trailer": ""
+ },
+ "seasons": []
+}

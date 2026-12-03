@@ -1,5 +1,7 @@
 package de.vincentsberger.iptvplayer.ios.ui
 
+import de.vincentsberger.iptvplayer.shared.data.Account
+import androidx.compose.material.icons.rounded.Edit
 import de.vincentsberger.iptvplayer.shared.brand.APP_NAME
 import de.vincentsberger.iptvplayer.shared.brand.AppInfo
 import platform.UIKit.UIDevice
@@ -200,6 +202,11 @@ private fun Accounts(app: AppState, onLogout: () -> Unit) {
     }
     FlowRow2(Modifier.padding(top = 4.dp)) {
         SecondaryButton("Listen neu laden", icon = Icons.Rounded.Refresh) { app.reloadAll() }
+        // Passwort geändert, Server umgezogen: korrigieren, ohne Favoriten und Verlauf zu verlieren (gekoppelte Geräte: Manager).
+        val active = app.accounts.firstOrNull { it.id == app.activeAccountId }
+        if (active != null && (active.account as? Account.Xtream)?.paired != true) {
+            SecondaryButton("Zugangsdaten ändern", icon = Icons.Rounded.Edit) { app.editAccount(active.id) }
+        }
         SecondaryButton("Anbieter hinzufügen", icon = Icons.Rounded.Add) { app.addAccount() }
     }
     TextButton(onLogout) { Text("Abmelden", color = Danger) }

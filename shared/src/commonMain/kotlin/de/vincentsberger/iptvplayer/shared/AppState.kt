@@ -2,6 +2,8 @@ package de.vincentsberger.iptvplayer.shared
 
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CoroutineDispatcher
+import de.vincentsberger.iptvplayer.shared.data.WRONG_CREDENTIALS
+import de.vincentsberger.iptvplayer.shared.data.TvException
 import de.vincentsberger.iptvplayer.shared.data.collapseDuplicates
 import de.vincentsberger.iptvplayer.shared.data.isSeparatorEntry
 import androidx.compose.runtime.derivedStateOf
@@ -140,6 +142,12 @@ data class SectionState(
  * Den aktiven Anbieter teilen sich alle über [Session]. Anbieterbezogene Stores laden beim Wechsel über ihr
  * `reloadForAccount()` neu (siehe `reloadAccountData`).
  */
+/** Zugangsdaten eines gespeicherten Anbieters ändern: [id] bleibt, [account] füllt die Maske vor; [notice] = Anlass. */
+data class LoginEdit(val id: String, val account: Account, val notice: String?)
+
+/** Hinweis über der Anmeldung, wenn der Anbieter die gespeicherten Zugangsdaten ablehnt. */
+const val LOGIN_REJECTED_NOTICE = "Passwort falsch oder Abo abgelaufen – bitte prüfen"
+
 class AppState(
     private val store: Storage,
     // Die folgenden Parameter haben Defaults für die App; Tests ersetzen sie
@@ -184,7 +192,8 @@ class AppState(
         startLastChannelIfWanted()
     }
 
-    private fun repoFor(account: Account) = newRepository(account, playlistCache(accountId(account)))
+    /** [id] = gespeicherte Kennung – nach geänderten Zugangsdaten nicht mehr aus Server/Benutzer ableitbar ([editAccount]). */
+    private fun repoFor(account: Account, id: String = accountId(account)) = newRepository(account, playlistCache(id))
 
     /** Aktiver Anbieter – liegt in [Session], damit die Stores ihn ohne AppState kennen. */
     private var repo: Repository?
@@ -193,6 +202,15 @@ class AppState(
 
     private val stack = mutableStateListOf<Screen>(Screen.Login)
     val screen: Screen get() = stack.last()
+
+    /** Bildschirmfolge neu beginnen – eine offene Zugangsdaten-Maske gehört zur alten Folge und wird verworfen. */
+    private fun resetTo(first: Screen) {
+        stack.clear(); stack.add(first)
+        loginEdit = null
+    }
+
+    /** Anmeldung für einen gespeicherten Anbieter (Zugangsdaten ändern) – sonst null. Vor init: der Start kann sie schon setzen. */
+    var loginEdit by mutableStateOf<LoginEdit?>(null); private set
 
     var tab by mutableStateOf(Tab.LIVE); private set
     /** Weitere Quellen je angezeigtem Eintrag, je Bereich (siehe [collapseDuplicates]). Steht oben: das Laden beim
@@ -411,9 +429,9 @@ class AppState(
      */
     fun onAppResumed(backgroundMillis: Long) {
         // Fragt die App, wer schaut, schließt sie den Player – sonst liefe danach der Film der vorigen Person weiter.
-        if (profileStore.onAppResumed(backgroundMillis) && repo != null) { stack.clear(); stack.add(Screen.Home) }
+        if (profileStore.onAppResumed(backgroundMillis) && repo != null) { resetTo(Screen.Home) }
         if (backgroundMillis <= RESUME_RESTART_MS || repo == null) return
-        stack.clear(); stack.add(Screen.Home)
+        resetTo(Screen.Home)
         startChannelPending = store.startWithLastChannel
         if (listsLoadedAndFresh()) startLastChannelIfWanted() else restartLoading(forceNetwork = false)
     }
@@ -425,7 +443,7 @@ class AppState(
 
     private fun restartLoading(forceNetwork: Boolean, showOverview: Boolean = false) {
         val acc = repo?.account ?: return
-        repo = repoFor(acc)
+        repo = repoFor(acc, store.activeAccountId ?: accountId(acc))
         sections.clear()
         epg.clear()
         startLoading(tab, forceNetwork, showOverview)
@@ -440,8 +458,8 @@ class AppState(
             if (s == Section.LIVE && !special && section(Section.LIVE).categories.none { it.id == liveCategory }) liveCategory = LIVE_ALL
         }
         store.loadAccount()?.let {
-            repo = repoFor(it)
-            stack.clear(); stack.add(Screen.Home)
+            repo = repoFor(it, store.activeAccountId ?: accountId(it))
+            resetTo(Screen.Home)
             startChannelPending = store.startWithLastChannel
             // Dort weitermachen, wo man war – aber nicht in Suche/Einstellungen.
             startLoading(lastTabOrLive())
@@ -450,7 +468,7 @@ class AppState(
 
 
     val accountLabel: String
-        get() = repo?.account?.let { a -> accounts.firstOrNull { it.id == accountId(a) }?.displayName() ?: labelOf(a) }.orEmpty()
+        get() = repo?.account?.let { a -> accounts.firstOrNull { it.account == a || it.id == accountId(a) }?.displayName() ?: labelOf(a) }.orEmpty()
 
     // ---------- Anbieter: anmelden, hinzufügen, wechseln, entfernen ----------
 
@@ -463,15 +481,37 @@ class AppState(
 
     /** Anmelden; [name] = optionaler eigener Name für den Anbieter (leer = bisheriger bzw. keiner). */
     suspend fun login(account: Account, name: String? = null) {
-        val r = repoFor(account)
+        val edit = loginEdit
+        val r = repoFor(account, edit?.id ?: accountId(account))
         r.login()
-        store.saveAccount(r.account, name) // mit der erreichten Adresse, z. B. https://…
-        activate(r, Tab.LIVE)
+        // Mit der erreichten Adresse (z. B. https://…); beim Ändern unter der alten Kennung – Favoriten, Verlauf usw. bleiben.
+        if (edit != null) store.updateAccount(edit.id, r.account, name) else store.saveAccount(r.account, name)
+        loginEdit = null
+        // Nach geänderten Zugangsdaten aus dem Netz: gespeicherte Stream-Adressen enthalten Benutzer und Passwort.
+        activate(r, Tab.LIVE, forceNetwork = edit != null)
     }
 
     /** Weiteren Anbieter hinzufügen: Anmeldung öffnen, Zurück führt zur Startseite. */
     fun addAccount() {
+        loginEdit = null
         if (screen != Screen.Login) stack.add(Screen.Login)
+    }
+
+    /**
+     * Zugangsdaten eines gespeicherten Anbieters ändern: Anmeldung öffnen, Server und Benutzer vorbefüllt; [notice] erklärt
+     * den Anlass (abgelehnter Zugang). Zurück führt dorthin, wo man war.
+     */
+    fun editAccount(id: String, notice: String? = null) {
+        val saved = store.accounts().firstOrNull { it.id == id } ?: return
+        loginEdit = LoginEdit(id, saved.account, notice)
+        if (screen != Screen.Login) stack.add(Screen.Login)
+    }
+
+    /** Anbieter lehnt die gespeicherten Zugangsdaten ab: einmal zur vorbefüllten Anmeldung statt leerer Listen. */
+    private fun onLoadFailed(r: Repository, e: Exception) {
+        if ((e as? TvException)?.message != WRONG_CREDENTIALS) return
+        if (repo !== r || loginEdit != null || screen == Screen.Login) return
+        store.activeAccountId?.let { editAccount(it, LOGIN_REJECTED_NOTICE) } // store: läuft schon während init
     }
 
     /** Zu einem gespeicherten Anbieter wechseln – mit seinen Favoriten, seinem Verlauf und seinen Listen. */
@@ -479,7 +519,7 @@ class AppState(
         if (id == activeAccountId && repo != null) return
         val target = store.accounts().firstOrNull { it.id == id } ?: return
         store.activeAccountId = id
-        activate(repoFor(target.account), lastTabOrLive())
+        activate(repoFor(target.account, target.id), lastTabOrLive())
     }
 
     /** Aktiven Anbieter entfernen (samt seiner Daten). Gibt es weitere, geht es mit dem nächsten weiter. */
@@ -487,22 +527,22 @@ class AppState(
         repo?.clearCache()
         activeAccountId?.let(store::removeAccount)
         val next = store.loadAccount()
-        if (next != null) { activate(repoFor(next), lastTabOrLive()); return }
+        if (next != null) { activate(repoFor(next, store.activeAccountId ?: accountId(next)), lastTabOrLive()); return }
         repo = null
         reloadAccountData()
         sections.clear()
         query = ""
-        stack.clear(); stack.add(Screen.Login)
+        resetTo(Screen.Login)
     }
 
-    private fun activate(r: Repository, tab: Tab) {
+    private fun activate(r: Repository, tab: Tab, forceNetwork: Boolean = false) {
         repo = r
         reloadAccountData()
         sections.clear()
         epg.clear()
         query = ""
-        stack.clear(); stack.add(Screen.Home)
-        startLoading(tab, showOverview = true)
+        resetTo(Screen.Home)
+        startLoading(tab, forceNetwork = forceNetwork, showOverview = true)
     }
 
     /** Daten des (neuen) aktiven Anbieters aus dem Speicher holen. */
@@ -575,6 +615,7 @@ class AppState(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            onLoadFailed(r, e)
             return keepListAfterFailure(r, s, before) ?: throw e
         }
         return if (fresh.fromCache || repo !== r) fresh
@@ -748,7 +789,7 @@ class AppState(
         startChannelPending = false
         overviewPending = false
         overview = null
-        stack.clear(); stack.add(Screen.Home)
+        resetTo(Screen.Home)
         play(listOf(entry.item), 0)
         return true
     }
@@ -760,6 +801,7 @@ class AppState(
 
     fun back() {
         if (stack.size > 1) stack.removeAt(stack.lastIndex)
+        if (screen != Screen.Login) loginEdit = null
     }
 
     /** Beim Beenden aufrufen, damit laufende Ladevorgänge abgebrochen werden. */

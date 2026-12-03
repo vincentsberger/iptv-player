@@ -1,6 +1,10 @@
 package de.vincentsberger.iptvplayer.shared.data
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.MediaType.Companion.toMediaType
@@ -31,21 +35,34 @@ actual suspend fun <T> httpReadChars(url: String, block: (CharReader) -> T): T =
     httpReadBody(url) { body -> body.charStream().use { r -> block(CharReader { buf -> r.read(buf) }) } }
 
 /** GET mit einheitlicher Fehlerbehandlung; [block] liest den Body (zeilenweise oder als Zeichenstrom). */
-private suspend fun <T> httpReadBody(url: String, block: (okhttp3.ResponseBody) -> T): T = withContext(Dispatchers.IO) {
+private suspend fun <T> httpReadBody(url: String, block: (okhttp3.ResponseBody) -> T): T = coroutineScope {
     val request = try {
         Request.Builder().url(url).build()
     } catch (e: IllegalArgumentException) {
         throw TvException(HttpErrors.INVALID_ADDRESS) // nie die URL zeigen: sie enthält Benutzername und Passwort
     }
-    val response = try {
-        httpClient.newCall(request).execute()
-    } catch (e: java.io.IOException) {
-        throw TvException(HttpErrors.UNREACHABLE)
-    }
-    response.use { r ->
-        if (!r.isSuccessful) throw TvException(HttpErrors.status(r.code))
-        val body = r.body ?: throw TvException(HttpErrors.EMPTY)
-        block(body)
+    val call = httpClient.newCall(request)
+    // execute() blockiert einen Thread und hört nicht auf Abbruch – der Wächter bricht die Anfrage selbst ab, sobald der
+    // Aufrufer abbricht (z. B. 10 s bei der Anmeldung), statt bis zu 60 s Lese-Wartezeit abzuwarten.
+    val watcher = launch { try { awaitCancellation() } finally { call.cancel() } }
+    try {
+        withContext(Dispatchers.IO) {
+            // Auch beim Lesen des Inhalts: Bricht der Wächter die Verbindung, wirft OkHttp eine IOException („Socket closed“).
+            try {
+                call.execute().use { r ->
+                    if (!r.isSuccessful) throw TvException(HttpErrors.status(r.code))
+                    val body = r.body ?: throw TvException(HttpErrors.EMPTY)
+                    block(body)
+                }
+            } catch (e: java.io.IOException) {
+                // Abgebrochen: Abbruch weitergeben, keine Fehlermeldung. Den Aufruf fragen, nicht isActive: Die Zeitgrenze läuft auf
+                // einem eigenen Thread, der Wächter kann die Verbindung schließen, bevor der Abbruch diesen Teil erreicht.
+                if (call.isCanceled()) throw CancellationException("Anfrage abgebrochen")
+                throw TvException(HttpErrors.UNREACHABLE)
+            }
+        }
+    } finally {
+        watcher.cancel()
     }
 }
 

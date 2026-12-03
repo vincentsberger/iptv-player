@@ -2,6 +2,9 @@ package de.vincentsberger.iptvplayer.shared.data
 
 import de.vincentsberger.iptvplayer.shared.testing.FakeHttp
 import de.vincentsberger.iptvplayer.shared.testing.FakeHttp.Companion.LOGIN_OK
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -267,6 +270,23 @@ class XtreamClientTest {
         assertEquals(null, info.director)
     }
 
+    @Test
+    fun originalTitleHiddenWhenItIsJustTheNameWithoutYear() = runTest {
+        val (c, _) = client()
+        // Anbieter schreiben Jahr und Qualität in den Namen, o_name ohne – das ist kein abweichender Originaltitel.
+        assertEquals(null, c.parseVodInfo("""{"info":{"name":"Arrival (2016) [FHD]","o_name":"Arrival","plot":"x"}}""")!!.originalTitle)
+        assertEquals("Arrival", c.parseVodInfo("""{"info":{"name":"Die Ankunft (2016)","o_name":"Arrival","plot":"x"}}""")!!.originalTitle)
+    }
+
+    @Test
+    fun vodInfoRatingZeroOrCommaLikeTheList() = runTest {
+        val (c, _) = client()
+        // „0“ heißt bei vielen Anbietern „keine Bewertung“ – wie in der Liste (listRating) null, nicht 0.0.
+        assertEquals(null, c.parseVodInfo("""{"info":{"name":"A","plot":"x","rating":"0"}}""")!!.rating)
+        assertEquals(7.4, c.parseVodInfo("""{"info":{"name":"A","plot":"x","rating":"7,4"}}""")!!.rating)
+        assertEquals(7.4, c.parseVodInfo("""{"info":{"name":"A","plot":"x","rating":7.4}}""")!!.rating)
+    }
+
     // ---------- EPG ----------
 
     @Test
@@ -341,6 +361,42 @@ class XtreamClientTest {
         val paired = XtreamClient(Account.Xtream("https://tv.example.de", "abcdefghjkmn", "pqrstuvwxyz2", paired = true), http)
         assertEquals(REVOKED, assertFailsWith<TvException> { paired.login() }.message)
         assertEquals(REVOKED, assertFailsWith<TvException> { paired.fetchAccountInfo() }.message)
+    }
+
+    // ---------- abgelehnter Zugang bei Listen-Abrufen ----------
+
+    @Test
+    fun authFailureOnListIsAnError() = runTest {
+        // Beim Start meldet sich die App nicht neu an – viele Anbieter antworten auf Listen dann mit diesem Objekt statt [].
+        val rejected = """{"user_info":{"auth":0}}"""
+        val (c, _) = client("get_live_streams" to rejected)
+        assertEquals(WRONG_CREDENTIALS, assertFailsWith<TvException> { c.parseCategories(rejected) }.message)
+        assertEquals(WRONG_CREDENTIALS, assertFailsWith<TvException> { c.items(Section.LIVE) }.message)
+    }
+
+    @Test
+    fun pairedAuthFailureOnListMeansRevoked() = runTest {
+        val c = XtreamClient(Account.Xtream("https://tv.example.de", "u", "pw", paired = true), FakeHttp { "" })
+        assertEquals(REVOKED, assertFailsWith<TvException> { c.parseItems(Section.MOVIES, """{"user_info":{"auth":0}}""") }.message)
+    }
+
+    @Test
+    fun emptyObjectIsEmptyList() = runTest {
+        val (c, _) = client()
+        assertEquals(emptyList(), c.parseCategories("{}"))
+        assertEquals(emptyList(), c.parseItems(Section.SERIES, """{"user_info":{"auth":1}}"""))
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class) // currentTime
+    @Test
+    fun loginGivesUpAfterTenSeconds() = runTest {
+        // Server nimmt an, antwortet aber nicht: höchstens 10 s je Adresse statt der 60 s Lese-Wartezeit.
+        val slow = object : HttpSource by FakeHttp({ "" }) {
+            override suspend fun getText(url: String): String { delay(30_000); return LOGIN_OK }
+        }
+        val c = XtreamClient(Account.Xtream("https://tv.example.de", "u", "pw"), slow)
+        assertEquals("Server nicht erreichbar", assertFailsWith<TvException> { c.login() }.message)
+        assertEquals(10_000, currentTime)
     }
 
     /** Stückweise (kleine Blöcke) geparst ergibt dieselben Einträge wie am Stück. */
