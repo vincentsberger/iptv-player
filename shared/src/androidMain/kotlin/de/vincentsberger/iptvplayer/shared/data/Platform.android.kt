@@ -3,7 +3,7 @@ package de.vincentsberger.iptvplayer.shared.data
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -50,7 +50,9 @@ private suspend fun <T> httpReadBody(url: String, block: (okhttp3.ResponseBody) 
                     block(body)
                 }
             } catch (e: java.io.IOException) {
-                ensureActive() // abgebrochen: Abbruch weitergeben, keine Fehlermeldung
+                // Abgebrochen: Abbruch weitergeben, keine Fehlermeldung. Den Aufruf fragen, nicht isActive: Die Zeitgrenze läuft auf
+                // einem eigenen Thread, der Wächter kann die Verbindung schließen, bevor der Abbruch diesen Teil erreicht.
+                if (call.isCanceled()) throw CancellationException("Anfrage abgebrochen")
                 throw TvException(HttpErrors.UNREACHABLE)
             }
         }
