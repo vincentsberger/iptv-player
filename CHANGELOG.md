@@ -3,6 +3,37 @@
 Was sich je Version für Fire TV / Android TV, PC und iPhone geändert hat – neueste Version oben. Aus dieser Datei entstehen
 die Release-Notizen auf GitHub und die Anzeige „Was ist neu“ in der App (Format: `docs/superpowers/specs/2026-12-02-release-notes-whats-new-design.md`).
 
+## 2.8.0 – 2026-12-03
+
+Ändern sich Passwort oder Abo, führt die App gleich zur Anmeldung – Favoriten und Verlauf bleiben. Auf dem Fernseher zeigt die Serien-Seite mehr Folgen.
+
+### Fire TV / Android TV
+#### Neu
+- Zugangsdaten ändern unter Einstellungen: Der Anbieter bleibt derselbe, Favoriten, Verlauf und „Weiterschauen“ bleiben erhalten.
+- Die ganze Serienbeschreibung lesen: ▲ bis zur Beschreibung, OK öffnet sie samt Jahr, Genre, Bewertung und Besetzung.
+#### Verbessert
+- Die Serien-Seite zeigt knapp drei Folgen statt einer: Beim Blättern durch die Folgen wird der Kopf kleiner.
+- Lehnt der Anbieter die gespeicherten Zugangsdaten ab (Passwort geändert, Abo abgelaufen), öffnet die App gleich die ausgefüllte Anmeldung statt leerer Listen.
+- Antwortet ein Anbieter nicht, meldet die Anmeldung das nach höchstens 10 Sekunden statt nach einer Minute.
+- Lückenhafte Angaben des Anbieters werden besser aufgefangen: keine Bewertung „0,0“ mehr, kein doppelter Originaltitel.
+#### Behoben
+- Filme ohne Infos vom Anbieter zeigen nicht mehr endlos „Infos werden geladen …“.
+
+### PC (Windows/Linux)
+#### Neu
+- Zugangsdaten ändern unter Einstellungen: Der Anbieter bleibt derselbe, Favoriten, Verlauf und „Weiterschauen“ bleiben erhalten.
+#### Verbessert
+- Lehnt der Anbieter die gespeicherten Zugangsdaten ab (Passwort geändert, Abo abgelaufen), öffnet die App gleich die ausgefüllte Anmeldung statt leerer Listen.
+- Antwortet ein Anbieter nicht, meldet die Anmeldung das nach höchstens 10 Sekunden statt nach einer Minute.
+- Lückenhafte Angaben des Anbieters werden besser aufgefangen: keine Bewertung „0,0“ mehr, kein doppelter Originaltitel.
+
+### iPhone
+#### Neu
+- Zugangsdaten ändern unter Einstellungen: Der Anbieter bleibt derselbe, Favoriten und Verlauf bleiben erhalten.
+#### Verbessert
+- Lehnt der Anbieter die gespeicherten Zugangsdaten ab (Passwort geändert, Abo abgelaufen), öffnet die App gleich die ausgefüllte Anmeldung statt leerer Listen.
+- Lückenhafte Angaben des Anbieters werden besser aufgefangen: keine Bewertung „0,0“ mehr, kein doppelter Originaltitel.
+
 ## 2.7.0 – 2026-12-02
 
 Die App zeigt nach einem Update, was neu ist, und auf älteren Fire TV Sticks laufen die Menüs flüssiger.
