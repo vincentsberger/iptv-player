@@ -25,6 +25,11 @@ on:
       - '!**/*.md'
   workflow_dispatch:
 
+# Token nur lesend: die Workflows bauen und testen bloß; paths-filter liest in PRs die geänderten Dateien über die API.
+permissions:
+  contents: read
+  pull-requests: read
+
 concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true

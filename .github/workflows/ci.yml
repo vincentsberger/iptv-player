@@ -25,6 +25,11 @@ on:
       android: { type: boolean, default: true }
       desktop: { type: boolean, default: true }
 
+# Token nur lesend: die Workflows bauen und testen bloß; paths-filter liest in PRs die geänderten Dateien über die API.
+permissions:
+  contents: read
+  pull-requests: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
