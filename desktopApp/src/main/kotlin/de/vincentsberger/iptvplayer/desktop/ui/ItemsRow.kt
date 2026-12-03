@@ -62,6 +62,8 @@ fun ItemsRow(
     onToggleFavorite: (Item) -> Unit,
     /** Optional: „Alle anzeigen“ rechts neben dem Titel (z. B. für die Neu-Reihen). */
     onShowAll: (() -> Unit)? = null,
+    /** Optional: Titel und Untertitel unter jeder Karte statt des Namens – siehe [MediaCard]. */
+    caption: ((Int, Item) -> Pair<String, String?>)? = null,
 ) {
     val state = rememberLazyListState()
     val rowHover = remember { MutableInteractionSource() }
@@ -79,7 +81,10 @@ fun ItemsRow(
         Box {
             LazyRow(state = state, contentPadding = PaddingValues(horizontal = 40.dp, vertical = 16.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                 itemsIndexed(items) { i, item ->
-                    MediaCard(item, item.favKey in favorites, progressOf(item), { onOpen(items, i) }, { onToggleFavorite(item) })
+                    MediaCard(
+                        item, item.favKey in favorites, progressOf(item), { onOpen(items, i) }, { onToggleFavorite(item) },
+                        caption = caption?.invoke(i, item),
+                    )
                 }
             }
             if (rowHovered && state.canScrollBackward) RowPager(Icons.Rounded.ChevronLeft, "Zurückblättern", Modifier.align(Alignment.CenterStart)) { page(-1) }

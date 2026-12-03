@@ -42,6 +42,8 @@ import de.vincentsberger.iptvplayer.shared.AppState
 import de.vincentsberger.iptvplayer.shared.HomeRow
 import de.vincentsberger.iptvplayer.shared.Tab
 import de.vincentsberger.iptvplayer.shared.connectionsLabel
+import de.vincentsberger.iptvplayer.shared.remainingLabel
+import de.vincentsberger.iptvplayer.shared.data.HistoryEntry
 import de.vincentsberger.iptvplayer.shared.data.Item
 import de.vincentsberger.iptvplayer.shared.data.Section
 import de.vincentsberger.iptvplayer.shared.standLabel
@@ -94,9 +96,10 @@ private fun StartScreenContent(app: AppState) {
     val hour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
     // Reihen mit optionalem „Alle anzeigen“ (Neu-Reihen öffnen Filme/Serien mit „Neu (7 Tage)“).
     // Reihenfolge und Auswahl aus den Einstellungen („Startseite“); Downloads gibt es am PC nicht.
+    val resume = app.continueWatchingAll
     val rows: List<Triple<String, List<Item>, (() -> Unit)?>> = app.homeRows.mapNotNull { row ->
         when (row) {
-            HomeRow.CONTINUE -> Triple(row.title, app.continueWatchingAll.map { it.item }, null)
+            HomeRow.CONTINUE -> Triple(row.title, resume.map { it.item }, null)
             HomeRow.NEW_MOVIES -> if (app.supportsDashboard) Triple(row.title, app.newMovies.take(NEW_ROW_LIMIT), { app.showNewInBrowse(Section.MOVIES) }) else null
             HomeRow.NEW_EPISODES -> if (app.supportsDashboard) Triple(row.title, app.newEpisodes.take(NEW_ROW_LIMIT), { app.showNewInBrowse(Section.SERIES) }) else null
             HomeRow.RECENT_CHANNELS -> Triple(row.title, app.recentChannels, null)
@@ -140,8 +143,10 @@ private fun StartScreenContent(app: AppState) {
             }
             items(rows, key = { it.first }) { (title, list, showAll) ->
                 // „Weiterschauen“ spielt direkt – die Entscheidung ist schon gefallen; sonst Film → Detailseite.
-                val onOpen: (List<Item>, Int) -> Unit = if (title == "Weiterschauen") { l, i -> app.play(l, i) } else app::open
-                ItemsRow(title, list, app.favorites, app::progressOf, onOpen, app::toggleFavorite, showAll)
+                val continueRow = title == HomeRow.CONTINUE.title
+                val onOpen: (List<Item>, Int) -> Unit = if (continueRow) { l, i -> app.play(l, i) } else app::open
+                val caption: ((Int, Item) -> Pair<String, String?>)? = if (continueRow) { i, item -> continueCaption(app, item, resume.getOrNull(i)) } else null
+                ItemsRow(title, list, app.favorites, app::progressOf, onOpen, app::toggleFavorite, showAll, caption)
             }
         }
         // Scrollbalken nur, solange die Maus über der Startseite ist.
@@ -152,3 +157,12 @@ private fun StartScreenContent(app: AppState) {
 }
 
 private val EMPTY_START_HEIGHT = 420.dp
+
+/**
+ * Beschriftung unter „Weiterschauen“ (wie TV): Filme ihr Name und die Restzeit; Folgen der Serienname und „S2 · F3 · Titel“
+ * (ist die Folge in keiner geladenen Staffel zu finden, ihr eigener Titel) – wie in der Pause-Info.
+ */
+private fun continueCaption(app: AppState, item: Item, entry: HistoryEntry?): Pair<String, String?> {
+    val (title, episode) = app.pauseTitles(item)
+    return title to (episode ?: entry?.let(::remainingLabel))
+}

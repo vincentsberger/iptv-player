@@ -54,26 +54,27 @@ import de.vincentsberger.iptvplayer.shared.brand.brandMarkFrame
 
 /** Logo (Röhrenfernseher mit Antenne) fertig gezeichnet; [size] = Breite, die Höhe folgt dem ViewBox-Verhältnis 240 : 200. */
 @Composable
-fun LogoMark(size: Dp, modifier: Modifier = Modifier) = LogoCanvas(size, BRAND_MARK_STATIC, modifier)
+fun LogoMark(size: Dp, modifier: Modifier = Modifier) = LogoCanvas(size, { BRAND_MARK_STATIC }, modifier)
 
 /** Logo mit Einschalt-Animation (Zyklus [BrandMark.CYCLE_MS]) und Beschriftung darunter (null nur bei eigener Überschrift) – für große Ladestellen. */
 @Composable
 fun LogoLoader(size: Dp, label: String?, modifier: Modifier = Modifier) {
-    val t by rememberInfiniteTransition(label = "logo").animateFloat(
+    val t = rememberInfiniteTransition(label = "logo").animateFloat(
         0f, 1f, infiniteRepeatable(tween(BrandMark.CYCLE_MS, easing = LinearEasing)), label = "t",
     )
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        LogoCanvas(size, brandMarkFrame(t), Modifier.semantics { contentDescription = "Wird geladen" })
+        LogoCanvas(size, { brandMarkFrame(t.value) }, Modifier.semantics { contentDescription = "Wird geladen" })
         if (label != null) Text(label, color = Muted, modifier = Modifier.padding(top = 16.dp))
     }
 }
 
 @Composable
-private fun LogoCanvas(size: Dp, frame: BrandMarkFrame, modifier: Modifier) {
+private fun LogoCanvas(size: Dp, frameAt: () -> BrandMarkFrame, modifier: Modifier) {
     val body = TextColor
     val bar = Signal
     val barRest = Surface2
     Canvas(modifier.size(size, size * (BrandMark.VIEW_H / BrandMark.VIEW_W))) {
+        val frame = frameAt() // Wert erst beim Zeichnen lesen: pro Animationsbild nur neu zeichnen, kein Neuaufbau
         val k = this.size.width / BrandMark.VIEW_W
         drawOutline(frame.drawn, body, k)
         if (frame.screenAlpha > 0f) drawScreen(frame, k)

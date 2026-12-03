@@ -43,7 +43,7 @@ bewusst weggelassen, wird es ➖ mit Grund.
 | Funktion | TV | PC | iPhone | Notiz |
 |---|:-:|:-:|:-:|---|
 | Weiterschauen | ✅ | ✅ | ✅ | |
-| Weiterschauen: Titel und Folge/Restzeit unter der Karte | ✅ | ❌ | ✅ | |
+| Weiterschauen: Titel und Folge/Restzeit unter der Karte | ✅ | ✅ | ✅ | |
 | Neues der letzten 7 Tage aus gewählten Kategorien | ✅ | ✅ | ✅ | nur Xtream (`supportsDashboard`) |
 | Favoriten-Reihen (Live, Filme, Serien) | ✅ | ✅ | ✅ | |
 | Zuletzt gesehene Sender, Offline-Reihe | ✅ | 🟡 | ✅ | PC: ohne Offline-Reihe (keine Downloads) |

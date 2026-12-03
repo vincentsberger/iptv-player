@@ -50,6 +50,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -112,6 +113,8 @@ fun MediaCard(
     onToggleFavorite: (() -> Unit)?,
     modifier: Modifier = Modifier,
     fillCell: Boolean = false,
+    /** Optional: Titel und gedämpfter Untertitel statt des Namens unter der Karte (z. B. „Weiterschauen“: Serie + „S2 · F3 · Folge“). */
+    caption: Pair<String, String?>? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
@@ -193,8 +196,9 @@ fun MediaCard(
             }
         }
         }
-        // Ohne Cover steht der Titel schon groß in der Karte – dann keine zweite Unterschrift.
-        if (live || item.logo != null) Text(
+        // Ohne Cover steht der Titel schon groß in der Karte – dann keine zweite Unterschrift (außer einer eigenen Beschriftung).
+        if (caption != null) CardCaption(caption.first, caption.second, titleColor)
+        else if (live || item.logo != null) Text(
             splitProviderTag(item.name).name, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 14.sp,
             color = titleColor, modifier = Modifier.padding(top = 8.dp, start = 1.dp),
         )
@@ -228,3 +232,14 @@ internal const val HOVER_SCALE = 1.08f
 private val HOVER_RING = 3.dp
 private const val POSTER_RATIO = 2f / 3f
 private const val WIDE_RATIO = 16f / 9f
+
+/** Titel (eine Zeile, hellt beim Überfahren auf wie der Name) und gedämpfter Untertitel unter einer Karte. */
+@Composable
+private fun CardCaption(title: String, subtitle: String?, titleColor: Color) {
+    Column(Modifier.padding(top = 8.dp, start = 1.dp)) {
+        Text(splitProviderTag(title).name, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 14.sp, color = titleColor)
+        subtitle?.let {
+            Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 13.sp, color = Muted, modifier = Modifier.testTag("card-subtitle"))
+        }
+    }
+}

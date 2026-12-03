@@ -25,6 +25,7 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -49,10 +50,19 @@ internal val MonoFamily = FontFamily(Font("font/IBMPlexMono-400.ttf", FontWeight
  */
 @Composable
 fun DepthBackground(modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxSize().background(Bg)) {
-        Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.07f), Color.Transparent), center = Offset(0f, 0f), radius = 1400f)))
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Bg.copy(alpha = 0.55f)))))
-    }
+    // Eine Zeichenfläche statt drei Ebenen: weniger Überzeichnen; die Verläufe entstehen nur bei neuer Größe neu (wie TV).
+    val bg = Bg
+    Box(
+        modifier.fillMaxSize().drawWithCache {
+            val light = Brush.radialGradient(listOf(Color.White.copy(alpha = 0.07f), Color.Transparent), center = Offset.Zero, radius = 1400f)
+            val fade = Brush.verticalGradient(listOf(Color.Transparent, bg.copy(alpha = 0.55f)))
+            onDrawBehind {
+                drawRect(bg)
+                drawRect(light)
+                drawRect(fade)
+            }
+        },
+    )
 }
 
 /** Fläche für Info-Spalten, Listen und Formulare: abgesetzt durch eine feine Linie statt Schatten (Style-Lock). */
