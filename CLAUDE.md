@@ -26,7 +26,8 @@ iOS-`PRODUCT_NAME`) heißen bewusst weiter wie früher – sonst Abmeldung bzw. 
 - **Nie selbst mergen** – nur auf ausdrückliche Anweisung (dann `gh pr merge N --merge`). PR-Konflikte per Rebase lösen, danach **nicht pushen** (User pusht mit `--force-with-lease`).
 - **Plattform-Stand:** `docs/PLATTFORMEN.md` ist die Übersicht, welche Oberfläche was kann (✅ 🟡 ❌ ➖).
   Jede Spec nennt im Kopf `**Plattformen:** TV … · PC … · iPhone …` – auch, was **nicht** mitkommt und warum.
-  Jeder PR bekommt genau ein Label `platform:tv|pc|ios|mehrere` (gliedert die Release-Notizen, `.github/release.yml`)
+  Jeder PR bekommt genau ein Label `platform:tv|pc|ios|mehrere` (gliedert die Release-Notizen, `.github/release.yml`;
+  reine CI-/Tooling-PRs ohne Wirkung auf eine Oberfläche bekommen keines → „Sonstiges“)
   und aktualisiert die betroffenen Zeilen in `PLATTFORMEN.md`. Erledigt er einen Punkt aus `docs/ROADMAP.md`, streicht er ihn dort.
 - AppState-API ist von drei Oberflächen genutzt: neue Zustände in den passenden Store, AppState bleibt Fassade. Asynchrones Laden merkt sich das Repository und trägt nur ein, wenn `session.repo === r` (Anbieterwechsel).
 
