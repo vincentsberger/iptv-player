@@ -26,6 +26,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
@@ -34,9 +36,10 @@ import androidx.compose.ui.unit.dp
 
 /** Puls zwischen zwei Flächenfarben der Palette – Platzhalter „lädt“, ohne Verlauf. */
 fun Modifier.shimmer(): Modifier = composed {
-    val color by rememberInfiniteTransition(label = "shimmer")
+    val color = rememberInfiniteTransition(label = "shimmer")
         .animateColor(Surface1, Surface2, infiniteRepeatable(tween(PULSE_MS, easing = LinearEasing), RepeatMode.Reverse), label = "shimmer-color")
-    background(color, Corner)
+    // Wert erst beim Zeichnen lesen: pro Animationsbild nur neu zeichnen, kein Neuaufbau (wie TV).
+    drawBehind { drawOutline(Corner.createOutline(size, layoutDirection, this), color.value) }
 }
 
 private const val PULSE_MS = 1200

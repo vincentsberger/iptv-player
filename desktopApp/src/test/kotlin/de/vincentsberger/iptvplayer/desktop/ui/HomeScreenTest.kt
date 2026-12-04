@@ -22,6 +22,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -350,6 +351,17 @@ class HomeScreenTest {
         nav("Entfernen").performClick()
         assertEquals(Screen.Login, app.screen)
         assertEquals(setOf("profiles", "activeProfile"), kv.values.keys) // Profile gelten für das Gerät, nicht je Anbieter
+    }
+
+    @Test
+    fun continueWatchingShowsRemainingTimeUnderTheCard() {
+        val app = testAppState()
+        val movie = de.vincentsberger.iptvplayer.shared.data.Item("100", "Arrival", null, "10", "http://tv.example/movie/user/pass/100.mp4", Section.MOVIES)
+        app.saveProgress(movie, 120_000, 600_000)
+        show(app, Tab.HOME)
+        rule.onNodeWithText("Noch 8 Min.").assertExists()
+        // Andere Reihen bleiben bei ihrem Namen ohne Untertitel.
+        rule.onAllNodesWithTag("card-subtitle").assertCountEquals(1)
     }
 
     @Test
