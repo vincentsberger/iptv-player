@@ -22,7 +22,7 @@ bewusst weggelassen, wird es ➖ mit Grund.
 | Anbieter entfernen mit Sicherheitsabfrage | ✅ | ✅ | ✅ | TV: zweiter Druck statt Dialog |
 | Zugangsdaten ändern (Favoriten, Verlauf bleiben) | ✅ | ✅ | ✅ | Einstellungen → Anbieter; nicht bei IPTV-Manager-Kopplung |
 | Abgelehnter Zugang beim Start → vorbefüllte Anmeldung | ✅ | ✅ | ✅ | statt leerer Listen; Anmeldung gibt nach 10 s je Adresse auf |
-| Profile (eigener Verlauf, Favoriten, Suchen je Person) | ✅ | ➖ | ➖ | „Wer schaut?“ beim Start und nach > 30 Min. Pause; PC/iPhone meist persönliche Geräte, Logik liegt in shared |
+| Profile (eigener Verlauf, Favoriten, Suchen je Person) | ✅ | ✅ | ➖ | „Wer schaut?“ beim Start, TV auch nach > 30 Min. Pause; Wechsel über die Seitenleiste · iPhone meist persönliches Gerät, Logik liegt in shared |
 | Hinweis bei unsicherem http-Server | ✅ | ✅ | ✅ | `insecureServerHint` liegt in shared; iPhone auch unter dem M3U-Link |
 
 ## Laden & Start

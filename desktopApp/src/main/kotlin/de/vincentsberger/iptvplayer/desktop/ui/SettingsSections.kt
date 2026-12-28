@@ -115,8 +115,9 @@ internal fun PlaybackSettings(app: AppState) {
     ) { app.compatibleVideo = it }
     BandwidthChoice(app)
     Rule(Modifier.padding(vertical = 10.dp))
-    // Löschen ohne Rückfrage, dafür eine Weile „Rückgängig“ – der alte Stand bleibt so lange im Speicher.
-    var undo by remember { mutableStateOf<List<HistoryEntry>?>(null) }
+    // Löschen ohne Rückfrage, dafür eine Weile „Rückgängig“ – der alte Stand bleibt so lange im Speicher. Je Profil:
+    // Nach einem Wechsel landete der Verlauf sonst beim falschen.
+    var undo by remember(app.activeProfile.id) { mutableStateOf<List<HistoryEntry>?>(null) }
     LaunchedEffect(undo) { if (undo != null) { delay(UNDO_MS); undo = null } }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.weight(1f)) {

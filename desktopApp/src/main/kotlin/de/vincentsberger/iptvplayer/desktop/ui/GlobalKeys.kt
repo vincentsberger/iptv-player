@@ -15,6 +15,7 @@ internal sealed interface GlobalAction {
     data object ExitFullscreen : GlobalAction
     data object Back : GlobalAction
     data object FocusSearch : GlobalAction
+    data object SkipProfileChoice : GlobalAction
     data class SelectTab(val tab: Tab) : GlobalAction
 }
 
@@ -25,10 +26,14 @@ internal val desktopTabs: List<Tab> = Tab.entries.filter { it != Tab.DOWNLOADS }
  * Tasten, die das Fenster abfängt (Main.kt) – sie wirken auch, wenn kein Element den Tastaturfokus hat. `null` = Taste
  * gehört den Bildschirmen. Detail-Fenster: Esc, Rücktaste und Alt+← schließen (dort gibt es keine Textfelder);
  * Startseite und Detail-Fenster: Strg 1–7 und Strg+F. Der Player regelt seine Tasten selbst.
+ * [profileChoice] = „Wer schaut?“ steht im Fenster: Esc behält das Profil, Bereiche gibt es dort noch nicht.
  */
-internal fun globalActionFor(screen: Screen, key: Key, ctrl: Boolean, alt: Boolean, fullscreen: Boolean, playerOverlayOpen: Boolean = false): GlobalAction? {
+internal fun globalActionFor(
+    screen: Screen, key: Key, ctrl: Boolean, alt: Boolean, fullscreen: Boolean, playerOverlayOpen: Boolean = false, profileChoice: Boolean = false,
+): GlobalAction? {
     // Offenes Raster/Statistik im Player: Esc schließt erst das, das nächste Esc verlässt das Vollbild.
     if (key == Key.Escape && fullscreen && !playerOverlayOpen) return GlobalAction.ExitFullscreen
+    if (profileChoice) return GlobalAction.SkipProfileChoice.takeIf { key == Key.Escape }
     return when (screen) {
         // Detail-Fenster: Zurück-Tasten schließen; Strg-Kürzel wirken wie auf der Startseite (Main.kt schließt vorher).
         is Screen.Movie, is Screen.Series -> if (isBackKey(key, alt)) GlobalAction.Back else ctrlActionFor(key, ctrl)

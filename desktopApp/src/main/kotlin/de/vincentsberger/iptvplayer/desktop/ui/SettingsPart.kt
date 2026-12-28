@@ -2,7 +2,7 @@ package de.vincentsberger.iptvplayer.desktop.ui
 
 /** Abschnitte der Einstellungen in Lesereihenfolge – links als Inhaltsverzeichnis. */
 internal enum class SettingsPart(val title: String) {
-    ACCOUNT("Anbieter"), PLAYBACK("Wiedergabe"), HOME("Startseite"), FILTER("Listen & Filter"), APP("App"),
+    ACCOUNT("Anbieter"), PROFILES("Profile"), PLAYBACK("Wiedergabe"), HOME("Startseite"), FILTER("Listen & Filter"), APP("App"),
 }
 
 /** Abschnitt, in dem man gerade liest: der letzte, dessen Anfang schon (fast) oben angekommen ist. */

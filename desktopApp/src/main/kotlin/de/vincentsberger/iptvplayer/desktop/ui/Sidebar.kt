@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -70,6 +72,7 @@ internal fun Sidebar(app: AppState) {
                 if (t == Tab.SETTINGS) Spacer(Modifier.weight(1f))
                 SidebarItem(t.title, t.icon(), "Strg ${i + 1}", t == app.tab, compact) { app.selectTab(t) }
             }
+            if (app.profiles.size >= 2) ProfileItem(app.activeProfile.name, compact, app::chooseProfile)
             AccountBlock(app, compact)
         }
         Box(Modifier.width(1.dp).fillMaxHeight().background(Surface2))
@@ -110,9 +113,26 @@ private const val MINUTE_MS = 60_000L
 
 /** Fläche und Linie der Seitenleiste: eine Spur dunkler als der Inhalt (Entwurf `#131518`/`#26292D`). */
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun SidebarItem(label: String, icon: ImageVector, shortcut: String, selected: Boolean, compact: Boolean, onClick: () -> Unit) {
+    // Schmal steht nur das Symbol da → Name und Kürzel; breit steht der Name schon da → nur das Kürzel.
+    SidebarEntry(label, icon, tip = if (compact) "$label · $shortcut" else shortcut, selected, compact, shortcut = shortcut, onClick = onClick)
+}
+
+/** Aktives Profil (ab zwei Profilen); ein Klick öffnet „Wer schaut?“. */
+@Composable
+private fun ProfileItem(name: String, compact: Boolean, onClick: () -> Unit) =
+    SidebarEntry(
+        name, Icons.Rounded.Person, tip = if (compact) "$name · Profil wechseln" else "Profil wechseln", selected = false, compact,
+        Modifier.testTag("sidebar-profile"), onClick = onClick,
+    )
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun SidebarEntry(
+    label: String, icon: ImageVector, tip: String, selected: Boolean, compact: Boolean,
+    modifier: Modifier = Modifier, shortcut: String? = null, onClick: () -> Unit,
+) {
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     // Kürzel-Kappen nur, solange Strg gedrückt ist (sonst sieben Kappen Dauerrauschen); der Tooltip verrät sie immer.
@@ -122,7 +142,7 @@ private fun SidebarItem(label: String, icon: ImageVector, shortcut: String, sele
         val color by animateColorAsState(if (selected || hovered) TextColor else Muted, tween(STATE_MS), label = "sidebar-fg")
         val iconColor by animateColorAsState(if (selected) Signal else color, tween(STATE_MS), label = "sidebar-icon")
         Box { Row(
-            Modifier.fillMaxWidth().height(40.dp).clip(Corner)
+            modifier.fillMaxWidth().height(40.dp).clip(Corner)
                 .background(bg)
                 .hoverable(interaction).handCursor().focusRing().clickable(interaction, indication = null, onClick = onClick)
                 // Schmal ohne sichtbare Beschriftung: Name trotzdem als Text für Bedienungshilfen (und Tests).
@@ -134,14 +154,12 @@ private fun SidebarItem(label: String, icon: ImageVector, shortcut: String, sele
             Icon(icon, null, tint = iconColor, modifier = Modifier.size(20.dp))
             if (!compact) {
                 Text(label, Modifier.weight(1f), color = color, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (showCap) ShortcutCap(shortcut)
+                if (showCap && shortcut != null) ShortcutCap(shortcut)
             }
         }
         // Auswahlstrich wächst weich auf (wie TV), statt hart zu erscheinen.
         SelectionMark(selected, Modifier.align(Alignment.CenterStart), height = 22.dp) }
     }
-    // Schmal steht nur das Symbol da → Name und Kürzel; breit steht der Name schon da → nur das Kürzel.
-    val tip = if (compact) "$label · $shortcut" else shortcut
     TooltipArea(
         tooltip = {
             Text(tip, color = TextColor, fontSize = 12.sp, modifier = Modifier.background(Surface2, Corner).padding(horizontal = 8.dp, vertical = 4.dp))
