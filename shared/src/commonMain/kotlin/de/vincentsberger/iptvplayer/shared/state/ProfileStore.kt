@@ -14,7 +14,7 @@ interface Profiles {
     val profiles: List<Profile>
     val activeProfile: Profile
 
-    /** Die Oberfläche soll fragen, wer schaut (nur der TV zeigt das an). */
+    /** Die Oberfläche soll fragen, wer schaut (TV und PC zeigen das an). */
     val profileChoicePending: Boolean
     fun switchProfile(id: String)
     fun addProfile(name: String): Profile?

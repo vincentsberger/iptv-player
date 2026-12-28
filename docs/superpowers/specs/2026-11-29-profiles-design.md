@@ -1,8 +1,8 @@
 # Profile auf einem Gerät – Design
 
 **Stand:** 2026-11-29 · mittel · umgesetzt
-**Plattformen:** TV ✅ · PC ➖ · iPhone ➖ – Logik in `shared`, Oberfläche nur auf dem TV. PC und iPhone sind meist
-persönliche Geräte; Profilauswahl dort erst auf Nachfrage (die gemeinsame Logik steht dann schon bereit).
+**Plattformen:** TV ✅ · PC ✅ (seit 28.12.2026, siehe [PC](#pc)) · iPhone ➖ – Logik in `shared`. Das iPhone ist meist ein
+persönliches Gerät; Profilauswahl dort erst auf Nachfrage (die gemeinsame Logik steht dann schon bereit).
 
 ## Warum
 
@@ -60,6 +60,17 @@ Entschieden: Variante „nur das Persönliche“. Einer richtet die App einmal e
 - **AppState bleibt Fassade:** Profilzustand (`profiles`, `activeProfile`, `switchProfile`, `addProfile`, …) in einen
   passenden Store (neuer `ProfileStore` oder `SettingsStore`), `AppState` delegiert.
 
+## PC
+
+Nachgezogen am 28.12.2026. Gleiche Logik und Kacheln, angepasst an Maus und Tastatur:
+
+- **Auswahl** beim Start ab zwei Profilen, statt der Startseite (dahinter ist nichts vom vorigen Profil zu sehen). Klick oder
+  Pfeiltasten + Enter wählen, Esc behält das Profil. Strg 1–7 und Strg+F wirken dort noch nicht.
+- **Keine Nachfrage nach 30 Minuten:** Ein Fenster im Hintergrund sagt am PC nichts darüber, wer davorsitzt.
+- **Wechseln** über das Profil unten in der Seitenleiste (ab zwei Profilen) oder in den Einstellungen.
+- **Verwalten** im Abschnitt „Profile“ der Einstellungen; Löschen mit Rückfrage im Dialog.
+- „Rückgängig“ nach „Verlauf löschen“ gilt nur für das Profil, dessen Verlauf gelöscht wurde.
+
 ## Dem Umsetzenden überlassen
 
 - Ob ein eigener `ProfileStore` oder Erweiterung von `SettingsStore`.
@@ -69,5 +80,5 @@ Entschieden: Variante „nur das Persönliche“. Einer richtet die App einmal e
 
 ## Doku
 
-- `docs/PLATTFORMEN.md`: Zeile „Profile“ – TV ✅, PC ➖, iPhone ➖.
+- `docs/PLATTFORMEN.md`: Zeile „Profile“ – TV ✅, PC ✅, iPhone ➖.
 - `docs/ROADMAP.md`: Eintrag ergänzen bzw. streichen, sobald umgesetzt.

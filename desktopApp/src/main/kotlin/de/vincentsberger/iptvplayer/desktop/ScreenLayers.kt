@@ -15,7 +15,9 @@ import de.vincentsberger.iptvplayer.desktop.ui.DetailLayer
 import de.vincentsberger.iptvplayer.desktop.ui.HomeScreen
 import de.vincentsberger.iptvplayer.desktop.ui.LocalDetailAnchor
 import de.vincentsberger.iptvplayer.desktop.ui.LoginScreen
+import de.vincentsberger.iptvplayer.desktop.ui.ProfilePickerScreen
 import de.vincentsberger.iptvplayer.desktop.ui.baseScreen
+import de.vincentsberger.iptvplayer.desktop.ui.profileChoiceShown
 import de.vincentsberger.iptvplayer.desktop.ui.screenTransition
 import de.vincentsberger.iptvplayer.shared.AppState
 import de.vincentsberger.iptvplayer.shared.Screen
@@ -32,6 +34,8 @@ fun ScreenLayers(app: AppState, player: @Composable (Screen.Player) -> Unit) {
         val holder = rememberSaveableStateHolder()
         // Fester Grund unter dem Bildschirmwechsel: während des Überblendens scheint nur Anthrazit durch.
         Box(Modifier.fillMaxSize().background(Bg)) {
+            // Erst wählen, wer schaut: Bis dahin ist nichts vom vorigen Profil zu sehen.
+            if (profileChoiceShown(app)) { ProfilePickerScreen(app); return@Box }
             AnimatedContent(baseScreen(app.screen), transitionSpec = { screenTransition() }, label = "screen") { s ->
                 when (s) {
                     Screen.Login -> LoginScreen(

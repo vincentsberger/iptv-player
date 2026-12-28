@@ -60,6 +60,7 @@ internal fun SettingsScreen(app: AppState) {
                             SettingsPanel(part, Modifier.onGloballyPositioned { tops[part] = it.positionInParent().y.toInt() }) {
                                 when (part) {
                                     SettingsPart.ACCOUNT -> AccountSettings(app)
+                                    SettingsPart.PROFILES -> ProfileSettings(app)
                                     SettingsPart.PLAYBACK -> PlaybackSettings(app)
                                     SettingsPart.HOME -> { HomeRowSettings(app); DashboardSettings(app) }
                                     SettingsPart.FILTER -> FilterSettings(app)

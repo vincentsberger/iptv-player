@@ -54,6 +54,7 @@ import de.vincentsberger.iptvplayer.desktop.ui.KeyboardState
 import de.vincentsberger.iptvplayer.desktop.ui.LocalKeyboard
 import de.vincentsberger.iptvplayer.desktop.ui.globalActionFor
 import de.vincentsberger.iptvplayer.desktop.ui.detailItemOf
+import de.vincentsberger.iptvplayer.desktop.ui.profileChoiceShown
 import de.vincentsberger.iptvplayer.shared.Tab
 
 /** Fensterweite Tasten: merkt Strg und Tastaturbedienung, führt [globalActionFor] aus. True = Taste verbraucht. */
@@ -61,10 +62,14 @@ private fun handleWindowKey(ev: KeyEvent, app: AppState, fullscreen: FullscreenC
     keyboard.ctrlHeld = ev.isCtrlPressed
     if (ev.type != KeyEventType.KeyDown) return false
     keyboard.keyboardMode = true
-    when (val action = globalActionFor(app.screen, ev.key, ev.isCtrlPressed, ev.isAltPressed, fullscreen.isFullscreen, keyboard.playerOverlayOpen)) {
+    val action = globalActionFor(
+        app.screen, ev.key, ev.isCtrlPressed, ev.isAltPressed, fullscreen.isFullscreen, keyboard.playerOverlayOpen, profileChoiceShown(app),
+    )
+    when (action) {
         null -> return false
         GlobalAction.ExitFullscreen -> fullscreen.set(false)
         GlobalAction.Back -> app.back()
+        GlobalAction.SkipProfileChoice -> app.skipProfileChoice()
         GlobalAction.FocusSearch -> { closeDetail(app); app.selectTab(Tab.SEARCH); keyboard.searchFocusRequests++ }
         is GlobalAction.SelectTab -> { closeDetail(app); app.selectTab(action.tab) }
     }
