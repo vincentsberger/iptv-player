@@ -3,7 +3,7 @@ package de.vincentsberger.iptvplayer.shared
 import de.vincentsberger.iptvplayer.shared.data.Item
 import de.vincentsberger.iptvplayer.shared.data.Section
 
-/** Ein Download, so wie die Oberfläche ihn zeigt (TV-App und iPhone). */
+/** Ein Download, so wie die Oberfläche ihn zeigt (alle Apps). */
 data class DownloadInfo(
     val item: Item,
     val state: State,

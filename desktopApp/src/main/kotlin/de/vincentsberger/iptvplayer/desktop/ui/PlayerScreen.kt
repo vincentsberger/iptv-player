@@ -2,6 +2,8 @@ package de.vincentsberger.iptvplayer.desktop.ui
 
 import de.vincentsberger.iptvplayer.shared.data.Section
 import de.vincentsberger.iptvplayer.shared.player.stats.throttleLine
+import de.vincentsberger.iptvplayer.desktop.download.LocalDownloads
+import de.vincentsberger.iptvplayer.desktop.download.isDone
 import de.vincentsberger.iptvplayer.desktop.LocalWindowRebuild
 import de.vincentsberger.iptvplayer.shared.Screen
 import de.vincentsberger.iptvplayer.desktop.player.useNativeVideo
@@ -138,9 +140,10 @@ fun PlayerScreen(
     // Gewählte Ton-/Untertitelsprache gilt auch für den nächsten Film oder Sender.
     // Natives Video (GPU) mit Bedienung im Overlay-Fenster; kompatibel, wenn eingestellt oder das System keine
     // durchsichtigen Fenster kann. Gilt je Wiedergabe – ein Wechsel in den Einstellungen greift beim nächsten Start.
+    val downloads = LocalDownloads.current
     val native = remember { useNativeVideo(app.compatibleVideo) }
     val player = remember {
-        VlcPlayer(native).apply { preferredAudio = app.audioLanguage; preferredSubtitles = app.subtitleLanguage; videoFit = app.videoFit }
+        VlcPlayer(native, downloads::localFile).apply { preferredAudio = app.audioLanguage; preferredSubtitles = app.subtitleLanguage; videoFit = app.videoFit }
     }
     // Playlist, Quellen, Zappen, Verlauf, Ziffernwahl, nächste Folge, Neuverbinden: gemeinsamer Ablauf (shared), hier nur Anzeige.
     val c = remember { PlaybackController(app, player, startItems, startIndex, startPosition, System::currentTimeMillis, ::monotonicMs) }
@@ -148,6 +151,9 @@ fun PlayerScreen(
     // Fenstertitel folgt dem laufenden Sender/Film (auch beim Zappen), beim Verlassen wieder der App-Name.
     LaunchedEffect(item) { onTitle(item.name) }
     DisposableEffect(Unit) { onDispose { onTitle(null) } }
+    // Viele Anbieter erlauben nur eine Verbindung: Solange etwas aus dem Netz läuft, ruhen die Downloads.
+    LaunchedEffect(item.url, app.pauseDownloadsWhilePlaying) { downloads.setPaused(app.pauseDownloadsWhilePlaying && !downloads.isDone(item.url)) }
+    DisposableEffect(Unit) { onDispose { downloads.setPaused(false) } }
     val pause = remember { PauseInfo(System::currentTimeMillis) }
     var volumeHover by remember { mutableStateOf(false) }
     /** Kurz eingeblendete Lautstärke nach dem Mausrad (Prozent) – null = nichts anzeigen. */

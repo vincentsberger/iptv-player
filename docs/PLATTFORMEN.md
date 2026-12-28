@@ -46,7 +46,7 @@ bewusst weggelassen, wird es ➖ mit Grund.
 | Weiterschauen: Titel und Folge/Restzeit unter der Karte | ✅ | ✅ | ✅ | |
 | Neues der letzten 7 Tage aus gewählten Kategorien | ✅ | ✅ | ✅ | nur Xtream (`supportsDashboard`) |
 | Favoriten-Reihen (Live, Filme, Serien) | ✅ | ✅ | ✅ | |
-| Zuletzt gesehene Sender, Offline-Reihe | ✅ | 🟡 | ✅ | PC: ohne Offline-Reihe (keine Downloads) |
+| Zuletzt gesehene Sender, Offline-Reihe | ✅ | ✅ | ✅ | |
 | Reihen ein-/ausblenden und sortieren | ✅ | ✅ | ✅ | |
 | Kategorienauswahl einklappbar | ✅ | ✅ | ✅ | |
 | Abo-Laufzeit, Verbindungen, Ablauf-Warnung | ✅ | ✅ | ✅ | |
@@ -126,8 +126,8 @@ bewusst weggelassen, wird es ➖ mit Grund.
 
 | Funktion | TV | PC | iPhone | Notiz |
 |---|:-:|:-:|:-:|---|
-| Filme und Staffeln laden, offline abspielen | ✅ | ➖ | ✅ | PC bewusst ohne Downloads |
-| Downloads pausieren beim Schauen | ✅ | ➖ | ✅ | |
+| Filme und Staffeln laden, offline abspielen | ✅ | ✅ | ✅ | PC: setzt abgebrochene Downloads fort, lädt nur bei offener App |
+| Downloads pausieren beim Schauen | ✅ | ✅ | ✅ | |
 
 ## App & Einstellungen
 
@@ -149,7 +149,7 @@ bewusst weggelassen, wird es ➖ mit Grund.
 ## Nur auf einer Plattform
 
 - **TV:** Uhr in der Navigationsleiste, Toast-Einblendungen, Downloads-Tab öffnet sich ohne Internet.
-- **PC:** Fenster merkt Größe/Lage/Maximiert, Fenstertitel zeigt Sender/Film, Strg 1–7 und Strg+F, Tastenkappen bei
+- **PC:** Fenster merkt Größe/Lage/Maximiert, Fenstertitel zeigt Sender/Film, Strg 1–8 und Strg+F, Tastenkappen bei
   gehaltener Strg-Taste, Maus-Zurück-Taste, Doppelklick = Vollbild, Mauszeiger verschwindet im Player, Microsoft Store (MSIX).
 - **iPhone:** Ziehen zum Neuladen, Vibration bei Rückmeldungen, LGPL-Volltexte auf der Lizenzen-Seite, Einstellung „immer quer“.
 

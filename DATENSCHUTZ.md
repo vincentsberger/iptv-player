@@ -31,8 +31,9 @@ Webserver in deinem Heimnetz. Über den angezeigten QR-Code (mit einem zufällig
 kannst du die Zugangsdaten am Handy eingeben; sie gehen direkt an deinen Fernseher und sonst nirgendwohin.
 Die Übertragung im WLAN ist unverschlüsselt (HTTP). Beim Verlassen des Anmeldebildschirms wird der Server beendet.
 
-**Downloads (TV-App):** Heruntergeladene Filme und Folgen liegen im Speicher der App auf deinem Gerät und
-werden beim Löschen des Downloads oder beim Deinstallieren entfernt.
+**Downloads (TV- und PC-App):** Heruntergeladene Filme und Folgen liegen im Speicher der App auf deinem Gerät und
+werden beim Löschen des Downloads entfernt, am Fernseher auch beim Deinstallieren. Am PC bleiben sie dann im Datenordner
+(Linux `~/.freeiptvplayer/downloads`, Windows `%LOCALAPPDATA%\FreeIPTVPlayer\downloads`), bis du sie löschst.
 
 **Suche nach Updates:** Bei selbst installierten Versionen fragt die App höchstens einmal am Tag bei GitHub
 (github.com, GitHub Inc.) nach, ob es eine neuere Version gibt. Dabei werden nur die technisch nötigen Daten
@@ -46,7 +47,7 @@ und übermittelt keine Daten an den Entwickler oder an Dritte.
 **Löschen:** Über „Entfernen“ (Einstellungen → Anbieter) werden die Daten dieses Anbieters samt
 zwischengespeicherter Listen gelöscht, über „Löschen“ bei einem Profil (Einstellungen → Profile) dessen Favoriten,
 Verlauf, gesehene Folgen und Suchen bei allen Anbietern,
-durch Deinstallieren der App alle gespeicherten Daten samt Downloads.
+durch Deinstallieren der App alle gespeicherten Daten samt Downloads (am PC zusätzlich den Datenordner löschen, siehe oben).
 
 **Inhalte:** Die App ist ein reiner Medienplayer und stellt selbst keine Inhalte bereit. Für die Inhalte und deren
 Rechtmäßigkeit ist der jeweilige Anbieter verantwortlich.

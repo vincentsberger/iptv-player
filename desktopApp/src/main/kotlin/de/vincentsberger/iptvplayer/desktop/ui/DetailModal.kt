@@ -82,10 +82,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import de.vincentsberger.iptvplayer.desktop.download.LocalDownloads
 import de.vincentsberger.iptvplayer.shared.AppState
+import de.vincentsberger.iptvplayer.shared.DownloadInfo
 import de.vincentsberger.iptvplayer.shared.Screen
 import de.vincentsberger.iptvplayer.shared.data.EpisodeDetail
 import de.vincentsberger.iptvplayer.shared.data.Item
+import de.vincentsberger.iptvplayer.shared.downloadStatus
 import de.vincentsberger.iptvplayer.shared.episodeMeta
 import de.vincentsberger.iptvplayer.shared.nextUpPosition
 import de.vincentsberger.iptvplayer.shared.watchedActions
@@ -243,6 +246,7 @@ private fun FavoriteButton(app: AppState, item: Item) {
 private fun MovieDetail(app: AppState, movie: Item, primary: FocusRequester) {
     val info = app.mediaInfoFor(movie)
     val resumeAt = app.resumePositionOf(movie)
+    var downloadMessage by remember(movie.url) { mutableStateOf<String?>(null) }
     Backdrop(backdropImage(info?.backdrop, movie.logo))
     Column(Modifier.padding(horizontal = 36.dp).padding(top = 24.dp, bottom = 36.dp)) {
         Kicker("Film")
@@ -255,7 +259,9 @@ private fun MovieDetail(app: AppState, movie: Item, primary: FocusRequester) {
             PrimaryButton(playLabel(resumeAt), Icons.Rounded.PlayArrow, Modifier.focusRequester(primary)) { app.play(listOf(movie), 0) }
             if (resumeAt > 0) SecondaryButton("Von vorn", Icons.Rounded.Replay) { app.play(listOf(movie), 0, fromStart = true) }
             FavoriteButton(app, movie)
+            MovieDownloadButton(app, movie) { downloadMessage = it }
         }
+        downloadMessage?.let { Text(it, color = Muted, fontSize = 14.sp, modifier = Modifier.padding(top = 10.dp)) }
         info?.plot?.let { Text(it, color = TextColor, fontSize = 16.sp, lineHeight = 24.sp, modifier = Modifier.padding(top = 24.dp)) }
         info?.director?.let { Credit("Regie", it) }
         info?.cast?.takeIf { it.isNotEmpty() }?.let { Credit("Besetzung", it.take(MAX_CAST).joinToString(", ")) }
@@ -279,6 +285,8 @@ private fun SeriesDetail(app: AppState, series: Item, primary: FocusRequester) {
     val seasons = app.seasons
     var seasonIndex by remember(series.id) { mutableIntStateOf(0) }
     var jumped by remember(series.id) { mutableStateOf(false) }
+    var downloadMessage by remember(series.id) { mutableStateOf<String?>(null) }
+    val downloads = LocalDownloads.current
     val season = seasons.getOrNull(seasonIndex)
     val last = app.lastEpisodeOf(series)
     // Der Hauptknopf erscheint erst mit den Staffeln – dann bekommt er den Fokus.
@@ -309,7 +317,9 @@ private fun SeriesDetail(app: AppState, series: Item, primary: FocusRequester) {
                 }
             }
             FavoriteButton(app, series)
+            if (season != null) SeasonDownloadButton(season) { downloadMessage = it }
         }
+        downloadMessage?.let { Text(it, color = Muted, fontSize = 14.sp, modifier = Modifier.padding(top = 10.dp)) }
     }
     when {
         app.seasonsLoading -> Box(Modifier.fillMaxWidth().height(160.dp)) { Loading("Folgen werden geladen …") }
@@ -320,9 +330,12 @@ private fun SeriesDetail(app: AppState, series: Item, primary: FocusRequester) {
             Box(Modifier.padding(horizontal = 36.dp, vertical = 20.dp)) { SeasonPicker(seasons, seasonIndex) { seasonIndex = it } }
             Column(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 season.episodes.forEachIndexed { i, ep ->
-                    val actions = watchedActions(app, seasons, ep).map { ContextMenuItem(it.label, it.run) }
+                    val actions = watchedActions(app, seasons, ep).map { ContextMenuItem(it.label, it.run) } +
+                        listOfNotNull(episodeDownloadAction(downloads, ep)?.let { (label, run) -> ContextMenuItem(label, run) })
                     WithContextMenu(actions) {
-                        EpisodeRow(i + 1, ep, app.episodeDetail(ep), app.progressOf(ep), app.isWatched(ep)) { app.open(season.episodes, i) }
+                        EpisodeRow(i + 1, ep, app.episodeDetail(ep), app.progressOf(ep), app.isWatched(ep), downloads.infoFor(ep.url)) {
+                            app.open(season.episodes, i)
+                        }
                     }
                 }
             }
@@ -332,7 +345,7 @@ private fun SeriesDetail(app: AppState, series: Item, primary: FocusRequester) {
 
 /** Eine Folge: Bild (mit Fortschritt bzw. Haken) links, rechts Nummer + Titel, Dauer/Restzeit/„Gesehen“ und Handlung. */
 @Composable
-private fun EpisodeRow(number: Int, episode: Item, detail: EpisodeDetail?, progress: Float, watched: Boolean, onPlay: () -> Unit) {
+private fun EpisodeRow(number: Int, episode: Item, detail: EpisodeDetail?, progress: Float, watched: Boolean, download: DownloadInfo?, onPlay: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     Row(
@@ -355,6 +368,7 @@ private fun EpisodeRow(number: Int, episode: Item, detail: EpisodeDetail?, progr
         Column(Modifier.padding(start = 18.dp).weight(1f)) {
             Text(episode.name, color = TextColor, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             episodeMeta(detail?.durationSecs, progress, watched)?.let { Text(it, color = Muted, fontSize = 14.sp, modifier = Modifier.padding(top = 2.dp)) }
+            download?.let { Text(downloadStatus(it), color = if (it.state == DownloadInfo.State.FAILED) Danger else Muted, fontSize = 13.sp) }
             detail?.plot?.let {
                 Text(it, color = Muted, fontSize = 14.sp, lineHeight = 20.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 6.dp))

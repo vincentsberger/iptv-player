@@ -65,6 +65,7 @@ der bisherige Download-Link funktioniert weiter.
 **Am PC (Windows/Linux)**
 - Gleiche Daten und Logik, Oberfläche für Maus und Tastatur, Wiedergabe über VLC
 - Live TV komplett per Tastatur, Ton-Verzögerung für Lippensynchronität
+- Downloads laden, solange die App offen ist, und machen nach einer Unterbrechung dort weiter, wo sie waren
 
 **Auf dem iPhone (Vorabversion)**
 - Gleiche Daten und Logik mit Touch-Oberfläche: Live TV, Filme und Serien, Startseite, mehrere Anbieter

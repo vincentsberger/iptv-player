@@ -120,7 +120,7 @@ internal fun HomeRowSettings(app: AppState) {
         SecondaryButton("Zurücksetzen") { app.resetHomeRows() }
     }
     Text("Leere Reihen erscheinen nicht.", color = Muted, fontSize = 14.sp)
-    val rows = app.homeRowOrder.filterNot { it == HomeRow.OFFLINE }
+    val rows = app.homeRowOrder
     rows.forEachIndexed { i, row ->
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Checkbox(row !in app.hiddenHomeRows, { app.toggleHomeRow(row) }, colors = CheckboxDefaults.colors(checkedColor = Signal, checkmarkColor = OnSignal))

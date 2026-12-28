@@ -100,7 +100,7 @@ enum class Tab(val title: String) {
     MOVIES("Filme"),
     SERIES("Serien"),
     FAVORITES("Favoriten"),
-    /** Heruntergeladene Filme und Folgen – nur in der TV-App. */
+    /** Heruntergeladene Filme und Folgen. */
     DOWNLOADS("Downloads"),
     SETTINGS("Einstellungen"),
 }

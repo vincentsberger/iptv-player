@@ -22,6 +22,15 @@ object Bandwidth {
         if (wait > 0) Thread.sleep(wait)
     }
 
+    /** Wie [await] für Downloads: Sie warten zusätzlich, solange die Wiedergabe das Limit braucht. */
+    fun awaitDownload(bytes: Int) {
+        while (true) {
+            val grant = synchronized(bucket) { bucket.reserve(bytes, TokenBucket.Priority.DOWNLOAD, System.nanoTime() / NANOS_PER_MS) }
+            if (grant.waitMs > 0) Thread.sleep(grant.waitMs)
+            if (grant.booked) return
+        }
+    }
+
     /** Adresse über den Zwischenserver; startet ihn beim ersten Bedarf. */
     @Synchronized
     fun proxyUrl(original: String): String = (proxy ?: ThrottlingProxy(USER_AGENT, ::await).also { it.start(); proxy = it }).urlFor(original)

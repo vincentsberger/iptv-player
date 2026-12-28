@@ -52,7 +52,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 /**
- * Seitenleiste (Entwurf „Seitenleiste“): Bereiche mit Tastenkürzel „Strg 1–7“, unten der Anbieter mit Abo. Schmales
+ * Seitenleiste (Entwurf „Seitenleiste“): Bereiche mit Tastenkürzel „Strg 1–8“, unten der Anbieter mit Abo. Schmales
  * Fenster: nur Symbole (64 dp) statt umbrechender Beschriftungen.
  */
 @Composable
@@ -65,7 +65,6 @@ internal fun Sidebar(app: AppState) {
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             SidebarHeader(compact)
-            // Downloads gibt es nur in der TV-App (am PC streamt man ohnehin).
             desktopTabs.forEachIndexed { i, t ->
                 if (t == Tab.SETTINGS) Spacer(Modifier.weight(1f))
                 SidebarItem(t.title, t.icon(), "Strg ${i + 1}", t == app.tab, compact) { app.selectTab(t) }

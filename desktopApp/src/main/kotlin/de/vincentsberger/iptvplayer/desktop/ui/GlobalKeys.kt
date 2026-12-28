@@ -18,13 +18,13 @@ internal sealed interface GlobalAction {
     data class SelectTab(val tab: Tab) : GlobalAction
 }
 
-/** Bereiche der Seitenleiste in der Reihenfolge von „Strg 1–7“ (Downloads gibt es am PC nicht). */
-internal val desktopTabs: List<Tab> = Tab.entries.filter { it != Tab.DOWNLOADS }
+/** Bereiche der Seitenleiste in der Reihenfolge von „Strg 1–8“. */
+internal val desktopTabs: List<Tab> = Tab.entries
 
 /**
  * Tasten, die das Fenster abfängt (Main.kt) – sie wirken auch, wenn kein Element den Tastaturfokus hat. `null` = Taste
  * gehört den Bildschirmen. Detail-Fenster: Esc, Rücktaste und Alt+← schließen (dort gibt es keine Textfelder);
- * Startseite und Detail-Fenster: Strg 1–7 und Strg+F. Der Player regelt seine Tasten selbst.
+ * Startseite und Detail-Fenster: Strg 1–8 und Strg+F. Der Player regelt seine Tasten selbst.
  */
 internal fun globalActionFor(screen: Screen, key: Key, ctrl: Boolean, alt: Boolean, fullscreen: Boolean, playerOverlayOpen: Boolean = false): GlobalAction? {
     // Offenes Raster/Statistik im Player: Esc schließt erst das, das nächste Esc verlässt das Vollbild.
@@ -71,7 +71,7 @@ internal class ShortcutGroup(val title: String, val keys: List<Pair<String, Stri
 internal val shortcutHelp = listOf(
     ShortcutGroup(
         "Überall",
-        listOf("Strg 1–7" to "Bereich wechseln", "Strg F" to "Suche", "Esc" to "zurück (Film, Serie)", "Alt ←" to "zurück (Film, Serie)"),
+        listOf("Strg 1–8" to "Bereich wechseln", "Strg F" to "Suche", "Esc" to "zurück (Film, Serie)", "Alt ←" to "zurück (Film, Serie)"),
     ),
     ShortcutGroup(
         "Live-TV-Liste",

@@ -85,6 +85,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.vincentsberger.iptvplayer.shared.AppState
 import de.vincentsberger.iptvplayer.shared.channelNumberOf
+import de.vincentsberger.iptvplayer.shared.Tab
 import de.vincentsberger.iptvplayer.shared.data.Category
 import de.vincentsberger.iptvplayer.shared.data.EpgEntry
 import de.vincentsberger.iptvplayer.shared.data.Item
@@ -113,7 +114,7 @@ internal fun LiveScreen(app: AppState) {
     // Laden → Inhalt blendet weich über; der Platzhalter hat schon die Form der Senderliste.
     Crossfade(state.loading, animationSpec = tween(LOAD_FADE_MS), label = "live-loading") { loading -> when {
         loading -> LiveSkeleton()
-        state.error != null -> ErrorView(state.error.orEmpty()) { app.reloadAll() }
+        state.error != null -> ErrorView(state.error.orEmpty(), onDownloads = { app.selectTab(Tab.DOWNLOADS) }) { app.reloadAll() }
         else -> {
             val all = app.liveChannels
             var filter by rememberSaveable { mutableStateOf("") }

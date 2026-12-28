@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CloudOff
+import androidx.compose.material.icons.rounded.DownloadForOffline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +24,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import de.vincentsberger.iptvplayer.desktop.download.LocalDownloads
 
 /** Fortschritt als gerader Balken – kein Verlauf, keine Kapsel. */
 @Composable
@@ -40,12 +42,16 @@ fun Loading(text: String) {
 }
 
 @Composable
-fun ErrorView(message: String, onRetry: () -> Unit) {
+fun ErrorView(message: String, onDownloads: (() -> Unit)? = null, onRetry: () -> Unit) {
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Icon(Icons.Rounded.CloudOff, null, tint = Danger, modifier = Modifier.padding(bottom = 16.dp).size(44.dp))
         Headline("Das hat nicht geklappt", 28.sp)
         Text(message, color = Muted, modifier = Modifier.padding(top = 8.dp, bottom = 20.dp))
         PrimaryButton("Erneut versuchen", onClick = onRetry)
+        // Ohne Internet: Heruntergeladenes läuft trotzdem.
+        if (onDownloads != null && LocalDownloads.current.doneItems().isNotEmpty()) {
+            SecondaryButton("Zu den Downloads", Icons.Rounded.DownloadForOffline, modifier = Modifier.padding(top = 10.dp), onClick = onDownloads)
+        }
     }
 }
 
