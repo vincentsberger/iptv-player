@@ -3,10 +3,13 @@ package de.vincentsberger.iptvplayer.desktop.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
@@ -17,15 +20,20 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import de.vincentsberger.iptvplayer.desktop.update.DebUpdater
+import de.vincentsberger.iptvplayer.desktop.update.UpdateStep
 import de.vincentsberger.iptvplayer.shared.AppState
 import de.vincentsberger.iptvplayer.shared.DeviceNotes
+import de.vincentsberger.iptvplayer.shared.LatestRelease
 import de.vincentsberger.iptvplayer.shared.UpdatePlatform
 import kotlinx.coroutines.launch
+import java.io.File
 
 /** Laufende Version (aus dem Build) – leer beim Entwickeln ohne Paket. */
 internal val appVersion: String get() = System.getProperty("iptvplayer.version").orEmpty()
@@ -38,12 +46,54 @@ internal val isStoreBuild: Boolean get() = System.getProperty("iptvplayer.store"
 
 internal const val STORE_UPDATES_TEXT = "Updates kommen über den Microsoft Store."
 
-/** Download-Seite im Browser öffnen (am PC installiert man das neue Paket selbst). */
+/** Seite im Browser öffnen. */
 internal fun openInBrowser(url: String) {
     runCatching { java.awt.Desktop.getDesktop().browse(java.net.URI(url)) }
 }
 
-/** Updates am PC: nur Hinweis und Link – installieren übernimmt das Paket (Windows-Installer bzw. .deb). */
+/** Selbst-Update der laufenden App (Main.kt); Standard ohne – dann führt der Hinweis zur Download-Seite. */
+internal val LocalUpdater = staticCompositionLocalOf { DebUpdater(appPath = null, dir = File("")) }
+
+/** Beendet die App ordentlich und startet sie neu (Main.kt) – nach einem Update. */
+internal val LocalRestart = staticCompositionLocalOf<() -> Unit> { {} }
+
+/**
+ * Knopf zum Update: unter Linux (App aus dem .deb) gleich installieren – mit Fortschritt, Passwortabfrage des Systems und
+ * Neustart –, sonst die Download-Seite öffnen (Windows-Installer, entpackte App).
+ */
+@Composable
+internal fun UpdateAction(release: LatestRelease) {
+    val updater = LocalUpdater.current
+    if (!updater.canInstall(release)) {
+        PrimaryButton("Download-Seite öffnen", Icons.Rounded.SystemUpdate) { openInBrowser(release.pageUrl) }
+        return
+    }
+    when (val step = updater.step) {
+        is UpdateStep.Loading -> Column(Modifier.width(260.dp).testTag("update:loading")) {
+            Text("Wird geladen · ${(step.progress * 100).toInt()} %", color = Muted, fontSize = 14.sp)
+            ProgressBar(step.progress, Modifier.fillMaxWidth().padding(top = 6.dp))
+        }
+        UpdateStep.Installing -> Text("Wird installiert – bitte mit deinem Passwort bestätigen.", color = Muted, fontSize = 14.sp)
+        is UpdateStep.Installed -> PrimaryButton("Neu starten", Icons.Rounded.RestartAlt, onClick = LocalRestart.current)
+        UpdateStep.Idle -> PrimaryButton("Jetzt installieren", Icons.Rounded.SystemUpdate) { updater.install(release) }
+        is UpdateStep.Failed -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(step.message, color = Danger, fontSize = 14.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                PrimaryButton("Erneut versuchen", Icons.Rounded.Refresh) { updater.install(release) }
+                SecondaryButton("Download-Seite öffnen") { openInBrowser(release.pageUrl) }
+            }
+        }
+    }
+}
+
+/** „Version 2.9.0 ist verfügbar.“ bzw. „… ist installiert.“, sobald nur noch der Neustart fehlt. */
+@Composable
+private fun updateTitle(release: LatestRelease): String {
+    val installed = LocalUpdater.current.step as? UpdateStep.Installed
+    return if (installed?.version == release.version) "Version ${release.version} ist installiert." else "Version ${release.version} ist verfügbar."
+}
+
+/** Updates am PC: Hinweis, Vorschau und [UpdateAction]. */
 @Composable
 internal fun UpdateSettings(app: AppState) {
     val scope = rememberCoroutineScope()
@@ -56,9 +106,9 @@ internal fun UpdateSettings(app: AppState) {
         }
         val update = app.availableUpdate
         if (update != null) {
-            Text("Version ${update.version} ist verfügbar.", color = TextColor)
+            Text(updateTitle(update), color = TextColor)
             update.notes?.let { UpdatePreview(it) }
-            PrimaryButton("Download-Seite öffnen", Icons.Rounded.SystemUpdate) { openInBrowser(update.pageUrl) }
+            UpdateAction(update)
         } else {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 SecondaryButton(if (checking) "Wird geprüft …" else "Nach Updates suchen", Icons.Rounded.Refresh) {
@@ -81,14 +131,14 @@ internal fun UpdateSettings(app: AppState) {
 
 /** Neue Version: eigene Fläche mit Symbol in Bernstein und Hauptknopf (Muster TV `StartScreen`). */
 @Composable
-internal fun UpdateHint(version: String, onOpen: () -> Unit) {
+internal fun UpdateHint(release: LatestRelease) {
     Row(
         Modifier.padding(start = 40.dp, end = 40.dp, bottom = 14.dp).panel().padding(horizontal = 22.dp, vertical = 14.dp).testTag("update-hint"),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Icon(Icons.Rounded.SystemUpdate, null, tint = Signal, modifier = Modifier.size(26.dp))
-        Text("Version $version ist verfügbar.", fontSize = 17.sp, modifier = Modifier.weight(1f, fill = false))
-        PrimaryButton("Download-Seite öffnen", onClick = onOpen)
+        Text(updateTitle(release), fontSize = 17.sp, modifier = Modifier.weight(1f, fill = false))
+        UpdateAction(release)
     }
 }
 

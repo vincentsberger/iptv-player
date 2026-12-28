@@ -26,6 +26,17 @@ class UpdatesTest {
         assertNull(Updates.parse("kein json"))
     }
 
+    /** Die PC-App installiert nur mit Prüfsumme selbst – unbrauchbare Angaben zählen als „keine“. */
+    @Test
+    fun debChecksumComesFromTheAsset() {
+        fun sha(digest: String) = Updates.parse("""{"tag_name":"v1.4.0","assets":[
+            {"name":"vistoplayer_1.4.0-1_amd64.deb","browser_download_url":"https://example.org/a.deb","digest":"$digest"}]}""")?.debSha256
+        assertEquals("ab".repeat(32), sha("sha256:" + "AB".repeat(32)))
+        assertNull(sha("sha256:kurz"))
+        assertNull(sha("md5:" + "ab".repeat(32)))
+        assertNull(Updates.parse(release)?.debSha256)
+    }
+
     /** Release 1.8.0 hat nur das iPhone neu gebaut – APK, .deb und .msi stammen unverändert aus 1.7.0. */
     private val iosOnlyRelease = """{"tag_name":"v1.8.0","html_url":"https://example.org/v1.8.0","assets":[
         {"name":"IPTV-Player.apk","browser_download_url":"https://example.org/fixed.apk"},

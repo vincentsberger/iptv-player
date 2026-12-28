@@ -133,7 +133,7 @@ bewusst weggelassen, wird es ➖ mit Grund.
 
 | Funktion | TV | PC | iPhone | Notiz |
 |---|:-:|:-:|:-:|---|
-| Updates aus der App | ✅ | 🟡 | ➖ | TV auch auf Fire OS 5/6 (Android < 7) · PC: prüft und öffnet die Download-Seite, Store-Fassung über den Store · iPhone: Sideloading |
+| Updates aus der App | ✅ | 🟡 | ➖ | TV auch auf Fire OS 5/6 (Android < 7) · PC: Linux (.deb) lädt, prüft und installiert über die Paketverwaltung (Passwortabfrage des Systems); Windows öffnet die Download-Seite, Store-Fassung über den Store · iPhone: Sideloading |
 | Update-Vorschau („Das ist neu“) | ✅ | ✅ | ➖ | Punkte der angebotenen Version fürs eigene Gerät, aus dem Release-Text · iPhone aktualisiert sich nicht selbst |
 | „Was ist neu“ nach dem Update | ✅ | ✅ | ✅ | einmal, nur fürs eigene Gerät, übersprungene Versionen zusammengefasst · nur Fehlerbehebungen: kurzer Hinweis · Quelle `CHANGELOG.md` (in der App) |
 | Versionsverlauf | ✅ | ✅ | ✅ | TV: Einstellungen → Über (auch in Store-Fassungen) · PC: Einstellungen → Neuigkeiten · iPhone: Einstellungen → Über |

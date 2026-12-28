@@ -109,6 +109,8 @@ Paket `vistoplayer_*_amd64.deb` aus dem [neuesten Release](https://github.com/vi
 sudo apt install vlc ./vistoplayer_*_amd64.deb
 ```
 
+Neue Versionen installiert die App danach selbst: *Jetzt installieren* wählen, Passwort des Rechners eingeben, neu starten.
+
 Umstieg von einer Version vor 2.6.2 (Paket hieß `freeiptvplayer`): einmal `sudo apt remove freeiptvplayer` –
 Anmeldung und Einstellungen bleiben erhalten.
 
