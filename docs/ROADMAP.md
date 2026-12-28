@@ -47,6 +47,8 @@ Reihenfolge und Begründung: [Feature-Review](ideen/2026-11-28-feature-review.md
 
 Noch nicht entschieden. Größere Vorhaben warten auf Bedarf (Rückmeldung gern per Issue).
 
+- **Web-App** (Web) – VistoPlayer im Browser über eine kleine Brücke im eigenen Netz, die Formate passend macht.
+  → [Konzept](superpowers/specs/2026-12-28-web-app-design.md)
 - **Live-TV pausieren und zurückspulen** (TV · PC) – ein Zwischenspeicher für den laufenden Sender.
 - **Bild-in-Bild** (TV · PC · iPhone) – Sender in einem kleinen Fenster weiterlaufen lassen.
 - **Aufnahme** (TV · PC) – Sendungen aus dem Programm aufnehmen und später ansehen.
