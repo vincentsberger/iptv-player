@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.DownloadForOffline
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LiveTv
 import androidx.compose.material.icons.rounded.Movie
@@ -39,12 +40,12 @@ internal fun Tab.icon(): ImageVector = when (this) {
     Tab.SERIES -> Icons.Rounded.VideoLibrary
     Tab.FAVORITES -> Icons.Rounded.Star
     Tab.SETTINGS -> Icons.Rounded.Settings
-    Tab.DOWNLOADS -> Icons.Rounded.Settings // gibt es am PC nicht (siehe Sidebar)
+    Tab.DOWNLOADS -> Icons.Rounded.DownloadForOffline
 }
 
 @Composable
 fun HomeScreen(app: AppState) {
-    // Strg 1–7 und Strg+F fängt das Fenster ab (Main.kt, globalActionFor) – sie wirken auch ohne Tastaturfokus.
+    // Strg 1–8 und Strg+F fängt das Fenster ab (Main.kt, globalActionFor) – sie wirken auch ohne Tastaturfokus.
     BoxWithConstraints(Modifier.fillMaxSize()) {
         DepthBackground()
         CompositionLocalProvider(LocalCompact provides (maxWidth < 1280.dp)) {
@@ -71,7 +72,7 @@ fun HomeScreen(app: AppState) {
                                 Tab.HOME -> StartScreen(app)
                                 Tab.SEARCH -> SearchScreen(app)
                                 Tab.SETTINGS -> SettingsScreen(app)
-                                Tab.DOWNLOADS -> Unit
+                                Tab.DOWNLOADS -> DownloadsScreen(app)
                             }
                         }
                     }

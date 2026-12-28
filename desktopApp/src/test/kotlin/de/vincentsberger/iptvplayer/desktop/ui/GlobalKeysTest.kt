@@ -51,11 +51,11 @@ class GlobalKeysTest {
     }
 
     @Test
-    fun ctrlDigitsSelectTabsWithoutDownloads() {
+    fun ctrlDigitsSelectTabs() {
         assertEquals(GlobalAction.SelectTab(Tab.HOME), action(Screen.Home, Key.One, ctrl = true))
         assertEquals(GlobalAction.SelectTab(Tab.SEARCH), action(Screen.Home, Key.Two, ctrl = true))
-        assertEquals(GlobalAction.SelectTab(Tab.SETTINGS), action(Screen.Home, Key.NumPad7, ctrl = true))
-        assertNull(action(Screen.Home, Key.Eight, ctrl = true), "Downloads gibt es am PC nicht")
+        assertEquals(GlobalAction.SelectTab(Tab.DOWNLOADS), action(Screen.Home, Key.NumPad7, ctrl = true))
+        assertEquals(GlobalAction.SelectTab(Tab.SETTINGS), action(Screen.Home, Key.Eight, ctrl = true))
         assertNull(action(Screen.Home, Key.One), "ohne Strg: Ziffer bleibt für Eingaben frei")
         assertNull(action(Screen.Player(listOf(movie), 0), Key.One, ctrl = true), "im Player keine Bereiche")
     }

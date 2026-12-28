@@ -114,6 +114,9 @@ internal fun PlaybackSettings(app: AppState) {
         app.compatibleVideo,
     ) { app.compatibleVideo = it }
     BandwidthChoice(app)
+    SettingSwitch(
+        "Downloads pausieren, während du schaust", "Nötig, wenn dein Anbieter nur eine Verbindung gleichzeitig erlaubt.", app.pauseDownloadsWhilePlaying,
+    ) { app.pauseDownloadsWhilePlaying = it }
     Rule(Modifier.padding(vertical = 10.dp))
     // Löschen ohne Rückfrage, dafür eine Weile „Rückgängig“ – der alte Stand bleibt so lange im Speicher.
     var undo by remember { mutableStateOf<List<HistoryEntry>?>(null) }

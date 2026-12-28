@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.unit.dp
 import de.vincentsberger.iptvplayer.shared.AppState
 import de.vincentsberger.iptvplayer.shared.applyBrowseOptions
+import de.vincentsberger.iptvplayer.shared.Tab
 import de.vincentsberger.iptvplayer.shared.data.Section
 import de.vincentsberger.iptvplayer.shared.data.splitCategoryName
 import de.vincentsberger.iptvplayer.shared.data.stableKeys
@@ -58,7 +59,7 @@ internal fun BrowseScreen(app: AppState, section: Section) {
     val state = app.section(section)
     Crossfade(state.loading, animationSpec = tween(LOAD_FADE_MS), label = "browse-loading") { loading -> when {
         loading -> GridSkeleton()
-        state.error != null -> ErrorView(state.error.orEmpty()) { app.reloadAll() }
+        state.error != null -> ErrorView(state.error.orEmpty(), onDownloads = { app.selectTab(Tab.DOWNLOADS) }) { app.reloadAll() }
         state.items.isEmpty() -> EmptyView("Keine ${section.title}", "Dein Anbieter stellt hier keine Inhalte bereit.", sectionIcon(section))
         else -> {
             val hasContinue = app.continueWatching(section).isNotEmpty()

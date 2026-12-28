@@ -38,6 +38,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import de.vincentsberger.iptvplayer.desktop.download.LocalDownloads
 import de.vincentsberger.iptvplayer.shared.AppState
 import de.vincentsberger.iptvplayer.shared.HomeRow
 import de.vincentsberger.iptvplayer.shared.Tab
@@ -95,15 +96,16 @@ private fun ChooseCategoriesCard(app: AppState) {
 private fun StartScreenContent(app: AppState) {
     val hour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
     // Reihen mit optionalem „Alle anzeigen“ (Neu-Reihen öffnen Filme/Serien mit „Neu (7 Tage)“).
-    // Reihenfolge und Auswahl aus den Einstellungen („Startseite“); Downloads gibt es am PC nicht.
+    // Reihenfolge und Auswahl aus den Einstellungen („Startseite“).
     val resume = app.continueWatchingAll
+    val downloads = LocalDownloads.current
     val rows: List<Triple<String, List<Item>, (() -> Unit)?>> = app.homeRows.mapNotNull { row ->
         when (row) {
             HomeRow.CONTINUE -> Triple(row.title, resume.map { it.item }, null)
             HomeRow.NEW_MOVIES -> if (app.supportsDashboard) Triple(row.title, app.newMovies.take(NEW_ROW_LIMIT), { app.showNewInBrowse(Section.MOVIES) }) else null
             HomeRow.NEW_EPISODES -> if (app.supportsDashboard) Triple(row.title, app.newEpisodes.take(NEW_ROW_LIMIT), { app.showNewInBrowse(Section.SERIES) }) else null
             HomeRow.RECENT_CHANNELS -> Triple(row.title, app.recentChannels, null)
-            HomeRow.OFFLINE -> null
+            HomeRow.OFFLINE -> Triple(row.title, downloads.doneItems(), { app.selectTab(Tab.DOWNLOADS) })
             HomeRow.FAVORITE_LIVE -> Triple(row.title, app.favoriteItems(Section.LIVE), null)
             HomeRow.FAVORITE_MOVIES -> Triple(row.title, app.favoriteItems(Section.MOVIES), null)
             HomeRow.FAVORITE_SERIES -> Triple(row.title, app.favoriteItems(Section.SERIES), null)

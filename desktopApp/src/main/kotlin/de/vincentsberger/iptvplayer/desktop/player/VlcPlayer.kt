@@ -81,7 +81,7 @@ object VlcSetup {
  *   eigenen Overlay-Fenster darüber (PlayerScreen). Bei 1080p50 ~10 % statt ~200 % CPU.
  * - [native] = false (kompatibel): jedes Bild kommt als [frame] ([ImageBitmap]) und Compose zeichnet es selbst.
  */
-class VlcPlayer(val native: Boolean = false) : PlaybackEngine {
+class VlcPlayer(val native: Boolean = false, private val localFile: (String) -> File? = { null }) : PlaybackEngine {
     var frame by mutableStateOf<ImageBitmap?>(null); private set
 
     /** Zeichenfläche der nativen Ausgabe (null im kompatiblen Modus); die Oberfläche bettet sie per SwingPanel ein. */
@@ -363,7 +363,9 @@ class VlcPlayer(val native: Boolean = false) : PlaybackEngine {
     }
 
     private fun startMedia(original: String, startMs: Long) {
-        val (url, options, viaProxy) = vlcSource(original, section, Bandwidth.limitMbps, startMs, Bandwidth::proxyUrl)
+        // Heruntergeladenes läuft von der Platte: kein Netz, keine Drossel.
+        val local = localFile(original)?.absolutePath
+        val (url, options, viaProxy) = vlcSource(local ?: original, section, if (local != null) 0 else Bandwidth.limitMbps, startMs, Bandwidth::proxyUrl)
         throttled = viaProxy
         player.media().play(url, *options.toTypedArray())
     }

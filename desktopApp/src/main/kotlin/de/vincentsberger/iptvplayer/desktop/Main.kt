@@ -1,6 +1,8 @@
 package de.vincentsberger.iptvplayer.desktop
 
 import kotlinx.coroutines.Dispatchers
+import de.vincentsberger.iptvplayer.desktop.download.DesktopDownloads
+import de.vincentsberger.iptvplayer.desktop.download.LocalDownloads
 import de.vincentsberger.iptvplayer.desktop.player.Bandwidth
 import de.vincentsberger.iptvplayer.desktop.player.initNativeVideoThreads
 import de.vincentsberger.iptvplayer.desktop.ui.LocalMainWindow
@@ -83,6 +85,13 @@ internal fun windowTitle(playing: String?): String = playing?.takeIf { it.isNotB
 
 private fun Rectangle.toBounds() = Bounds(x, y, width, height)
 
+private fun createAppState(kv: FileKeyValueStore) =
+    AppState(Storage(kv), playlistCache = FilePlaylistCache::forAccount, prewarm = Dispatchers.Default).also {
+        // Frühere Einstellungen übernehmen: Schalter „neueste zuerst“ in die Leiste, Farbthema bestehender Installationen.
+        it.adoptNewestFirst()
+        it.adoptThemeDefault()
+    }
+
 @OptIn(ExperimentalComposeUiApi::class) // onPointerEvent: Zurück-Taste der Maus
 fun main() {
     // Linux: Xlib vor dem ersten AWT-Aufruf threadfest machen – VLC zeichnet nativ aus eigenen Threads in unser Fenster.
@@ -91,11 +100,8 @@ fun main() {
         val kv = remember { FileKeyValueStore() }
         val memory = remember { screenMemory(WindowPrefs(kv)) }
         val windowState = rememberWindowState(memory.start)
-        val app = remember {
-            // Frühere Einstellungen übernehmen: Schalter „neueste zuerst“ in die Leiste, Farbthema bestehender Installationen.
-            AppState(Storage(kv), playlistCache = FilePlaylistCache::forAccount, prewarm = Dispatchers.Default)
-                .also { it.adoptNewestFirst(); it.adoptThemeDefault() }
-        }
+        val app = remember { createAppState(kv) }
+        val downloads = remember { DesktopDownloads(DesktopDownloads.defaultDir(), kv).also { it.resumeOpen() } }
         val fullscreen = remember { FullscreenController(windowState) }
         val keyboard = remember { KeyboardState() }
         var playing by remember { mutableStateOf<String?>(null) }
@@ -105,7 +111,7 @@ fun main() {
         Window(
             onCloseRequest = {
                 memory.save(maximized = windowState.placement == WindowPlacement.Maximized)
-                app.close(); Bandwidth.stop(); exitApplication()
+                downloads.close(); app.close(); Bandwidth.stop(); exitApplication()
             },
             title = windowTitle(playing),
             state = windowState,
@@ -125,6 +131,7 @@ fun main() {
             LaunchedEffect(active) { if (!active) keyboard.ctrlHeld = false }
             CompositionLocalProvider(
                 LocalKeyboard provides keyboard, LocalMainWindow provides window, LocalWindowRebuild provides fullscreen.beforeRebuild,
+                LocalDownloads provides downloads,
             ) { AppTheme(palette) {
                 Box(
                     Modifier.fillMaxSize()

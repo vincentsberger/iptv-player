@@ -168,7 +168,7 @@ class FileKeyValueStore(
             ?: File(System.getProperty("user.home"), ".freeiptvplayer")
 
         /** Rechte 600 bzw. 700 auf POSIX-Systemen; unter Windows ohne Wirkung (dort schützt DPAPI). */
-        internal fun restrictToOwner(f: File, directory: Boolean) {
+        fun restrictToOwner(f: File, directory: Boolean) {
             try {
                 Files.setPosixFilePermissions(f.toPath(), PosixFilePermissions.fromString(if (directory) "rwx------" else "rw-------"))
             } catch (e: UnsupportedOperationException) {
