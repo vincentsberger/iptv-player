@@ -52,6 +52,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import de.vincentsberger.iptvplayer.desktop.ui.GlobalAction
 import de.vincentsberger.iptvplayer.desktop.ui.KeyboardState
 import de.vincentsberger.iptvplayer.desktop.ui.LocalKeyboard
+import de.vincentsberger.iptvplayer.desktop.ui.LocalRestart
+import de.vincentsberger.iptvplayer.desktop.ui.LocalUpdater
+import de.vincentsberger.iptvplayer.desktop.update.DebUpdater
 import de.vincentsberger.iptvplayer.desktop.ui.globalActionFor
 import de.vincentsberger.iptvplayer.desktop.ui.detailItemOf
 import de.vincentsberger.iptvplayer.shared.Tab
@@ -99,14 +102,15 @@ fun main() {
         val fullscreen = remember { FullscreenController(windowState) }
         val keyboard = remember { KeyboardState() }
         var playing by remember { mutableStateOf<String?>(null) }
-        LaunchedEffect(windowState) { snapshotFlow { windowState.floatingBounds() }.collect(memory::track) }
+        TrackBounds(windowState, memory)
         // „Bandbreite begrenzen“ gilt ab dem nächsten Lesen (Zwischenserver) bzw. ab dem nächsten Titel (Wechsel Aus ↔ an).
         LaunchedEffect(app.bandwidthLimitMbps) { Bandwidth.setLimitMbps(app.bandwidthLimitMbps) }
+        val updater = remember { DebUpdater.forThisApp().also { it.detect() } }
+        val quit: () -> Unit = { shutDown(app, memory, windowState); exitApplication() }
+        // Erst alles speichern, dann die neue Version starten – beide lesen dieselben Daten.
+        val restart: () -> Unit = { quit(); DebUpdater.packagedAppPath?.let(DebUpdater::launchAgain) }
         Window(
-            onCloseRequest = {
-                memory.save(maximized = windowState.placement == WindowPlacement.Maximized)
-                app.close(); Bandwidth.stop(); exitApplication()
-            },
+            onCloseRequest = quit,
             title = windowTitle(playing),
             state = windowState,
             // Fensterweite Tasten (globalActionFor) wirken auch, wenn kein Element den Tastaturfokus hat – z. B. Esc nach dem
@@ -125,6 +129,7 @@ fun main() {
             LaunchedEffect(active) { if (!active) keyboard.ctrlHeld = false }
             CompositionLocalProvider(
                 LocalKeyboard provides keyboard, LocalMainWindow provides window, LocalWindowRebuild provides fullscreen.beforeRebuild,
+                LocalUpdater provides updater, LocalRestart provides restart,
             ) { AppTheme(palette) {
                 Box(
                     Modifier.fillMaxSize()
@@ -151,6 +156,18 @@ fun main() {
             } }
         }
     }
+}
+
+@Composable
+private fun TrackBounds(state: WindowState, memory: WindowMemory) {
+    LaunchedEffect(state) { snapshotFlow { state.floatingBounds() }.collect(memory::track) }
+}
+
+/** Schließt die App: Fensterlage merken, Laden und Zwischenserver beenden. */
+private fun shutDown(app: AppState, memory: WindowMemory, state: WindowState) {
+    memory.save(maximized = state.placement == WindowPlacement.Maximized)
+    app.close()
+    Bandwidth.stop()
 }
 
 /** Arbeitsbereich (ohne Taskleiste) und alle Bildschirme vom System. */

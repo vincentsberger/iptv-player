@@ -126,7 +126,7 @@ private fun StartScreenContent(app: AppState) {
             item(key = "update") {
                 val update = app.availableUpdate?.takeUnless { isStoreBuild }
                 AnimatedVisibility(update != null, enter = fadeIn(tween(STATE_MS)), exit = fadeOut(tween(STATE_MS))) {
-                    if (update != null) UpdateHint(update.version) { openInBrowser(update.pageUrl) }
+                    if (update != null) UpdateHint(update)
                 }
             }
             item(key = "categories") {

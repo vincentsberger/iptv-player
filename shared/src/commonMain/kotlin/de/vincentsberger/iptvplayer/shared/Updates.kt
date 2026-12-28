@@ -12,8 +12,11 @@ import kotlinx.serialization.json.JsonObject
  * Neueste veröffentlichte Version (GitHub-Release) mit den Downloads je Plattform. [version] ist die Version der Datei
  * für die eigene Plattform – siehe [Updates.parse]. [notes]: was diese Version fürs eigene Gerät bringt (Vorschau im
  * Update-Hinweis), null bei alten Release-Texten ohne Geräteabschnitte oder wenn der Text nicht zu laden war.
+ * [debSha256]: Prüfsumme des .deb laut GitHub (hexadezimal) – ohne sie installiert die PC-App nichts selbst.
  */
-data class LatestRelease(val version: String, val pageUrl: String, val apkUrl: String?, val debUrl: String?, val notes: DeviceNotes? = null)
+data class LatestRelease(
+    val version: String, val pageUrl: String, val apkUrl: String?, val debUrl: String?, val notes: DeviceNotes? = null, val debSha256: String? = null,
+)
 
 /** Plattform mit Selbst-Update-Hinweis und ihrer Release-Datei. Das iPhone fehlt: dort wird per Sideloading aktualisiert. */
 enum class UpdatePlatform(val suffix: String) {
@@ -57,8 +60,14 @@ object Updates {
         val version = own ?: tag
         // Der Text beschreibt den Tag – nur passend, wenn die eigene Datei zu genau dieser Version gehört.
         val notes = platform?.takeIf { version == tag }?.let { notesOf(o, tag, it) }
-        return LatestRelease(version, o.str("html_url").ifBlank { RELEASES_PAGE }, url(".apk"), url(".deb"), notes)
+        return LatestRelease(version, o.str("html_url").ifBlank { RELEASES_PAGE }, url(".apk"), url(".deb"), notes, asset(".deb")?.let { sha256Of(it) })
     }
+
+    /** „sha256:…“ aus der GitHub-API → nur die Summe; andere Verfahren oder kaputte Angaben → null. */
+    private fun sha256Of(asset: JsonObject): String? =
+        asset.str("digest").takeIf { it.startsWith("sha256:") }?.removePrefix("sha256:")?.lowercase()?.takeIf { SHA256.matches(it) }
+
+    private val SHA256 = Regex("[0-9a-f]{64}")
 
     /** Geräteabschnitt aus dem Release-Text; leer (alte Texte, „Keine Änderungen“) → null. */
     private fun notesOf(o: JsonObject, tag: String, platform: UpdatePlatform): DeviceNotes? =
